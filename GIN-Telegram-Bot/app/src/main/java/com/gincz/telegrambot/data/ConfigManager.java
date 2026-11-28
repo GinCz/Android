@@ -22,6 +22,13 @@ public class ConfigManager {
     private static final String KEY_SIM2_NAME = "key_sim2_name";
     private static final String KEY_SIM2_NUMBER = "key_sim2_number";
     private static final String KEY_SERVICE_ACTIVE = "key_service_active";
+    private static final String KEY_PAIRING_ALLOWED = "key_pairing_allowed";
+    private static final String KEY_PAIRING_CODE = "key_pairing_code";
+    private static final String KEY_PAIRING_EXPIRY = "key_pairing_expiry";
+    private static final String KEY_AUTH_USERS = "key_auth_users_json";
+    private static final String KEY_CHARGING_ALERTS = "key_charging_alerts";
+    private static final String KEY_BATTERY_LOW_ALERTS = "key_battery_low_alerts";
+    private static final String KEY_LAST_UPDATE_OFFSET = "key_last_update_offset";
 
     private ConfigManager(Context context) {
         prefs = context.getApplicationContext().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
@@ -140,5 +147,60 @@ public class ConfigManager {
     public boolean isPackageWhitelisted(String packageName) {
         if (packageName == null) return false;
         return getWhitelistedPackages().contains(packageName);
+    }
+
+    public boolean isPairingAllowed() {
+        return prefs.getBoolean(KEY_PAIRING_ALLOWED, false);
+    }
+
+    public void setPairingAllowed(boolean allowed) {
+        prefs.edit().putBoolean(KEY_PAIRING_ALLOWED, allowed).apply();
+    }
+
+    public String getPairingCode() {
+        return prefs.getString(KEY_PAIRING_CODE, "");
+    }
+
+    public long getPairingExpiry() {
+        return prefs.getLong(KEY_PAIRING_EXPIRY, 0L);
+    }
+
+    public void setPairingCode(String code, long expiryMillis) {
+        prefs.edit()
+             .putString(KEY_PAIRING_CODE, code != null ? code.trim() : "")
+             .putLong(KEY_PAIRING_EXPIRY, expiryMillis)
+             .apply();
+    }
+
+    public String getAuthorizedUsersJson() {
+        return prefs.getString(KEY_AUTH_USERS, "[]");
+    }
+
+    public void setAuthorizedUsersJson(String json) {
+        prefs.edit().putString(KEY_AUTH_USERS, json != null ? json : "[]").apply();
+    }
+
+    public boolean isChargingAlertsEnabled() {
+        return prefs.getBoolean(KEY_CHARGING_ALERTS, true);
+    }
+
+    public void setChargingAlertsEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_CHARGING_ALERTS, enabled).apply();
+    }
+
+    public boolean isBatteryLowAlertsEnabled() {
+        return prefs.getBoolean(KEY_BATTERY_LOW_ALERTS, true);
+    }
+
+    public void setBatteryLowAlertsEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_BATTERY_LOW_ALERTS, enabled).apply();
+    }
+
+    public long getLastUpdateOffset() {
+        return prefs.getLong(KEY_LAST_UPDATE_OFFSET, 0L);
+    }
+
+    public void setLastUpdateOffset(long offset) {
+        prefs.edit().putLong(KEY_LAST_UPDATE_OFFSET, offset).apply();
     }
 }

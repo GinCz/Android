@@ -29,9 +29,11 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 import com.gincz.telegrambot.data.ConfigManager;
+import com.gincz.telegrambot.data.AccessManager;
 import com.gincz.telegrambot.data.OfflineQueue;
 import com.gincz.telegrambot.service.HeartbeatManager;
 import com.gincz.telegrambot.service.NotificationListener;
+import com.gincz.telegrambot.service.TelegramPollingService;
 import com.gincz.telegrambot.transport.KumaPinger;
 import com.gincz.telegrambot.transport.TelegramClient;
 import com.gincz.telegrambot.util.UpdateManager;
@@ -55,6 +57,10 @@ public class MainActivity extends Activity {
     private EditText etSim2Number;
     private EditText etKumaUrl;
     private Switch switchService;
+    private Switch switchPairingAllowed;
+    private Switch switchChargingAlerts;
+    private Button btnPairingCode;
+    private Button btnAuthUsers;
     private TextView tvNotifStatus;
     private TextView tvQueueStatus;
 
@@ -81,6 +87,10 @@ public class MainActivity extends Activity {
         etSim2Number = findViewById(R.id.et_sim2_number);
         etKumaUrl = findViewById(R.id.et_kuma_url);
         switchService = findViewById(R.id.switch_service);
+        switchPairingAllowed = findViewById(R.id.switch_pairing_allowed);
+        switchChargingAlerts = findViewById(R.id.switch_charging_alerts);
+        btnPairingCode = findViewById(R.id.btn_pairing_code);
+        btnAuthUsers = findViewById(R.id.btn_auth_users);
         tvNotifStatus = findViewById(R.id.tv_notif_status);
         tvQueueStatus = findViewById(R.id.tv_queue_status);
 
@@ -93,11 +103,50 @@ public class MainActivity extends Activity {
                     updateServiceStateUi(newState);
                     if (newState) {
                         HeartbeatManager.scheduleNext(MainActivity.this);
+                        TelegramPollingService.start(MainActivity.this);
                         Toast.makeText(MainActivity.this, "✅ Telegram-бот запущен", Toast.LENGTH_SHORT).show();
                     } else {
                         HeartbeatManager.cancel(MainActivity.this);
+                        TelegramPollingService.stop(MainActivity.this);
                         Toast.makeText(MainActivity.this, "⏸️ Telegram-бот остановлен", Toast.LENGTH_SHORT).show();
                     }
+                }
+            });
+        }
+
+        if (switchPairingAllowed != null) {
+            switchPairingAllowed.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+                @Override
+                public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                    ConfigManager.getInstance(MainActivity.this).setPairingAllowed(isChecked);
+                }
+            });
+        }
+
+        if (switchChargingAlerts != null) {
+            switchChargingAlerts.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+                @Override
+                public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                    ConfigManager.getInstance(MainActivity.this).setChargingAlertsEnabled(isChecked);
+                    ConfigManager.getInstance(MainActivity.this).setBatteryLowAlertsEnabled(isChecked);
+                }
+            });
+        }
+
+        if (btnPairingCode != null) {
+            btnPairingCode.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    showPairingCodeDialog();
+                }
+            });
+        }
+
+        if (btnAuthUsers != null) {
+            btnAuthUsers.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    showAuthorizedUsersDialog();
                 }
             });
         }
@@ -166,8 +215,10 @@ public class MainActivity extends Activity {
                 updateServiceStateUi(isChecked);
                 if (isChecked) {
                     HeartbeatManager.scheduleNext(MainActivity.this);
+                    TelegramPollingService.start(MainActivity.this);
                 } else {
                     HeartbeatManager.cancel(MainActivity.this);
+                    TelegramPollingService.stop(MainActivity.this);
                 }
             }
         });
@@ -186,7 +237,11 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         updateServiceAndQueueStatus();
-        updateServiceStateUi(ConfigManager.getInstance(this).isServiceActive());
+        boolean isActive = ConfigManager.getInstance(this).isServiceActive();
+        updateServiceStateUi(isActive);
+        if (isActive) {
+            TelegramPollingService.start(this);
+        }
         View currentFocus = getCurrentFocus();
         if (currentFocus != null) {
             currentFocus.clearFocus();
@@ -225,6 +280,12 @@ public class MainActivity extends Activity {
         etKumaUrl.setText(config.getKumaUrl());
         boolean isActive = config.isServiceActive();
         switchService.setChecked(isActive);
+        if (switchPairingAllowed != null) {
+            switchPairingAllowed.setChecked(config.isPairingAllowed());
+        }
+        if (switchChargingAlerts != null) {
+            switchChargingAlerts.setChecked(config.isChargingAlertsEnabled());
+        }
         updateServiceStateUi(isActive);
     }
 
@@ -238,10 +299,91 @@ public class MainActivity extends Activity {
         config.setSim2Number(etSim2Number.getText().toString());
         config.setKumaUrl(etKumaUrl.getText().toString());
         config.setServiceActive(switchService.isChecked());
+        if (switchPairingAllowed != null) {
+            config.setPairingAllowed(switchPairingAllowed.isChecked());
+        }
+        if (switchChargingAlerts != null) {
+            config.setChargingAlertsEnabled(switchChargingAlerts.isChecked());
+            config.setBatteryLowAlertsEnabled(switchChargingAlerts.isChecked());
+        }
 
         if (switchService.isChecked()) {
             HeartbeatManager.scheduleNext(this);
+            TelegramPollingService.start(this);
+        } else {
+            TelegramPollingService.stop(this);
         }
+    }
+
+    private void showPairingCodeDialog() {
+        final AccessManager access = AccessManager.getInstance(this);
+        String code = access.getActivePairingCode();
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("🔑 Код сопряжения с Telegram");
+        builder.setMessage("Текущий 4-значный код сопряжения:\n\n" +
+                "👉   " + code + "   👈\n\n" +
+                "Срок действия: 15 минут.\n\n" +
+                "Инструкция для подключения:\n" +
+                "1. Новый пользователь открывает вашего бота в Telegram.\n" +
+                "2. Отправляет команду сопряжения:\n" +
+                "/pair " + code + "\n\n" +
+                "После этого доступ будет предоставлен автоматически.");
+        builder.setPositiveButton("ОК", null);
+        builder.setNeutralButton("🔄 Новый код", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                String newCode = access.generatePairingCode();
+                Toast.makeText(MainActivity.this, "Сгенерирован код: " + newCode, Toast.LENGTH_SHORT).show();
+                showPairingCodeDialog();
+            }
+        });
+        builder.show();
+    }
+
+    private void showAuthorizedUsersDialog() {
+        final AccessManager access = AccessManager.getInstance(this);
+        final List<AccessManager.AuthorizedUser> users = access.getAuthorizedUsers();
+        final ConfigManager config = ConfigManager.getInstance(this);
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("👥 Пользователи (" + users.size() + ")");
+
+        if (users.isEmpty()) {
+            builder.setMessage("Подключенных сторонних пользователей нет.\n\n" +
+                    "👑 Главный владелец (Admin): " + (config.getChatId().isEmpty() ? "Не задан" : config.getChatId()) + "\n\n" +
+                    "Для добавления нового пользователя включите тумблер 'Разрешить добавление новых пользователей' и передайте ему код сопряжения.");
+            builder.setPositiveButton("ОК", null);
+            builder.show();
+            return;
+        }
+
+        String[] items = new String[users.size()];
+        for (int i = 0; i < users.size(); i++) {
+            AccessManager.AuthorizedUser u = users.get(i);
+            String name = (u.fullName != null && !u.fullName.isEmpty()) ? u.fullName : u.username;
+            items[i] = "• " + name + " [ID: " + u.userId + "]";
+        }
+
+        builder.setItems(items, new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, final int which) {
+                final AccessManager.AuthorizedUser selected = users.get(which);
+                AlertDialog.Builder confirm = new AlertDialog.Builder(MainActivity.this);
+                confirm.setTitle("Отозвать доступ?");
+                confirm.setMessage("Пользователь: " + selected.fullName + " (@" + selected.username + ")\nID: " + selected.userId + "\n\nУдалить из списка доверенных?");
+                confirm.setPositiveButton("🗑️ Удалить", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        access.removeUser(selected.userId);
+                        Toast.makeText(MainActivity.this, "Пользователь удален", Toast.LENGTH_SHORT).show();
+                    }
+                });
+                confirm.setNegativeButton("Отмена", null);
+                confirm.show();
+            }
+        });
+        builder.setPositiveButton("Закрыть", null);
+        builder.show();
     }
 
     private void updateMaskedTokenDisplay() {

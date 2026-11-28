@@ -32,6 +32,9 @@ public class BootReceiver extends BroadcastReceiver {
             ConfigManager config = ConfigManager.getInstance(context);
             if (!config.isServiceActive()) return;
 
+            // Start background Telegram command polling service
+            com.gincz.telegrambot.service.TelegramPollingService.start(context);
+
             // Send Boot notification to Telegram
             String deviceName = config.getDeviceName();
             int batteryPct = getBatteryPercentage(context);

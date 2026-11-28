@@ -65,11 +65,15 @@ public class TelegramClient {
 
     public static boolean sendSync(Context context, String htmlMessage, boolean canEnqueue) {
         ConfigManager config = ConfigManager.getInstance(context);
-        String botToken = config.getBotToken();
-        String chatId = config.getChatId();
+        return sendMessageToChat(context, config.getChatId(), htmlMessage, null, canEnqueue);
+    }
 
-        if (botToken.isEmpty() || chatId.isEmpty()) {
-            Log.w(TAG, "Cannot send: Telegram Bot Token or Chat ID is empty");
+    public static boolean sendMessageToChat(Context context, String targetChatId, String htmlMessage, String replyMarkupJson, boolean canEnqueue) {
+        ConfigManager config = ConfigManager.getInstance(context);
+        String botToken = config.getBotToken();
+
+        if (botToken.isEmpty() || targetChatId == null || targetChatId.isEmpty()) {
+            Log.w(TAG, "Cannot send: Telegram Bot Token or target Chat ID is empty");
             if (canEnqueue) {
                 OfflineQueue.getInstance(context).enqueue(htmlMessage);
             }
@@ -89,17 +93,22 @@ public class TelegramClient {
             URL url = new URL("https://api.telegram.org/bot" + botToken + "/sendMessage");
             conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("POST");
-            conn.setConnectTimeout(6000);
-            conn.setReadTimeout(6000);
+            conn.setConnectTimeout(8000);
+            conn.setReadTimeout(8000);
             conn.setDoOutput(true);
             conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=utf-8");
 
-            String postData = "chat_id=" + URLEncoder.encode(chatId, "UTF-8") +
-                    "&parse_mode=HTML" +
-                    "&disable_web_page_preview=true" +
-                    "&text=" + URLEncoder.encode(htmlMessage, "UTF-8");
+            StringBuilder postData = new StringBuilder();
+            postData.append("chat_id=").append(URLEncoder.encode(targetChatId, "UTF-8"))
+                    .append("&parse_mode=HTML")
+                    .append("&disable_web_page_preview=true")
+                    .append("&text=").append(URLEncoder.encode(htmlMessage, "UTF-8"));
 
-            byte[] postDataBytes = postData.getBytes(StandardCharsets.UTF_8);
+            if (replyMarkupJson != null && !replyMarkupJson.isEmpty()) {
+                postData.append("&reply_markup=").append(URLEncoder.encode(replyMarkupJson, "UTF-8"));
+            }
+
+            byte[] postDataBytes = postData.toString().getBytes(StandardCharsets.UTF_8);
             conn.setFixedLengthStreamingMode(postDataBytes.length);
 
             OutputStream os = conn.getOutputStream();
@@ -109,8 +118,7 @@ public class TelegramClient {
 
             int responseCode = conn.getResponseCode();
             if (responseCode == 200) {
-                Log.i(TAG, "Telegram message sent successfully");
-                // Attempt to flush offline queue if there are pending messages
+                Log.i(TAG, "Telegram message sent successfully to " + targetChatId);
                 flushQueueAsync(context);
                 return true;
             } else {
@@ -138,6 +146,121 @@ public class TelegramClient {
                 conn.disconnect();
             }
         }
+    }
+
+    public static void answerCallbackQuery(final Context context, final String callbackQueryId, final String text) {
+        EXECUTOR.execute(new Runnable() {
+            @Override
+            public void run() {
+                ConfigManager config = ConfigManager.getInstance(context);
+                String botToken = config.getBotToken();
+                if (botToken.isEmpty() || callbackQueryId == null) return;
+
+                HttpURLConnection conn = null;
+                try {
+                    URL url = new URL("https://api.telegram.org/bot" + botToken + "/answerCallbackQuery");
+                    conn = (HttpURLConnection) url.openConnection();
+                    conn.setRequestMethod("POST");
+                    conn.setConnectTimeout(5000);
+                    conn.setReadTimeout(5000);
+                    conn.setDoOutput(true);
+                    conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=utf-8");
+
+                    StringBuilder postData = new StringBuilder();
+                    postData.append("callback_query_id=").append(URLEncoder.encode(callbackQueryId, "UTF-8"));
+                    if (text != null && !text.isEmpty()) {
+                        postData.append("&text=").append(URLEncoder.encode(text, "UTF-8"));
+                    }
+
+                    byte[] postDataBytes = postData.toString().getBytes(StandardCharsets.UTF_8);
+                    conn.setFixedLengthStreamingMode(postDataBytes.length);
+
+                    OutputStream os = conn.getOutputStream();
+                    os.write(postDataBytes);
+                    os.flush();
+                    os.close();
+                    conn.getResponseCode();
+                } catch (Exception ignored) {
+                } finally {
+                    if (conn != null) conn.disconnect();
+                }
+            }
+        });
+    }
+
+    public static void editMessageText(final Context context, final String chatId, final int messageId, final String newText, final String replyMarkupJson) {
+        EXECUTOR.execute(new Runnable() {
+            @Override
+            public void run() {
+                ConfigManager config = ConfigManager.getInstance(context);
+                String botToken = config.getBotToken();
+                if (botToken.isEmpty() || chatId == null) return;
+
+                HttpURLConnection conn = null;
+                try {
+                    URL url = new URL("https://api.telegram.org/bot" + botToken + "/editMessageText");
+                    conn = (HttpURLConnection) url.openConnection();
+                    conn.setRequestMethod("POST");
+                    conn.setConnectTimeout(6000);
+                    conn.setReadTimeout(6000);
+                    conn.setDoOutput(true);
+                    conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=utf-8");
+
+                    StringBuilder postData = new StringBuilder();
+                    postData.append("chat_id=").append(URLEncoder.encode(chatId, "UTF-8"))
+                            .append("&message_id=").append(messageId)
+                            .append("&parse_mode=HTML")
+                            .append("&disable_web_page_preview=true")
+                            .append("&text=").append(URLEncoder.encode(newText, "UTF-8"));
+
+                    if (replyMarkupJson != null && !replyMarkupJson.isEmpty()) {
+                        postData.append("&reply_markup=").append(URLEncoder.encode(replyMarkupJson, "UTF-8"));
+                    }
+
+                    byte[] postDataBytes = postData.toString().getBytes(StandardCharsets.UTF_8);
+                    conn.setFixedLengthStreamingMode(postDataBytes.length);
+
+                    OutputStream os = conn.getOutputStream();
+                    os.write(postDataBytes);
+                    os.flush();
+                    os.close();
+                    conn.getResponseCode();
+                } catch (Exception ignored) {
+                } finally {
+                    if (conn != null) conn.disconnect();
+                }
+            }
+        });
+    }
+
+    public static String getUpdates(String botToken, long offset, int timeoutSeconds) {
+        if (botToken == null || botToken.isEmpty()) return null;
+        HttpURLConnection conn = null;
+        try {
+            String spec = "https://api.telegram.org/bot" + botToken + "/getUpdates?offset=" + offset +
+                    "&timeout=" + timeoutSeconds + "&limit=10";
+            URL url = new URL(spec);
+            conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("GET");
+            conn.setConnectTimeout((timeoutSeconds + 5) * 1000);
+            conn.setReadTimeout((timeoutSeconds + 5) * 1000);
+
+            int code = conn.getResponseCode();
+            if (code == 200) {
+                BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8));
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = br.readLine()) != null) {
+                    sb.append(line);
+                }
+                br.close();
+                return sb.toString();
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+        return null;
     }
 
     public static void flushQueueAsync(final Context context) {
