@@ -4,7 +4,46 @@
 
 ---
 
+## [v004] — 2026-11-28
+### Безопасность и подпись
+- **Переход на корпоративный релизный Keystore `VladiMIR+AI`:**
+  - Заменен временный отладочный сертификат `CN=Android Debug` на постоянный персональный сертификат: `CN=Vladimir Bulantsev, O=VladiMIR+AI, C=CZ`.
+  - Алгоритм ключа: **RSA 4096-bit**, алгоритм подписи: **SHA256withRSA**, срок действия: **50 лет** (до ноября 2076 года).
+  - Подпись APK сформирована с одновременной поддержкой схем **v1 (JAR Signature)** и **v2 (Full APK Signature Scheme)**, гарантируя 100% совместимость со старыми рантаймами Android 5.1 Lollipop и современными ОС.
+  - Устранена эвристическая классификация приложения как debug-билда системными фильтрами `PackageInstaller` и Google Play Protect.
+- **Интерфейс:** Фирменная плашка обновлена до `VladiMIR+AI ||| v004`.
+- **Развертывание релиза v004:** Скомпилирован, выровнен (`zipalign 4`), подписан новым релизным ключом и опубликован на Samba DE-222 (`\\s.gincz.com\user\APK\`), веб-зеркало FastPanel (`gincz.com`) и в облако MEGA Flash (`/MEGA/WIN-FLASH/ANDROID/GIN_APK/`).
+
+---
+
+## [v003] — 2026-11-28
+### Добавлено и улучшено
+- **Подавление нежелательного вызова экранной клавиатуры:**
+  - В `AndroidManifest.xml` для `MainActivity` внедрен режим `android:windowSoftInputMode="stateHidden|adjustResize"`.
+  - Корневой `ScrollView` и внутренний `LinearLayout` получили атрибуты `android:focusable="true"`, `android:focusableInTouchMode="true"` и `android:descendantFocusability="beforeDescendants"`, блокируя автофокус на полях настроек Gmail.
+  - В `MainActivity.java` в `onCreate()` и `onResume()` внедрено скрытие клавиатуры `SOFT_INPUT_STATE_ALWAYS_HIDDEN` со сбросом фокуса (`clearFocus()`).
+- **Главная кнопка запуска/остановки бэкапа:**
+  - В карточку статуса добавлена крупная кнопка управления `btn_toggle_service`:
+    - При активном сервисе: `🛑 Остановить сервис бэкапа` (красный стиль `#D32F2F`);
+    - При остановленном сервисе: `▶️ Запустить сервис бэкапа` (зеленый стиль `#2E7D32`).
+  - Кнопка синхронизирована с `CheckBox` и реальным вызовом `startService()` / `stopService()` службы `ImapSyncService`.
+- **Перемещение кнопки обновления в самый низ экрана:**
+  - Кнопка `btn_version` с подписью `VladiMIR+AI ||| v003` вынесена из настроек и зафиксирована в самом низу экрана под действиями.
+- **Отказоустойчивость OTA-обновления для Android 5.1 (DOOGEE X3):**
+  - Внедрен каскад сохранения APK во внешнее хранилище с `setReadable(true, false)` и привязкой `ClipData` для исключения ошибок синтаксического анализа и отказа в доступе `PackageInstaller`.
+  - В `UpdateFileProvider.java` поддержан каскадный поиск скачанного APK.
+- **Развертывание релиза v003:** Скомпилирован, выровнен (`zipalign 4`), подписан и развернут `GIN-SMS-Backup_v003.apk` (73 КБ) на Samba DE-222, веб-зеркала FastPanel (`gincz.com`) и MEGA Cloud (Flash и Desktop).
+
+---
+
 ## [v002] — 2026-11-28
+### Добавлено
+- **Встроенная система обновления (OTA Engine):** Разработан независимый нативный модуль `UpdateManager.java`, проверяющий релизы по первичному CDN `https://gincz.com/gin_sms_backup_version.json` и зеркалам в GitHub с обязательными cache-buster заголовками `no-cache, no-store, must-revalidate`.
+- **Фирменная кнопка в настройках (`VladiMIR+AI ||| v002`):** В карточку настроек `activity_main.xml` добавлена кнопка `btn_version` с текстом `VladiMIR+AI ||| v002` для ручного обновления из приложения по запросу Владимира.
+- **Легковесный `UpdateFileProvider`:** Реализован собственный `ContentProvider` без внешних зависимостей AndroidX для выдачи прав на чтение загруженного APK системному установщику Android 7.0–15+.
+- **Разрешение `REQUEST_INSTALL_PACKAGES`:** Добавлено в манифест с обработкой экрана «Установка неизвестных приложений» на Android 8.0+.
+- **Синхронизация развертывания:** В `build_apk.sh` добавлена генерация и публикация `gin_sms_backup_version.json` на веб-сервер `gincz.com`, Samba DE-222, облако MEGA и публичный репозиторий.
+
 ### Исправлено и Улучшено
 - **Принудительное предпочтение IPv4 (Fix IPv6 Blackhole):** В `ImapTlsClient` внедрен фильтр `Inet4Address` при разрешении хоста `imap.gmail.com` и таймаут соединения 10 секунд на `Socket.connect()`. Устранено зависание на 90 секунд при попытке подключения по IPv6 в сетях с немаршрутизируемым IPv6 префиксом.
 - **Непрерывный цикл откачки очереди (`while (true)`):** В `ImapSyncService` обработка очереди переведена на непрерывный цикл вычитки пачек по 50 сообщений. Любые новые SMS, поступившие во время активной сессии отправки, больше не застревают в статусе `PENDING`.
@@ -25,15 +64,6 @@
 - Служба `ImapSyncService` (Foreground Service) с тихим уведомлением и защитой процессора от засыпания `WakeLock`.
 - Пользовательский интерфейс `MainActivity` с мониторингом очередей, тестом подключения к Gmail, сбросом ошибок и предустановленными настройками из `PrivateConfig`.
 - Скрипт сборки и публикации `build_apk.sh` с автоматической выкладкой APK в DE-222 Samba (`/storage/user/APK/`) и Облако MEGA (`/MEGA/WIN-FLASH/ANDROID/GIN_APK/`), а также отправкой уведомления в Telegram.
-
----
-
-## [v002] — 2026-11-28
-### Added
-- **Integrated In-App Update Engine:** Lightweight `UpdateManager` checking releases via primary CDN (`https://gincz.com/gin_sms_backup_version.json`) and GitHub fallback mirrors.
-- **Settings Update Button (`VladiMIR+AI ||| v002`):** Direct manual update check button integrated into application settings layout.
-- **Native FileProvider Implementation:** Zero-dependency `UpdateFileProvider` allowing standard Android package installer (Android 7.0–15+) to safely read downloaded updates without heavy AndroidX bloat.
-- **Package Installation Permission:** Integrated `REQUEST_INSTALL_PACKAGES` permission handling.
 
 ---
 

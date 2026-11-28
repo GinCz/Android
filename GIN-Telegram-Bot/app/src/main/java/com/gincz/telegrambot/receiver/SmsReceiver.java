@@ -56,12 +56,15 @@ public class SmsReceiver extends BroadcastReceiver {
             String simNumber = (slotIndex == 1) ? config.getSim2Number() : config.getSim1Number();
             String slotTag = (slotIndex == 1) ? "SIM 2" : "SIM 1";
 
-            String simLabel;
+            StringBuilder simLabelBuilder = new StringBuilder();
+            simLabelBuilder.append(slotTag);
             if (simName != null && !simName.trim().isEmpty()) {
-                simLabel = "[" + slotTag + " • " + simName.trim() + "]";
-            } else {
-                simLabel = "[" + slotTag + "]";
+                simLabelBuilder.append(" • ").append(simName.trim());
             }
+            if (simNumber != null && !simNumber.trim().isEmpty()) {
+                simLabelBuilder.append(" | ").append(simNumber.trim());
+            }
+            String simLabel = "[" + simLabelBuilder.toString() + "]";
 
             // Concatenate multi-part SMS messages by sender
             Map<String, StringBuilder> messagesBySender = new HashMap<>();
@@ -98,19 +101,14 @@ public class SmsReceiver extends BroadcastReceiver {
 
             for (Map.Entry<String, StringBuilder> entry : messagesBySender.entrySet()) {
                 String sender = entry.getKey();
-                String fullText = entry.getValue().toString();
+                String fullText = entry.getValue().toString().trim();
 
                 StringBuilder html = new StringBuilder();
                 html.append("📩 <b>").append(TelegramClient.escapeHtml(simLabel)).append("</b> <i>").append(timeStr).append("</i>\n");
-
-                if (simNumber != null && !simNumber.trim().isEmpty()) {
-                    html.append("<b>На номер:</b> <code>").append(TelegramClient.escapeHtml(simNumber.trim())).append("</code>\n");
-                }
-
-                html.append("<b>От:</b> <code>").append(TelegramClient.escapeHtml(sender)).append("</code>\n\n");
+                html.append("<b>").append(TelegramClient.escapeHtml(sender)).append(":</b> ");
                 html.append(TelegramClient.escapeHtml(fullText));
 
-                Log.i(TAG, "Forwarding SMS from " + sender + " (" + simLabel + (simNumber != null && !simNumber.trim().isEmpty() ? " -> " + simNumber.trim() : "") + ")");
+                Log.i(TAG, "Forwarding SMS from " + sender + " (" + simLabel + ")");
                 TelegramClient.sendAsync(context, html.toString(), true, null);
             }
 

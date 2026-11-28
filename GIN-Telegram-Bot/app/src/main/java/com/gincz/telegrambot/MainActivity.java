@@ -46,6 +46,7 @@ public class MainActivity extends Activity {
 
     private TextView tvMaskedToken;
     private Button btnEditToken;
+    private Button btnToggleService;
     private EditText etChatId;
     private EditText etDeviceName;
     private EditText etSim1Name;
@@ -60,10 +61,12 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
         setContentView(R.layout.activity_main);
 
         tvMaskedToken = findViewById(R.id.tv_masked_token);
         btnEditToken = findViewById(R.id.btn_edit_token);
+        btnToggleService = findViewById(R.id.btn_toggle_service);
         btnEditToken.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -80,6 +83,24 @@ public class MainActivity extends Activity {
         switchService = findViewById(R.id.switch_service);
         tvNotifStatus = findViewById(R.id.tv_notif_status);
         tvQueueStatus = findViewById(R.id.tv_queue_status);
+
+        if (btnToggleService != null) {
+            btnToggleService.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    boolean newState = !ConfigManager.getInstance(MainActivity.this).isServiceActive();
+                    ConfigManager.getInstance(MainActivity.this).setServiceActive(newState);
+                    updateServiceStateUi(newState);
+                    if (newState) {
+                        HeartbeatManager.scheduleNext(MainActivity.this);
+                        Toast.makeText(MainActivity.this, "✅ Telegram-бот запущен", Toast.LENGTH_SHORT).show();
+                    } else {
+                        HeartbeatManager.cancel(MainActivity.this);
+                        Toast.makeText(MainActivity.this, "⏸️ Telegram-бот остановлен", Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
+        }
 
         Button btnSave = findViewById(R.id.btn_save);
         Button btnTestTg = findViewById(R.id.btn_test_tg);
@@ -142,6 +163,7 @@ public class MainActivity extends Activity {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 ConfigManager.getInstance(MainActivity.this).setServiceActive(isChecked);
+                updateServiceStateUi(isChecked);
                 if (isChecked) {
                     HeartbeatManager.scheduleNext(MainActivity.this);
                 } else {
@@ -149,16 +171,45 @@ public class MainActivity extends Activity {
                 }
             }
         });
+
+        View rootLayout = findViewById(R.id.scroll_view_main);
+        if (rootLayout != null) {
+            rootLayout.requestFocus();
+        }
+        View currentFocus = getCurrentFocus();
+        if (currentFocus != null) {
+            currentFocus.clearFocus();
+        }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         updateServiceAndQueueStatus();
+        updateServiceStateUi(ConfigManager.getInstance(this).isServiceActive());
+        View currentFocus = getCurrentFocus();
+        if (currentFocus != null) {
+            currentFocus.clearFocus();
+        }
         Button btnUpdateSignature = findViewById(R.id.btn_update_signature);
         if (btnUpdateSignature != null) {
             String ver = UpdateManager.getCurrentVersionName(this);
             btnUpdateSignature.setText(String.format(getString(R.string.footer_signature), ver));
+        }
+    }
+
+    private void updateServiceStateUi(boolean isActive) {
+        if (switchService != null && switchService.isChecked() != isActive) {
+            switchService.setChecked(isActive);
+        }
+        if (btnToggleService != null) {
+            if (isActive) {
+                btnToggleService.setText("🛑 Остановить Telegram-бот");
+                btnToggleService.setBackgroundColor(0xFFD32F2F);
+            } else {
+                btnToggleService.setText("▶️ Запустить Telegram-бот");
+                btnToggleService.setBackgroundColor(0xFF2E7D32);
+            }
         }
     }
 
@@ -172,7 +223,9 @@ public class MainActivity extends Activity {
         etSim2Name.setText(config.getSim2Name());
         etSim2Number.setText(config.getSim2Number());
         etKumaUrl.setText(config.getKumaUrl());
-        switchService.setChecked(config.isServiceActive());
+        boolean isActive = config.isServiceActive();
+        switchService.setChecked(isActive);
+        updateServiceStateUi(isActive);
     }
 
     private void saveSettings() {

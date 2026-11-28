@@ -10,17 +10,18 @@ android {
         applicationId = "com.gincz.telegrambot"
         minSdk = 21
         targetSdk = 33
-        versionCode = 8
-        versionName = "v008"
+        versionCode = 11
+        versionName = "v011"
     }
 
     signingConfigs {
         create("release") {
-            val keystoreFile = file("keystore/gin_telegram_bot.keystore")
+            val releaseKeystore = file("keystore/vladimir_ai_release.keystore")
+            val keystoreFile = if (releaseKeystore.exists()) releaseKeystore else file("keystore/gin_telegram_bot.keystore")
             if (keystoreFile.exists()) {
                 storeFile = keystoreFile
                 storePassword = "android"
-                keyAlias = "androiddebugkey"
+                keyAlias = if (releaseKeystore.exists()) "vladimir_ai" else "androiddebugkey"
                 keyPassword = "android"
                 enableV1Signing = true
                 enableV2Signing = true
