@@ -4,7 +4,6 @@ com.gincz.telegrambot.R$color:
     public static int divider
     public static int primary
     public static int primary_dark
-    public static int sand_yellow
     public static int surface
     public static int surface_card
     public static int text_primary
@@ -14,7 +13,6 @@ com.gincz.telegrambot.R$id:
     private void <init>()
 com.gincz.telegrambot.R$layout:
     private void <init>()
-com.gincz.telegrambot.R$mipmap
 com.gincz.telegrambot.R$string:
     public static int app_name
     public static int bot_token_hint
@@ -28,9 +26,7 @@ com.gincz.telegrambot.R$string:
     public static int kuma_url_hint
     public static int settings_title
     public static int sim1_hint
-    public static int sim1_number_hint
     public static int sim2_hint
-    public static int sim2_number_hint
     private void <init>()
 com.gincz.telegrambot.R$style
 com.gincz.telegrambot.R
@@ -42,9 +38,7 @@ com.gincz.telegrambot.data.ConfigManager:
     private static final java.lang.String KEY_KUMA_URL
     private static final java.lang.String KEY_SERVICE_ACTIVE
     private static final java.lang.String KEY_SIM1_NAME
-    private static final java.lang.String KEY_SIM1_NUMBER
     private static final java.lang.String KEY_SIM2_NAME
-    private static final java.lang.String KEY_SIM2_NUMBER
     private static final java.lang.String KEY_WHITELIST
     private static final java.lang.String PREF_NAME
     public void setKumaIntervalMinutes(int)
@@ -70,25 +64,22 @@ com.gincz.telegrambot.transport.KumaPinger:
 com.gincz.telegrambot.transport.TelegramClient:
     private static final java.lang.String TAG
     public void <init>()
-com.gincz.telegrambot.MainActivity$10:
-    public static void onResult()
 com.gincz.telegrambot.MainActivity$11:
+    public final synthetic com.gincz.telegrambot.MainActivity this$0
+com.gincz.telegrambot.MainActivity$7:
     public static void onResult()
-com.gincz.telegrambot.MainActivity$12:
+com.gincz.telegrambot.MainActivity$8:
+    public static void onResult()
+com.gincz.telegrambot.MainActivity$9:
     public final synthetic com.gincz.telegrambot.MainActivity this$0
     public static int compare()
-com.gincz.telegrambot.MainActivity$14:
-    public final synthetic com.gincz.telegrambot.MainActivity this$0
 com.gincz.telegrambot.MainActivity:
-    public android.widget.Button btnEditToken
     public static boolean isNotificationServiceEnabled()
     public static void loadSettings()
-    public static java.lang.String maskToken()
     public static void requestSmsPermissions()
     public static void saveSettings()
     public static void sendTestTelegramMessage()
     public static void showAppWhitelistDialog()
-    public static void showEditTokenDialog()
     public static void testKumaPing()
 com.gincz.telegrambot.R$color
 com.gincz.telegrambot.R$id
@@ -101,9 +92,7 @@ com.gincz.telegrambot.data.ConfigManager:
     public static int getKumaIntervalMinutes()
     public final java.lang.String getKumaUrl()
     public final java.lang.String getSim1Name()
-    public final java.lang.String getSim1Number()
     public final java.lang.String getSim2Name()
-    public final java.lang.String getSim2Number()
     public static boolean isPackageWhitelisted()
     public final boolean isServiceActive()
     public static void setBotToken()
@@ -112,9 +101,7 @@ com.gincz.telegrambot.data.ConfigManager:
     public static void setKumaUrl()
     public final void setServiceActive(boolean)
     public static void setSim1Name()
-    public static void setSim1Number()
     public static void setSim2Name()
-    public static void setSim2Number()
     public static void setWhitelistedPackages()
 com.gincz.telegrambot.data.OfflineQueue$QueueItem:
     public final long timestamp
@@ -125,7 +112,7 @@ com.gincz.telegrambot.receiver.BootReceiver:
     public static java.lang.String getWifiDetails()
 com.gincz.telegrambot.transport.KumaPinger$PingCallback
 com.gincz.telegrambot.transport.KumaPinger:
-    public static void pingAsync(android.content.Context,com.gincz.telegrambot.MainActivity$11)
+    public static void pingAsync(android.content.Context,com.gincz.telegrambot.MainActivity$8)
 com.gincz.telegrambot.transport.TelegramClient$SendCallback
 com.gincz.telegrambot.transport.TelegramClient:
     public static void flushQueueAsync(android.content.Context)

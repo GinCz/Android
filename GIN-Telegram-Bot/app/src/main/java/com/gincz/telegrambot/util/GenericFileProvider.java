@@ -41,6 +41,20 @@ public class GenericFileProvider extends ContentProvider {
                 return extFile;
             }
         }
+        File extFiles = context.getExternalFilesDir(null);
+        if (extFiles != null) {
+            File extFile = new File(new File(extFiles, "updates"), fileName);
+            if (extFile.exists()) {
+                return extFile;
+            }
+        }
+        File pubDir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS);
+        if (pubDir != null) {
+            File pubFile = new File(new File(pubDir, "updates"), fileName);
+            if (pubFile.exists()) {
+                return pubFile;
+            }
+        }
         return new File(new File(context.getCacheDir(), "updates"), fileName);
     }
 

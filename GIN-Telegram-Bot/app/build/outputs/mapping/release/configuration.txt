@@ -1,13 +1,12 @@
-# The proguard configuration file for the following section is /root/.AI/github/Android/GIN-Telegram-Bot/app/build/intermediates/aapt_proguard_file/release/processReleaseResources/aapt_rules.txt
+# The proguard configuration file for the following section is /root/.AI/github/Secret_Privat/Android/GIN-Telegram-Bot/app/build/intermediates/aapt_proguard_file/release/processReleaseResources/aapt_rules.txt
 -keep class com.gincz.telegrambot.MainActivity { <init>(); }
 -keep class com.gincz.telegrambot.receiver.BootReceiver { <init>(); }
 -keep class com.gincz.telegrambot.receiver.SmsReceiver { <init>(); }
 -keep class com.gincz.telegrambot.service.HeartbeatManager { <init>(); }
 -keep class com.gincz.telegrambot.service.NotificationListener { <init>(); }
--keep class com.gincz.telegrambot.util.GenericFileProvider { <init>(); }
 
-# End of content from /root/.AI/github/Android/GIN-Telegram-Bot/app/build/intermediates/aapt_proguard_file/release/processReleaseResources/aapt_rules.txt
-# The proguard configuration file for the following section is /root/.AI/github/Android/GIN-Telegram-Bot/app/build/intermediates/default_proguard_files/global/proguard-android-optimize.txt-8.7.3
+# End of content from /root/.AI/github/Secret_Privat/Android/GIN-Telegram-Bot/app/build/intermediates/aapt_proguard_file/release/processReleaseResources/aapt_rules.txt
+# The proguard configuration file for the following section is /root/.AI/github/Secret_Privat/Android/GIN-Telegram-Bot/app/build/intermediates/default_proguard_files/global/proguard-android-optimize.txt-8.7.3
 # This is a configuration file for ProGuard.
 # http://proguard.sourceforge.net/index.html#manual/usage.html
 #
@@ -98,8 +97,8 @@
 # These classes are duplicated between android.jar and core-lambda-stubs.jar.
 -dontnote java.lang.invoke.**
 
-# End of content from /root/.AI/github/Android/GIN-Telegram-Bot/app/build/intermediates/default_proguard_files/global/proguard-android-optimize.txt-8.7.3
-# The proguard configuration file for the following section is /root/.AI/github/Android/GIN-Telegram-Bot/app/proguard-rules.pro
+# End of content from /root/.AI/github/Secret_Privat/Android/GIN-Telegram-Bot/app/build/intermediates/default_proguard_files/global/proguard-android-optimize.txt-8.7.3
+# The proguard configuration file for the following section is /root/.AI/github/Secret_Privat/Android/GIN-Telegram-Bot/app/proguard-rules.pro
 # Proguard rules for GIN-Telegram-Bot
 -dontwarn android.content.pm.**
 -keepattributes *Annotation*
@@ -119,9 +118,8 @@
 -keep class * implements android.os.Parcelable {
     public static final android.os.Parcelable$Creator *;
 }
--keep class com.gincz.telegrambot.util.** { *; }
 
-# End of content from /root/.AI/github/Android/GIN-Telegram-Bot/app/proguard-rules.pro
+# End of content from /root/.AI/github/Secret_Privat/Android/GIN-Telegram-Bot/app/proguard-rules.pro
 # The proguard configuration file for the following section is <unknown>
 
 # End of content from <unknown>

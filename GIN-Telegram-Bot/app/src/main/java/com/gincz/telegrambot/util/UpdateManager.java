@@ -187,8 +187,23 @@ public class UpdateManager {
                 String errorMsg = null;
 
                 try {
+                    File updatesDir = null;
                     File extDir = activity.getExternalCacheDir();
-                    File updatesDir = (extDir != null) ? new File(extDir, "updates") : new File(activity.getCacheDir(), "updates");
+                    if (extDir != null) {
+                        updatesDir = new File(extDir, "updates");
+                    } else {
+                        File extFiles = activity.getExternalFilesDir(null);
+                        if (extFiles != null) {
+                            updatesDir = new File(extFiles, "updates");
+                        } else {
+                            File pubDir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS);
+                            if (pubDir != null && pubDir.exists()) {
+                                updatesDir = new File(pubDir, "updates");
+                            } else {
+                                updatesDir = new File(activity.getCacheDir(), "updates");
+                            }
+                        }
+                    }
                     if (!updatesDir.exists()) {
                         updatesDir.mkdirs();
                     }
@@ -296,6 +311,9 @@ public class UpdateManager {
             intent.setDataAndType(apkUri, "application/vnd.android.package-archive");
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
+                intent.setClipData(android.content.ClipData.newRawUri("", apkUri));
+            }
             activity.startActivity(intent);
         } catch (Exception e) {
             Log.e(TAG, "Install error", e);

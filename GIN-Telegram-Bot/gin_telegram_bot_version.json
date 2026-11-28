@@ -1,0 +1,6 @@
+{
+  "versionCode": 8,
+  "versionName": "v008",
+  "apkUrl": "https://gincz.com/GIN-Telegram-Bot_v008.apk",
+  "changelog": "v008: Улучшен механизм OTA для Android 5.1 (каскадный поиск внешнего хранилища, ClipData для безопасной передачи URI, гарантированные права доступа к файлу APK)."
+}

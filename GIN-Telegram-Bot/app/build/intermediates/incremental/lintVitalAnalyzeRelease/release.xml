@@ -3,9 +3,8 @@
     package="com.gincz.telegrambot"
     minSdkVersion="21"
     targetSdkVersion="33"
-    shrinking="true"
     mergedManifest="build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml"
-    proguardFiles="build/intermediates/default_proguard_files/global/proguard-android-optimize.txt-8.7.3:proguard-rules.pro"
+    proguardFiles="build/intermediates/default_proguard_files/global/proguard-android.txt-8.7.3"
     partialResultsDir="build/intermediates/lint_vital_partial_results/release/lintVitalAnalyzeRelease/out"
     desugaredMethodsFiles="/root/.gradle/caches/8.9/transforms/eec2428a8181a6c43a1b1fbaeb49be03/transformed/D8BackportedDesugaredMethods.txt">
   <buildFeatures

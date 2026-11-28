@@ -4,6 +4,17 @@
 
 ---
 
+## [v008] — 2026-11-28
+### Исправлено и улучшено
+- **Отказоустойчивость OTA-обновления для Android 5.1 (DOOGEE X3):**
+  - **Каскадный поиск общедоступного хранилища для APK:** В `UpdateManager.java` внедрен трехуровневый каскад (`activity.getExternalCacheDir()` ➔ `activity.getExternalFilesDir(null)` ➔ `Environment.getExternalStoragePublicDirectory(DIRECTORY_DOWNLOADS)` ➔ `activity.getCacheDir()`). Это гарантирует, что на устаревших устройствах с нестандартными точками монтирования памяти файл всегда сохраняется в область с открытыми правами чтения, исключая `EACCES` при вызове `PackageInstaller`.
+  - **Поддержка `ClipData` для URI-разрешений:** В метод `installApk()` добавлена привязка `intent.setClipData(android.content.ClipData.newRawUri("", apkUri))`, что решает известную проблему Android 5.1, когда системный установщик игнорировал `FLAG_GRANT_READ_URI_PERMISSION` без явного `ClipData`.
+  - **Каскадная поддержка путей в GenericFileProvider:** Метод `getUpdateFile` синхронизирован с каскадными путями сохранения.
+- **Интерфейс:** Фирменная кнопка обновлена до `VladiMIR+AI ||| v008`.
+- **Развертывание релиза v008:** Скомпилирован, выровнен (`zipalign 4`), подписан (`v1+v2`) и развернут `GIN-Telegram-Bot_v008.apk` на Samba DE-222, веб-зеркала FastPanel (`gincz.com`, `eco-seo.cz`, `ru-tv.eu`) и MEGA Cloud (Flash и Desktop).
+
+---
+
 ## [v007] — 2026-11-28
 ### Исправлено
 - **Устранение «Синтаксической ошибки» (PackageParser: INVALID TYPE CONFIG) на Android 5.1 (DOOGEE X3):**
