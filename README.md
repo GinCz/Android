@@ -17,7 +17,7 @@ Each application is distributed as a single standalone APK build without third-p
 | :--- | :--- | :---: | :--- | :--- |
 | 📱 **[GIN-Telegram-Bot ↗](GIN-Telegram-Bot/)** | All Android Devices (Phone/Tablet) | `v001` | [⬇️ **Download GIN-Telegram-Bot_v001.apk**](https://gincz.com/GIN-Telegram-Bot_v001.apk) | 30 KB |
 | ✉️ **[GIN-SMS-Backup ↗](GIN-SMS-Backup/)** | All Android Devices (Phone/Tablet) | `v002` | [⬇️ **Download GIN-SMS-Backup_v002.apk**](https://github.com/GinCz/Android/tree/main/GIN-SMS-Backup) | 73 KB |
-| 🚀 **[GIN-Launcher ↗](GIN-Launcher/)** | Android TV / Google TV / FireTV | `v054` | [⬇️ **Download GIN-TV-Launcher.apk**](https://raw.githubusercontent.com/GinCz/Android/main/GIN-Launcher/GIN-TV-Launcher.apk) | `c349fe913d86...` |
+| 🚀 **[GIN-Launcher ↗](GIN-Launcher/)** | Android TV / Google TV / FireTV | `v054` | [⬇️ **Download GIN-TV-Launcher_v054.apk**](GIN-Launcher/GIN-TV-Launcher_v054.apk) | `c349fe913d86...` |
 | 🎬 **[GIN-Cinema ↗](GIN-Cinema/)** | Android TV / Tablets / Phones | `v114` | [⬇️ **Download GIN-Cinema.apk**](https://raw.githubusercontent.com/GinCz/Android/main/GIN-Cinema/GIN-Cinema.apk) | `40dad63dedc5...` |
 | 📺 **[GIN-TV ↗](GIN-TV/)** | Android TV / Smart TV / Mobile | `v077` | [⬇️ **Download GIN-TV.apk**](https://raw.githubusercontent.com/GinCz/Android/main/GIN-TV/GIN-TV.apk) | `ddd075718b01...` |
 | 🌐 **[GIN-IP ↗](GIN-IP/)** | All Android Devices (Phone/TV) | `v013` | [⬇️ **Download GIN-IP.apk**](https://raw.githubusercontent.com/GinCz/Android/main/GIN-IP/GIN-IP.apk) | `18b8f62b5789...` |
@@ -40,7 +40,7 @@ Each application is distributed as a single standalone APK build without third-p
 - **Dual-SIM & Threading Support:** RFC 2822 compliant MIME headers preserve conversation threads and tag SIM slots.
 - **Never Sleeps:** Resilient Foreground Service architecture with offline SQLite queue.
 
-### 🚀 [GIN-TV-Launcher](GIN-Launcher/) — Leanback Smart TV Home Interface ([Standalone Repo ↗](https://github.com/GinCz/GIN-Launcher))
+### 🚀 [GIN-TV-Launcher](GIN-Launcher/) — Leanback Smart TV Home Interface
 - **Open-Source TV Interface:** Full Kotlin/Coroutines architecture with Leanback D-pad 60 FPS performance and sub-25MB RAM footprint.
 - **Adaptive Seconds Clock (v054):** Intelligent dynamic scaling (-10% font size, 50% left/right margins) ensuring zero button collision in top bar.
 - **Wallhaven 4K & Infinite Shaders:** Dynamic 4K wallpaper rotation every 5h and procedural mathematical dark ambient waves.

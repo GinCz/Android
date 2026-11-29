@@ -5,12 +5,45 @@
 ![Platform](https://img.shields.io/badge/Platform-Android%206.0+%20%7C%20Smart%20TV%20%7C%20Google%20TV-3DDC84?logo=android&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-Leanback%20D--Pad%20Optimized%2060%20FPS-00E5FF)
 ![Release](https://img.shields.io/badge/Release-v054-brightgreen)
-![License](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Architecture](https://img.shields.io/badge/Architecture-Kotlin%20%7C%20Coroutines%20%7C%20OkHttp%20%7C%20Shaders-orange)
 
 **Ultra-fast, ad-free, and resource-efficient open-source launcher engineered specifically for Android TV boxes, Google TV, FireTV, and Smart TVs (MediaTek, Vestel, Xiaomi, TCL, Sony, Nvidia Shield). Sub-25MB RAM footprint, instant 60 FPS D-pad navigation, Wallhaven 4K dynamic wallpapers, infinite procedural ambient themes, OLED living screensaver, IPv4-first updater, adaptive seconds clock layout, and native hardware TV inputs.**
 
-[⬇️ **Download Latest Release (v054)**](#-quick-download--latest-release-v054) • [✨ Key Features](#-key-features) • [📜 Changelog](CHANGELOG.md) • [🪵 Worklog](WORKLOG.md) • [🛠️ Build Instructions](#️-building-from-source)
+[⬇️ **Download Latest Release (v054)**](#-quick-download--latest-release-v054) • [🖼️ Screenshots](#-screenshots--ui-showcase) • [✨ Key Features](#-key-features) • [📜 Changelog](docs/CHANGELOG.md) • [🪵 Worklog](docs/WORKLOG.md) • [🛠️ Build Instructions](#️-building-from-source)
+
+</div>
+
+---
+
+## 🖼️ Screenshots & UI Showcase
+
+<div align="center">
+
+### 1. 🏠 Leanback TV Home Interface (Favorites Grid & Live Sentinels)
+*7-column D-pad focusable grid, Windows 10 dual network sentinels, live weather pill, and dual-language Name Days.*
+
+![Home Screen Favorites](docs/screenshots/01_home_screen_favorites.png)
+
+---
+
+### 2. ⏰ Adaptive Seconds Clock & Quick Sleep Timer Mode (New in v054)
+*Dynamically scales clock font size by -10% and halves left/right margins to guarantee all 6 toolbar action buttons fit perfectly.*
+
+![Adaptive Seconds Clock](docs/screenshots/02_home_screen_seconds_clock.png)
+
+---
+
+### 3. 🌊 OLED Living Ambient Waves Screensaver
+*Obsidian black canvas (`#000000`), hardware-accelerated ambient ribbons, and drifting steel-blue burn-in proof clock.*
+
+![OLED Ambient Screensaver](docs/screenshots/03_oled_ambient_screensaver.png)
+
+---
+
+### 4. ⚙️ Control Center & System Settings Dialog
+*Seamless management of 4K wallpapers, screensaver timeouts, 3-tier dimming levels (20% default, 30%, 50%), and AdGuard DNS.*
+
+![Settings Control Center](docs/screenshots/04_settings_control_center.png)
 
 </div>
 
@@ -23,15 +56,14 @@
 ### 📺 [⬇️ Download GIN-TV-Launcher_v054.apk (Direct High-Speed CDN)](https://gincz.com/GIN-TV-Launcher_v054.apk)
 *Production Signed APK (5.6 MB) • Standalone Release • Android 6.0+ (API 23–35)*
 
-| Release File | Version | Code | SHA-256 Cryptographic Checksum | Target SDK |
+| Release File | Version | Code | SHA-256 Cryptographic Checksum | Target Platform |
 | :--- | :---: | :---: | :--- | :---: |
-| **[GIN-TV-Launcher_v054.apk](GIN-TV-Launcher_v054.apk)** | `v054` | `54` | `c349fe913d86e0327c7989d19b464ed24cf03320be1f42da96bcc4104b37ad0c` | Android 15 (API 35) |
-| **[GIN-TV-Launcher.apk](GIN-TV-Launcher.apk)** (Mirror) | `v054` | `54` | `c349fe913d86e0327c7989d19b464ed24cf03320be1f42da96bcc4104b37ad0c` | Android 15 (API 35) |
+| **[GIN-TV-Launcher_v054.apk](GIN-TV-Launcher_v054.apk)** | `v054` | `54` | `c349fe913d86e0327c7989d19b464ed24cf03320be1f42da96bcc4104b37ad0c` | Android TV / Google TV (API 23–35) |
 
 </div>
 
 > [!NOTE]
-> **Strict Two-Version Archival Standard:** In compliance with the master distribution manifest, strictly the **two latest production releases** (`v053` and `v054`) are maintained in active deployment mirrors to guarantee instant rollbacks, binary integrity, and clean auto-updates.
+> **Single Active Release Policy:** Only strictly the single latest production release (`GIN-TV-Launcher_v054.apk`) is retained in the repository to keep the repository lightweight, deterministic, and clean.
 
 ---
 
@@ -93,9 +125,8 @@
 ### Compilation Steps
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/GinCz/GIN-Launcher.git
-cd GIN-Launcher
+# 1. Navigate to the project directory
+cd Android/GIN-Launcher
 
 # 2. Set Android SDK environment variable (if not in standard PATH)
 export ANDROID_HOME=/opt/android-sdk
@@ -112,7 +143,7 @@ export ANDROID_HOME=/opt/android-sdk
 ## 📦 Project Structure
 
 ```
-GIN-Launcher/
+Android/GIN-Launcher/
 ├── app/
 │   ├── build.gradle.kts                # Application build configurations (SDK 35, Proguard)
 │   └── src/main/
@@ -127,15 +158,20 @@ GIN-Launcher/
 │       │   ├── AppModel.kt             # Application entity & package metadata model
 │       │   └── AppsAdapter.kt          # Leanback focusable RecyclerView grid adapter
 │       └── res/                        # Vector drawables, TV layouts, animations, colors
+├── docs/                               # All documentation and media assets:
+│   ├── screenshots/                    # Full HD UI screenshots:
+│   │   ├── 01_home_screen_favorites.png
+│   │   ├── 02_home_screen_seconds_clock.png
+│   │   ├── 03_oled_ambient_screensaver.png
+│   │   └── 04_settings_control_center.png
+│   ├── CHANGELOG.md                    # Chronological release notes for all 54 versions
+│   ├── WORKLOG.md                      # Full architectural and infrastructure development log
+│   └── version.json                    # CDN distribution metadata manifest
 ├── gradle/wrapper/                     # Gradle 8.9 Wrapper binaries and configuration
 ├── build.gradle.kts                    # Root build script
 ├── settings.gradle.kts                 # Project module settings
 ├── gradle.properties                   # JVM optimization args & AndroidX flags
-├── CHANGELOG.md                        # Chronological release notes for all 54 versions
-├── WORKLOG.md                          # Full architectural and infrastructure development log
-├── version.json                        # CDN distribution metadata manifest
-├── GIN-TV-Launcher_v054.apk            # Production release binary (v054)
-├── GIN-TV-Launcher.apk                 # Latest release mirror binary
+├── GIN-TV-Launcher_v054.apk            # Single production release binary (v054)
 └── README.md                           # Master architectural documentation
 ```
 
@@ -146,14 +182,14 @@ GIN-Launcher/
 <details>
 <summary><b>Click to expand chronological highlights (v001 – v054)</b></summary>
 
-* **v054 (2026-11-29):** Adaptive seconds clock layout (-10% font size, 50% left/right margins), streamlined dimming brightness presets (`20% default`, `30%`, `50%`), full open-source public repository release.
+* **v054 (2026-11-29):** Adaptive seconds clock layout (-10% font size, 50% left/right margins), streamlined dimming brightness presets (`20% default`, `30%`, `50%`), full open-source public repository release with Full HD screenshots and organized documentation hierarchy.
 * **v053 (2026-11-26):** High-speed OkHttp networking, enforced IPv4-first DNS resolution, multi-mirror failover (`ru-tv.eu`, `cinema.gincz.com`), live download progress dialog.
 * **v052 (2026-11-26):** Dynamic 4K wallpaper integration via Wallhaven API, mathematical dynamic Bezier gradient generator, OLED living ambient screensaver (`AmbientWavesView`).
 * **v051 (2026-11-26):** 5-hour sequential wallpaper rotation cycle, 16 procedural gradient themes, 4-digit screensaver year format (`EEEE, d MMMM yyyy`), smooth 9-zone dissolve clock relocations.
 * **v040 – v050:** TV Inputs OEM HAL integration (`⎋`), instant RAM memory flush (`🧹`), customizable quick sleep standby timer (`🌙`), Windows 10 style vector network sentinels.
 * **v001 – v039:** Foundation architecture, Leanback focus grid, D-pad remote navigation, package hiding, favorites management, cultural name days, procedural scrim overlays.
 
-*See [CHANGELOG.md](CHANGELOG.md) for detailed commit-by-commit release notes.*
+*See [docs/CHANGELOG.md](docs/CHANGELOG.md) for detailed commit-by-commit release notes.*
 
 </details>
 
