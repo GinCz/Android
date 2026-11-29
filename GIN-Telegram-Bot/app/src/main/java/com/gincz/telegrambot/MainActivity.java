@@ -49,19 +49,26 @@ public class MainActivity extends Activity {
     private TextView tvMaskedToken;
     private Button btnEditToken;
     private Button btnToggleService;
-    private EditText etChatId;
-    private EditText etDeviceName;
-    private EditText etSim1Name;
-    private EditText etSim1Number;
-    private EditText etSim2Name;
-    private EditText etSim2Number;
-    private EditText etKumaUrl;
-    private Switch switchService;
+    private TextView tvChatId;
+    private Button btnEditChatId;
+    private TextView tvDeviceName;
+    private Button btnEditDeviceName;
+    private TextView tvSim1Name;
+    private Button btnEditSim1Name;
+    private View layoutSim1Name;
+    private TextView tvSim1Number;
+    private Button btnEditSim1Number;
+    private View layoutSim1Number;
+    private TextView tvSim2Name;
+    private Button btnEditSim2Name;
+    private View layoutSim2Name;
+    private TextView tvSim2Number;
+    private Button btnEditSim2Number;
+    private View layoutSim2Number;
     private Switch switchPairingAllowed;
     private Switch switchChargingAlerts;
     private Button btnPairingCode;
     private Button btnAuthUsers;
-    private TextView tvNotifStatus;
     private TextView tvQueueStatus;
 
     @Override
@@ -82,25 +89,91 @@ public class MainActivity extends Activity {
         tvMaskedToken = findViewById(R.id.tv_masked_token);
         btnEditToken = findViewById(R.id.btn_edit_token);
         btnToggleService = findViewById(R.id.btn_toggle_service);
-        btnEditToken.setOnClickListener(new View.OnClickListener() {
+        if (btnEditToken != null) {
+            btnEditToken.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    showEditTokenDialog();
+                }
+            });
+        }
+
+        tvDeviceName = findViewById(R.id.tv_device_name);
+        btnEditDeviceName = findViewById(R.id.btn_edit_device_name);
+        View layoutDeviceName = findViewById(R.id.layout_device_name);
+        View.OnClickListener editDeviceNameListener = new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                showEditTokenDialog();
+                editDeviceName();
             }
-        });
-        etChatId = findViewById(R.id.et_chat_id);
-        etDeviceName = findViewById(R.id.et_device_name);
-        etSim1Name = findViewById(R.id.et_sim1_name);
-        etSim1Number = findViewById(R.id.et_sim1_number);
-        etSim2Name = findViewById(R.id.et_sim2_name);
-        etSim2Number = findViewById(R.id.et_sim2_number);
-        etKumaUrl = findViewById(R.id.et_kuma_url);
-        switchService = findViewById(R.id.switch_service);
+        };
+        if (btnEditDeviceName != null) btnEditDeviceName.setOnClickListener(editDeviceNameListener);
+        if (layoutDeviceName != null) layoutDeviceName.setOnClickListener(editDeviceNameListener);
+
+        tvChatId = findViewById(R.id.tv_chat_id);
+        btnEditChatId = findViewById(R.id.btn_edit_chat_id);
+        View layoutChatId = findViewById(R.id.layout_chat_id);
+        View.OnClickListener editChatIdListener = new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                editChatId();
+            }
+        };
+        if (btnEditChatId != null) btnEditChatId.setOnClickListener(editChatIdListener);
+        if (layoutChatId != null) layoutChatId.setOnClickListener(editChatIdListener);
+
+        tvSim1Name = findViewById(R.id.tv_sim1_name);
+        btnEditSim1Name = findViewById(R.id.btn_edit_sim1_name);
+        layoutSim1Name = findViewById(R.id.layout_sim1_name);
+        View.OnClickListener editSim1NameListener = new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                editSim1Name();
+            }
+        };
+        if (btnEditSim1Name != null) btnEditSim1Name.setOnClickListener(editSim1NameListener);
+        if (layoutSim1Name != null) layoutSim1Name.setOnClickListener(editSim1NameListener);
+
+        tvSim1Number = findViewById(R.id.tv_sim1_number);
+        btnEditSim1Number = findViewById(R.id.btn_edit_sim1_number);
+        layoutSim1Number = findViewById(R.id.layout_sim1_number);
+        View.OnClickListener editSim1NumberListener = new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                editSim1Number();
+            }
+        };
+        if (btnEditSim1Number != null) btnEditSim1Number.setOnClickListener(editSim1NumberListener);
+        if (layoutSim1Number != null) layoutSim1Number.setOnClickListener(editSim1NumberListener);
+
+        tvSim2Name = findViewById(R.id.tv_sim2_name);
+        btnEditSim2Name = findViewById(R.id.btn_edit_sim2_name);
+        layoutSim2Name = findViewById(R.id.layout_sim2_name);
+        View.OnClickListener editSim2NameListener = new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                editSim2Name();
+            }
+        };
+        if (btnEditSim2Name != null) btnEditSim2Name.setOnClickListener(editSim2NameListener);
+        if (layoutSim2Name != null) layoutSim2Name.setOnClickListener(editSim2NameListener);
+
+        tvSim2Number = findViewById(R.id.tv_sim2_number);
+        btnEditSim2Number = findViewById(R.id.btn_edit_sim2_number);
+        layoutSim2Number = findViewById(R.id.layout_sim2_number);
+        View.OnClickListener editSim2NumberListener = new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                editSim2Number();
+            }
+        };
+        if (btnEditSim2Number != null) btnEditSim2Number.setOnClickListener(editSim2NumberListener);
+        if (layoutSim2Number != null) layoutSim2Number.setOnClickListener(editSim2NumberListener);
+
         switchPairingAllowed = findViewById(R.id.switch_pairing_allowed);
         switchChargingAlerts = findViewById(R.id.switch_charging_alerts);
         btnPairingCode = findViewById(R.id.btn_pairing_code);
         btnAuthUsers = findViewById(R.id.btn_auth_users);
-        tvNotifStatus = findViewById(R.id.tv_notif_status);
         tvQueueStatus = findViewById(R.id.tv_queue_status);
 
         if (btnToggleService != null) {
@@ -194,8 +267,6 @@ public class MainActivity extends Activity {
             }
         });
 
-
-
         btnNotifPermission.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -207,21 +278,6 @@ public class MainActivity extends Activity {
             @Override
             public void onClick(View v) {
                 showAppWhitelistDialog();
-            }
-        });
-
-        switchService.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                ConfigManager.getInstance(MainActivity.this).setServiceActive(isChecked);
-                updateServiceStateUi(isChecked);
-                if (isChecked) {
-                    HeartbeatManager.scheduleNext(MainActivity.this);
-                    TelegramPollingService.start(MainActivity.this);
-                } else {
-                    HeartbeatManager.cancel(MainActivity.this);
-                    TelegramPollingService.stop(MainActivity.this);
-                }
             }
         });
 
@@ -256,15 +312,12 @@ public class MainActivity extends Activity {
     }
 
     private void updateServiceStateUi(boolean isActive) {
-        if (switchService != null && switchService.isChecked() != isActive) {
-            switchService.setChecked(isActive);
-        }
         if (btnToggleService != null) {
             if (isActive) {
-                btnToggleService.setText("🛑 Остановить Telegram-бот");
+                btnToggleService.setText("Остановить Telegram-бот");
                 btnToggleService.setBackgroundColor(0xFFD32F2F);
             } else {
-                btnToggleService.setText("▶️ Запустить Telegram-бот");
+                btnToggleService.setText("Запустить Telegram-бот");
                 btnToggleService.setBackgroundColor(0xFF2E7D32);
             }
         }
@@ -273,15 +326,13 @@ public class MainActivity extends Activity {
     private void loadSettings() {
         ConfigManager config = ConfigManager.getInstance(this);
         updateMaskedTokenDisplay();
-        etChatId.setText(config.getChatId());
-        etDeviceName.setText(config.getDeviceName());
-        etSim1Name.setText(config.getSim1Name());
-        etSim1Number.setText(config.getSim1Number());
-        etSim2Name.setText(config.getSim2Name());
-        etSim2Number.setText(config.getSim2Number());
-        etKumaUrl.setText(config.getKumaUrl());
+        if (tvChatId != null) tvChatId.setText(config.getChatId().isEmpty() ? "(не задан)" : config.getChatId());
+        if (tvDeviceName != null) tvDeviceName.setText(config.getDeviceName().isEmpty() ? "DOOGEE X3" : config.getDeviceName());
+        if (tvSim1Name != null) tvSim1Name.setText(config.getSim1Name().isEmpty() ? "(не задано)" : config.getSim1Name());
+        if (tvSim1Number != null) tvSim1Number.setText(config.getSim1Number().isEmpty() ? "(не задан)" : config.getSim1Number());
+        if (tvSim2Name != null) tvSim2Name.setText(config.getSim2Name().isEmpty() ? "(не задано)" : config.getSim2Name());
+        if (tvSim2Number != null) tvSim2Number.setText(config.getSim2Number().isEmpty() ? "(не задан)" : config.getSim2Number());
         boolean isActive = config.isServiceActive();
-        switchService.setChecked(isActive);
         if (switchPairingAllowed != null) {
             switchPairingAllowed.setChecked(config.isPairingAllowed());
         }
@@ -293,14 +344,6 @@ public class MainActivity extends Activity {
 
     private void saveSettings() {
         ConfigManager config = ConfigManager.getInstance(this);
-        config.setChatId(etChatId.getText().toString());
-        config.setDeviceName(etDeviceName.getText().toString());
-        config.setSim1Name(etSim1Name.getText().toString());
-        config.setSim1Number(etSim1Number.getText().toString());
-        config.setSim2Name(etSim2Name.getText().toString());
-        config.setSim2Number(etSim2Number.getText().toString());
-        config.setKumaUrl(etKumaUrl.getText().toString());
-        config.setServiceActive(switchService.isChecked());
         if (switchPairingAllowed != null) {
             config.setPairingAllowed(switchPairingAllowed.isChecked());
         }
@@ -309,7 +352,7 @@ public class MainActivity extends Activity {
             config.setBatteryLowAlertsEnabled(switchChargingAlerts.isChecked());
         }
 
-        if (switchService.isChecked()) {
+        if (config.isServiceActive()) {
             HeartbeatManager.scheduleNext(this);
             TelegramPollingService.start(this);
         } else {
@@ -408,47 +451,180 @@ public class MainActivity extends Activity {
         return prefix + "••••••••••••" + suffix;
     }
 
-    private void showEditTokenDialog() {
-        final ConfigManager config = ConfigManager.getInstance(this);
+    private interface OnFieldSavedListener {
+        void onSaved(String value);
+    }
+
+    private void showEditFieldDialog(final String title, final String currentValue, final int inputType, final String hint, final OnFieldSavedListener listener) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("Редактирование Telegram Bot Token");
+        builder.setTitle(title);
 
         final EditText input = new EditText(this);
-        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT);
-        input.setText(config.getBotToken());
+        input.setInputType(inputType);
+        input.setText(currentValue != null ? currentValue : "");
         if (input.getText().length() > 0) {
             input.setSelection(input.getText().length());
         }
-        input.setHint("123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ");
-        input.setTextSize(15);
+        if (hint != null) {
+            input.setHint(hint);
+        }
+        input.setTextSize(16);
         input.setPadding(36, 28, 36, 28);
 
         builder.setView(input);
+
         builder.setPositiveButton("Сохранить", new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialog, int which) {
-                String newToken = input.getText().toString().trim();
-                config.setBotToken(newToken);
-                updateMaskedTokenDisplay();
-                Toast.makeText(MainActivity.this, "Токен бота сохранен!", Toast.LENGTH_SHORT).show();
+                String val = input.getText().toString().trim();
+                if (listener != null) {
+                    listener.onSaved(val);
+                }
             }
         });
+
+        builder.setNeutralButton("📋 Вставить", null);
         builder.setNegativeButton("Отмена", null);
-        builder.show();
+
+        final AlertDialog dialog = builder.create();
+        dialog.setOnShowListener(new DialogInterface.OnShowListener() {
+            @Override
+            public void onShow(DialogInterface d) {
+                Button btnPaste = dialog.getButton(AlertDialog.BUTTON_NEUTRAL);
+                if (btnPaste != null) {
+                    btnPaste.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            try {
+                                android.content.ClipboardManager cb = (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                                if (cb != null && cb.hasPrimaryClip() && cb.getPrimaryClip().getItemCount() > 0) {
+                                    CharSequence clipText = cb.getPrimaryClip().getItemAt(0).getText();
+                                    if (clipText != null && clipText.length() > 0) {
+                                        input.setText(clipText.toString().trim());
+                                        input.setSelection(input.getText().length());
+                                        Toast.makeText(MainActivity.this, "Вставлено из буфера", Toast.LENGTH_SHORT).show();
+                                    } else {
+                                        Toast.makeText(MainActivity.this, "Буфер обмена пуст", Toast.LENGTH_SHORT).show();
+                                    }
+                                } else {
+                                    Toast.makeText(MainActivity.this, "Буфер обмена пуст", Toast.LENGTH_SHORT).show();
+                                }
+                            } catch (Exception e) {
+                                Toast.makeText(MainActivity.this, "Ошибка буфера: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                            }
+                        }
+                    });
+                }
+            }
+        });
+
+        dialog.show();
+    }
+
+    private void editDeviceName() {
+        final ConfigManager config = ConfigManager.getInstance(this);
+        showEditFieldDialog("Имя устройства (префикс)", config.getDeviceName(),
+                android.text.InputType.TYPE_CLASS_TEXT, "DOOGEE X3",
+                new OnFieldSavedListener() {
+                    @Override
+                    public void onSaved(String value) {
+                        if (value.isEmpty()) value = "DOOGEE X3";
+                        config.setDeviceName(value);
+                        if (tvDeviceName != null) tvDeviceName.setText(value);
+                        Toast.makeText(MainActivity.this, "Имя устройства сохранено", Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    private void editChatId() {
+        final ConfigManager config = ConfigManager.getInstance(this);
+        showEditFieldDialog("Telegram Chat ID", config.getChatId(),
+                android.text.InputType.TYPE_CLASS_TEXT, "261784949",
+                new OnFieldSavedListener() {
+                    @Override
+                    public void onSaved(String value) {
+                        config.setChatId(value);
+                        if (tvChatId != null) tvChatId.setText(value.isEmpty() ? "(не задан)" : value);
+                        Toast.makeText(MainActivity.this, "Chat ID сохранен", Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    private void editSim1Name() {
+        final ConfigManager config = ConfigManager.getInstance(this);
+        showEditFieldDialog("SIM 1 (Слот 1): Имя", config.getSim1Name(),
+                android.text.InputType.TYPE_CLASS_TEXT, "Tele2",
+                new OnFieldSavedListener() {
+                    @Override
+                    public void onSaved(String value) {
+                        config.setSim1Name(value);
+                        if (tvSim1Name != null) tvSim1Name.setText(value.isEmpty() ? "(не задано)" : value);
+                        Toast.makeText(MainActivity.this, "SIM 1 имя сохранено", Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    private void editSim1Number() {
+        final ConfigManager config = ConfigManager.getInstance(this);
+        showEditFieldDialog("SIM 1 (Слот 1): Номер", config.getSim1Number(),
+                android.text.InputType.TYPE_CLASS_PHONE, "+79775257620",
+                new OnFieldSavedListener() {
+                    @Override
+                    public void onSaved(String value) {
+                        config.setSim1Number(value);
+                        if (tvSim1Number != null) tvSim1Number.setText(value.isEmpty() ? "(не задан)" : value);
+                        Toast.makeText(MainActivity.this, "SIM 1 номер сохранен", Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    private void editSim2Name() {
+        final ConfigManager config = ConfigManager.getInstance(this);
+        showEditFieldDialog("SIM 2 (Слот 2): Имя", config.getSim2Name(),
+                android.text.InputType.TYPE_CLASS_TEXT, "MTS",
+                new OnFieldSavedListener() {
+                    @Override
+                    public void onSaved(String value) {
+                        config.setSim2Name(value);
+                        if (tvSim2Name != null) tvSim2Name.setText(value.isEmpty() ? "(не задано)" : value);
+                        Toast.makeText(MainActivity.this, "SIM 2 имя сохранено", Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    private void editSim2Number() {
+        final ConfigManager config = ConfigManager.getInstance(this);
+        showEditFieldDialog("SIM 2 (Слот 2): Номер", config.getSim2Number(),
+                android.text.InputType.TYPE_CLASS_PHONE, "+79122855763",
+                new OnFieldSavedListener() {
+                    @Override
+                    public void onSaved(String value) {
+                        config.setSim2Number(value);
+                        if (tvSim2Number != null) tvSim2Number.setText(value.isEmpty() ? "(не задан)" : value);
+                        Toast.makeText(MainActivity.this, "SIM 2 номер сохранен", Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    private void showEditTokenDialog() {
+        final ConfigManager config = ConfigManager.getInstance(this);
+        showEditFieldDialog("Telegram Bot Token", config.getBotToken(),
+                android.text.InputType.TYPE_CLASS_TEXT, "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
+                new OnFieldSavedListener() {
+                    @Override
+                    public void onSaved(String value) {
+                        config.setBotToken(value);
+                        updateMaskedTokenDisplay();
+                        Toast.makeText(MainActivity.this, "Токен бота сохранен!", Toast.LENGTH_SHORT).show();
+                    }
+                });
     }
 
     private void updateServiceAndQueueStatus() {
-        boolean isGranted = isNotificationServiceEnabled();
-        if (isGranted) {
-            tvNotifStatus.setText(R.string.notif_status_granted);
-            tvNotifStatus.setTextColor(getResources().getColor(R.color.status_green));
-        } else {
-            tvNotifStatus.setText(R.string.notif_status_denied);
-            tvNotifStatus.setTextColor(getResources().getColor(R.color.status_red));
-        }
-
         int queueCount = OfflineQueue.getInstance(this).getCount();
-        tvQueueStatus.setText("Очередь офлайн-сообщений: " + queueCount + " шт.");
+        if (tvQueueStatus != null) {
+            tvQueueStatus.setText("Очередь офлайн-сообщений: " + queueCount + " шт.");
+        }
     }
 
     private boolean isNotificationServiceEnabled() {

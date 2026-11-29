@@ -46,48 +46,28 @@
             android:padding="14dp"
             android:layout_marginBottom="16dp">
 
-            <TextView
-                android:id="@+id/tv_notif_status"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/notif_status_denied"
-                android:textColor="@color/status_red"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tv_queue_status"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Очередь сообщений: 0"
-                android:textColor="@color/text_secondary"
-                android:textSize="14sp"
-                android:layout_marginTop="6dp" />
-
             <!-- Primary Master Control Button (Start / Stop Bot) -->
             <Button
                 android:id="@+id/btn_toggle_service"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="🛑 Остановить Telegram-бот"
+                android:text="Остановить Telegram-бот"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:textColor="@color/text_primary"
                 android:background="@color/status_red"
                 android:padding="14dp"
-                android:layout_marginTop="12dp"
-                android:layout_marginBottom="6dp" />
+                android:layout_marginBottom="10dp" />
 
-            <Switch
-                android:id="@+id/switch_service"
+            <!-- Offline Queue Counter -->
+            <TextView
+                android:id="@+id/tv_queue_status"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Активность шлюза"
-                android:textColor="@color/text_primary"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:checked="true"
-                android:layout_marginTop="6dp" />
+                android:text="Очередь офлайн-сообщений: 0 шт."
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp"
+                android:gravity="center" />
         </LinearLayout>
 
         <!-- Device & Chat ID Section -->
@@ -109,18 +89,41 @@
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />
 
-        <EditText
-            android:id="@+id/et_device_name"
+        <LinearLayout
+            android:id="@+id/layout_device_name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/device_name_hint"
-            android:textColorHint="@color/text_secondary"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp"
-            android:inputType="text"
+            android:orientation="horizontal"
             android:background="@color/surface"
-            android:padding="14dp"
-            android:layout_marginBottom="10dp" />
+            android:padding="8dp"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="10dp">
+
+            <TextView
+                android:id="@+id/tv_device_name"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="DOOGEE X3"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp"
+                android:paddingLeft="6dp"
+                android:paddingRight="6dp" />
+
+            <Button
+                android:id="@+id/btn_edit_device_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Изменить"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:textColor="@color/text_primary"
+                android:background="@color/surface_card"
+                android:paddingLeft="14dp"
+                android:paddingRight="14dp"
+                android:paddingTop="6dp"
+                android:paddingBottom="6dp" />
+        </LinearLayout>
 
         <TextView
             android:layout_width="match_parent"
@@ -131,18 +134,41 @@
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />
 
-        <EditText
-            android:id="@+id/et_chat_id"
+        <LinearLayout
+            android:id="@+id/layout_chat_id"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/chat_id_hint"
-            android:textColorHint="@color/text_secondary"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp"
-            android:inputType="text"
+            android:orientation="horizontal"
             android:background="@color/surface"
-            android:padding="14dp"
-            android:layout_marginBottom="16dp" />
+            android:padding="8dp"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="14dp">
+
+            <TextView
+                android:id="@+id/tv_chat_id"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="261784949"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp"
+                android:paddingLeft="6dp"
+                android:paddingRight="6dp" />
+
+            <Button
+                android:id="@+id/btn_edit_chat_id"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Изменить"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:textColor="@color/text_primary"
+                android:background="@color/surface_card"
+                android:paddingLeft="14dp"
+                android:paddingRight="14dp"
+                android:paddingTop="6dp"
+                android:paddingBottom="6dp" />
+        </LinearLayout>
 
         <!-- SIM Cards Configuration -->
         <TextView
@@ -154,77 +180,255 @@
             android:textSize="16sp"
             android:layout_marginBottom="8dp" />
 
-        <!-- SIM 1 Configuration -->
+        <!-- SIM 1 Configuration (One Line: Name + Number) -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="SIM 1 (Слот 1): имя и номер"
+            android:text="SIM 1 (Слот 1):"
             android:textColor="@color/text_primary"
             android:textStyle="bold"
             android:textSize="14sp"
             android:layout_marginBottom="4dp" />
 
-        <EditText
-            android:id="@+id/et_sim1_name"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/sim1_hint"
-            android:textColorHint="@color/text_secondary"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp"
-            android:inputType="text"
-            android:background="@color/surface"
-            android:padding="14dp"
-            android:layout_marginBottom="6dp" />
+            android:orientation="horizontal"
+            android:layout_marginBottom="12dp">
 
-        <EditText
-            android:id="@+id/et_sim1_number"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="@string/sim1_number_hint"
-            android:textColorHint="@color/text_secondary"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp"
-            android:inputType="phone"
-            android:background="@color/surface"
-            android:padding="14dp"
-            android:layout_marginBottom="14dp" />
+            <!-- SIM 1 Name -->
+            <LinearLayout
+                android:id="@+id/layout_sim1_name"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:background="@color/surface"
+                android:padding="8dp"
+                android:layout_marginEnd="4dp">
 
-        <!-- SIM 2 Configuration -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="SIM 1: Имя"
+                    android:textSize="11sp"
+                    android:textColor="@color/text_secondary" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="2dp">
+
+                    <TextView
+                        android:id="@+id/tv_sim1_name"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Tele2"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp"
+                        android:singleLine="true"
+                        android:ellipsize="end" />
+
+                    <Button
+                        android:id="@+id/btn_edit_sim1_name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Изм."
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text_primary"
+                        android:background="@color/surface_card"
+                        android:paddingLeft="8dp"
+                        android:paddingRight="8dp"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- SIM 1 Number -->
+            <LinearLayout
+                android:id="@+id/layout_sim1_number"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.3"
+                android:orientation="vertical"
+                android:background="@color/surface"
+                android:padding="8dp"
+                android:layout_marginStart="4dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="SIM 1: Номер"
+                    android:textSize="11sp"
+                    android:textColor="@color/text_secondary" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="2dp">
+
+                    <TextView
+                        android:id="@+id/tv_sim1_number"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="+79775257620"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp"
+                        android:singleLine="true"
+                        android:ellipsize="end" />
+
+                    <Button
+                        android:id="@+id/btn_edit_sim1_number"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Изм."
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text_primary"
+                        android:background="@color/surface_card"
+                        android:paddingLeft="8dp"
+                        android:paddingRight="8dp"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- SIM 2 Configuration (One Line: Name + Number) -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="SIM 2 (Слот 2): имя и номер"
+            android:text="SIM 2 (Слот 2):"
             android:textColor="@color/text_primary"
             android:textStyle="bold"
             android:textSize="14sp"
             android:layout_marginBottom="4dp" />
 
-        <EditText
-            android:id="@+id/et_sim2_name"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/sim2_hint"
-            android:textColorHint="@color/text_secondary"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp"
-            android:inputType="text"
-            android:background="@color/surface"
-            android:padding="14dp"
-            android:layout_marginBottom="6dp" />
+            android:orientation="horizontal"
+            android:layout_marginBottom="14dp">
 
-        <EditText
-            android:id="@+id/et_sim2_number"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="@string/sim2_number_hint"
-            android:textColorHint="@color/text_secondary"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp"
-            android:inputType="phone"
-            android:background="@color/surface"
-            android:padding="14dp"
-            android:layout_marginBottom="16dp" />
+            <!-- SIM 2 Name -->
+            <LinearLayout
+                android:id="@+id/layout_sim2_name"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:background="@color/surface"
+                android:padding="8dp"
+                android:layout_marginEnd="4dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="SIM 2: Имя"
+                    android:textSize="11sp"
+                    android:textColor="@color/text_secondary" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="2dp">
+
+                    <TextView
+                        android:id="@+id/tv_sim2_name"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="MTS"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp"
+                        android:singleLine="true"
+                        android:ellipsize="end" />
+
+                    <Button
+                        android:id="@+id/btn_edit_sim2_name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Изм."
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text_primary"
+                        android:background="@color/surface_card"
+                        android:paddingLeft="8dp"
+                        android:paddingRight="8dp"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- SIM 2 Number -->
+            <LinearLayout
+                android:id="@+id/layout_sim2_number"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.3"
+                android:orientation="vertical"
+                android:background="@color/surface"
+                android:padding="8dp"
+                android:layout_marginStart="4dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="SIM 2: Номер"
+                    android:textSize="11sp"
+                    android:textColor="@color/text_secondary" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="2dp">
+
+                    <TextView
+                        android:id="@+id/tv_sim2_number"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="+79122855763"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp"
+                        android:singleLine="true"
+                        android:ellipsize="end" />
+
+                    <Button
+                        android:id="@+id/btn_edit_sim2_number"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Изм."
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text_primary"
+                        android:background="@color/surface_card"
+                        android:paddingLeft="8dp"
+                        android:paddingRight="8dp"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
 
         <!-- Background Heartbeat URL (Retained silently, hidden from UI) -->
         <EditText
