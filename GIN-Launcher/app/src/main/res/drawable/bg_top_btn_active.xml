@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="14dp" />
+            <gradient
+                android:type="linear"
+                android:angle="270"
+                android:startColor="#E000608C"
+                android:centerColor="#D1004466"
+                android:endColor="#C4002B42" />
+            <stroke android:width="2.5dp" android:color="#FFFFFF" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="14dp" />
+            <gradient
+                android:type="linear"
+                android:angle="270"
+                android:startColor="#BF0A283D"
+                android:centerColor="#B8071E30"
+                android:endColor="#B3051524" />
+            <stroke android:width="1.8dp" android:color="#00E5FF" />
+        </shape>
+    </item>
+</selector>

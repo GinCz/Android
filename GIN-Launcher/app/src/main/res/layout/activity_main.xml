@@ -1,0 +1,600 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_dark">
+
+    <!-- Background Wallpaper 1 (for crossfade) -->
+    <ImageView
+        android:id="@+id/wallpaperBack"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="centerCrop" />
+
+    <!-- Background Wallpaper 2 (current active) -->
+    <ImageView
+        android:id="@+id/wallpaperFront"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="centerCrop" />
+
+    <!-- Subtle vignette for maximum icon contrast -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/scrim_overlay" />
+
+    <!-- Main TV UI Overlay -->
+    <LinearLayout
+        android:id="@+id/mainContentContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:paddingStart="24dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="10dp">
+
+        <!-- Top Bar: Left = 4 Buttons, Right = NameDays, Date & Weather, Clock -->
+        <RelativeLayout
+            android:id="@+id/topBarLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:layout_marginBottom="8dp">
+
+            <!-- Left Group: 5 Action Buttons -->
+            <LinearLayout
+                android:id="@+id/leftButtonsContainer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <!-- 1. Favorites Icon Button (⭐) -->
+                <TextView
+                    android:id="@+id/btnFavorites"
+                    android:layout_width="44dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_top_btn_active"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:nextFocusLeft="@+id/btnFavorites"
+                    android:nextFocusRight="@+id/btnAllApps"
+                    android:nextFocusDown="@+id/rvApps"
+                    android:text="⭐"
+                    android:textColor="@color/text_primary"
+                    android:textSize="18sp" />
+
+                <!-- 2. All Apps Icon Button (▦) -->
+                <TextView
+                    android:id="@+id/btnAllApps"
+                    android:layout_width="44dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_top_btn"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:nextFocusLeft="@+id/btnFavorites"
+                    android:nextFocusRight="@+id/btnClearRam"
+                    android:nextFocusDown="@+id/rvApps"
+                    android:text="▦"
+                    android:textColor="@color/text_primary"
+                    android:textSize="22sp" />
+
+                <!-- 3. RAM Cleaner Button (🧹) -->
+                <TextView
+                    android:id="@+id/btnClearRam"
+                    android:layout_width="44dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_top_btn"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:nextFocusLeft="@+id/btnAllApps"
+                    android:nextFocusRight="@+id/btnInputs"
+                    android:nextFocusDown="@+id/rvApps"
+                    android:text="🧹"
+                    android:textColor="@color/text_primary"
+                    android:textSize="19sp" />
+
+                <!-- 4. Inputs Icon Button (⎋) -->
+                <TextView
+                    android:id="@+id/btnInputs"
+                    android:layout_width="44dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_top_btn"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:nextFocusLeft="@+id/btnClearRam"
+                    android:nextFocusRight="@+id/btnQuickSleep"
+                    android:nextFocusDown="@+id/rvApps"
+                    android:text="⎋"
+                    android:textColor="@color/text_primary"
+                    android:textSize="22sp" />
+
+                <!-- 5. Quick Sleep Timer Button (🌙) -->
+                <TextView
+                    android:id="@+id/btnQuickSleep"
+                    android:layout_width="wrap_content"
+                    android:minWidth="44dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_top_btn"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:nextFocusLeft="@+id/btnInputs"
+                    android:nextFocusRight="@+id/btnSettings"
+                    android:nextFocusDown="@+id/rvApps"
+                    android:text="🌙"
+                    android:textColor="@color/text_primary"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <!-- 6. Settings Icon Button (⚙) -->
+                <TextView
+                    android:id="@+id/btnSettings"
+                    android:layout_width="44dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_top_btn"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:nextFocusLeft="@+id/btnQuickSleep"
+                    android:nextFocusRight="@+id/btnSettings"
+                    android:nextFocusDown="@+id/rvApps"
+                    android:text="⚙"
+                    android:textColor="@color/text_primary"
+                    android:textSize="22sp" />
+
+            </LinearLayout>
+
+            <!-- Status hint when Move Mode is active -->
+            <TextView
+                android:id="@+id/tvMoveHint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerInParent="true"
+                android:background="#DD000000"
+                android:paddingStart="16dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="6dp"
+                android:text="РЕЖИМ ПЕРЕМЕЩЕНИЯ: стрелки для сдвига, OK для фиксации"
+                android:textColor="#FF9100"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <!-- Right Group: Network Status, NameDays, Date & Weather, Clock -->
+            <LinearLayout
+                android:id="@+id/rightInfoContainer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <!-- Network Status Pill (LAN & Wi-Fi) -->
+                <LinearLayout
+                    android:id="@+id/layoutNetworkStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_weather_pill"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp">
+
+                    <!-- Ethernet / LAN icon (Windows 10 style) -->
+                    <ImageView
+                        android:id="@+id/ivNetEthernet"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_marginEnd="8dp"
+                        android:alpha="0.30"
+                        android:contentDescription="Ethernet"
+                        android:src="@drawable/ic_net_ethernet" />
+
+                    <!-- Wi-Fi icon (Windows 10 style) -->
+                    <ImageView
+                        android:id="@+id/ivNetWifi"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:alpha="0.30"
+                        android:contentDescription="Wi-Fi"
+                        android:src="@drawable/ic_net_wifi" />
+
+                </LinearLayout>
+
+                <!-- Name Days Badge (Russian День ангела + Czech Svátek) -->
+                <LinearLayout
+                    android:id="@+id/layoutNameDays"
+                    android:layout_width="wrap_content"
+                    android:minWidth="190dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="14dp"
+                    android:background="@drawable/bg_weather_pill"
+                    android:orientation="vertical"
+                    android:gravity="center_vertical"
+                    android:paddingStart="12dp"
+                    android:paddingTop="2dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="2dp">
+
+                    <TextView
+                        android:id="@+id/tvNamedayRu"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="@color/text_primary"
+                        android:textSize="9.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvNamedayCz"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="9sp" />
+                </LinearLayout>
+
+                <!-- Date & Weather Column -->
+                <LinearLayout
+                    android:id="@+id/layoutDateWeather"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="16dp"
+                    android:orientation="vertical"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:id="@+id/tvDate"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:shadowColor="#CC000000"
+                        android:shadowDx="0"
+                        android:shadowDy="2"
+                        android:shadowRadius="6"
+                        android:textColor="@color/text_primary"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvWeather"
+                        android:layout_width="wrap_content"
+                        android:layout_height="22dp"
+                        android:layout_marginTop="2dp"
+                        android:background="@drawable/bg_weather_pill"
+                        android:gravity="center_vertical"
+                        android:paddingStart="7dp"
+                        android:paddingEnd="7dp"
+                        android:textColor="@color/accent_cyan"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Digital Clock -->
+                <TextClock
+                    android:id="@+id/clockView"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:format24Hour="HH:mm"
+                    android:shadowColor="#CC000000"
+                    android:shadowDx="0"
+                    android:shadowDy="3"
+                    android:shadowRadius="8"
+                    android:textColor="@color/text_primary"
+                    android:textSize="32sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+        </RelativeLayout>
+
+        <!-- Grid: 7 cols (3 rows) in Favorites, 8 cols (4 rows) in All Apps -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvApps"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:descendantFocusability="afterDescendants"
+            android:focusable="false"
+            android:overScrollMode="never" />
+
+    </LinearLayout>
+
+    <!-- Dimming overlay behind side panel when open -->
+    <View
+        android:id="@+id/sidePanelDimmer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#99000000"
+        android:clickable="true"
+        android:elevation="20dp"
+        android:focusable="false"
+        android:visibility="gone" />
+
+    <!-- Right Side TV Inputs Drawer -->
+    <LinearLayout
+        android:id="@+id/sidePanelInputs"
+        android:layout_width="320dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="end"
+        android:background="@drawable/bg_side_panel"
+        android:clickable="true"
+        android:elevation="25dp"
+        android:focusable="true"
+        android:orientation="vertical"
+        android:paddingStart="24dp"
+        android:paddingTop="28dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="24dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp"
+            android:text="⎋  Входы ТВ"
+            android:textColor="@color/accent_cyan"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.08" />
+
+        <!-- 1. HDMI 2 (Target requested) -->
+        <TextView
+            android:id="@+id/btnInpHdmi2"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_top_btn"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="🔌  HDMI 2"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <!-- 2. HDMI 1 -->
+        <TextView
+            android:id="@+id/btnInpHdmi1"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_top_btn"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="🔌  HDMI 1"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <!-- 3. HDMI 3 -->
+        <TextView
+            android:id="@+id/btnInpHdmi3"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_top_btn"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="🔌  HDMI 3"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <!-- 4. TV / Antenna -->
+        <TextView
+            android:id="@+id/btnInpTv"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_top_btn"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="📺  ТВ / Антенна"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <!-- 5. AV / Composite -->
+        <TextView
+            android:id="@+id/btnInpAv"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginBottom="24dp"
+            android:background="@drawable/bg_top_btn"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="📼  AV / Композит"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <!-- Close button -->
+        <TextView
+            android:id="@+id/btnInpClose"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_top_btn"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="✕  Закрыть"
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+    </LinearLayout>
+
+    <!-- Idle Dim Overlay: Dims brightness 3x (to 33%) after 3 min of inactivity -->
+    <View
+        android:id="@+id/idleDimOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0"
+        android:background="#000000"
+        android:clickable="false"
+        android:elevation="60dp"
+        android:focusable="false"
+        android:visibility="gone" />
+
+    <!-- Screensaver Overlay (OLED Burn-in Protection, Dark Ambient Aurora & Floating Clock) -->
+    <FrameLayout
+        android:id="@+id/screensaverOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#FF000000"
+        android:clickable="true"
+        android:focusable="true"
+        android:elevation="70dp"
+        android:visibility="gone"
+        android:alpha="0">
+
+        <!-- Living Ambient Dark Waves (Abstract Flowing OLED Screensaver) -->
+        <com.gincz.ginlauncher.AmbientWavesView
+            android:id="@+id/ambientWavesView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <!-- Floating Clock Container A (Cross-Fade Channel 1) -->
+        <LinearLayout
+            android:id="@+id/screensaverClockContainerA"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="28dp">
+
+            <!-- Subdued Stylized Digital Clock -->
+            <TextClock
+                android:id="@+id/screensaverClockViewA"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:format24Hour="HH:mm"
+                android:format12Hour="hh:mm a"
+                android:textColor="#7892A2"
+                android:textSize="105sp"
+                android:fontFamily="sans-serif-thin"
+                android:includeFontPadding="false" />
+
+            <!-- Date, Day of week and 4-digit Year -->
+            <TextClock
+                android:id="@+id/screensaverDateViewA"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:format24Hour="EEEE, d MMMM yyyy"
+                android:format12Hour="EEEE, d MMMM yyyy"
+                android:textColor="#4A6270"
+                android:textSize="22sp"
+                android:fontFamily="sans-serif-light"
+                android:gravity="center" />
+
+            <!-- Subdued Live Weather -->
+            <TextView
+                android:id="@+id/screensaverWeatherTextA"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="#3D5360"
+                android:textSize="17sp"
+                android:fontFamily="sans-serif"
+                android:gravity="center"
+                android:visibility="gone" />
+
+        </LinearLayout>
+
+        <!-- Floating Clock Container B (Cross-Fade Channel 2) -->
+        <LinearLayout
+            android:id="@+id/screensaverClockContainerB"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="28dp"
+            android:alpha="0">
+
+            <!-- Subdued Stylized Digital Clock -->
+            <TextClock
+                android:id="@+id/screensaverClockViewB"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:format24Hour="HH:mm"
+                android:format12Hour="hh:mm a"
+                android:textColor="#7892A2"
+                android:textSize="105sp"
+                android:fontFamily="sans-serif-thin"
+                android:includeFontPadding="false" />
+
+            <!-- Date, Day of week and 4-digit Year -->
+            <TextClock
+                android:id="@+id/screensaverDateViewB"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:format24Hour="EEEE, d MMMM yyyy"
+                android:format12Hour="EEEE, d MMMM yyyy"
+                android:textColor="#4A6270"
+                android:textSize="22sp"
+                android:fontFamily="sans-serif-light"
+                android:gravity="center" />
+
+            <!-- Subdued Live Weather -->
+            <TextView
+                android:id="@+id/screensaverWeatherTextB"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="#3D5360"
+                android:textSize="17sp"
+                android:fontFamily="sans-serif"
+                android:gravity="center"
+                android:visibility="gone" />
+
+        </LinearLayout>
+
+    </FrameLayout>
+
+</FrameLayout>

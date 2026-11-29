@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Windows 10 Wi-Fi Icon: Bottom dot + 3 true concentric 90-degree arcs centered at (12, 19) -->
+
+    <!-- Bottom center dot -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M 12,17.3 a 1.7,1.7 0 1,1 0,3.4 a 1.7,1.7 0 1,1 0,-3.4 Z" />
+
+    <!-- Inner concentric arc (R = 4.8) -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.9"
+        android:strokeLineCap="round"
+        android:pathData="M 8.61,15.61 A 4.8,4.8 0 0,1 15.39,15.61" />
+
+    <!-- Middle concentric arc (R = 8.4) -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.9"
+        android:strokeLineCap="round"
+        android:pathData="M 6.06,13.06 A 8.4,8.4 0 0,1 17.94,13.06" />
+
+    <!-- Outer concentric arc (R = 12.0) -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.9"
+        android:strokeLineCap="round"
+        android:pathData="M 3.51,10.51 A 12.0,12.0 0 0,1 20.49,10.51" />
+</vector>

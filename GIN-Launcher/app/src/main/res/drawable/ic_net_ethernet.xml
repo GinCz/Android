@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Windows 10 Ethernet Icon: Left RJ-45 plug + vertical cable, Right monitor + stand -->
+
+    <!-- RJ-45 plug top latch -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M 3.5,4.2 L 3.5,6.0" />
+
+    <!-- RJ-45 connector head (left side) -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineJoin="round"
+        android:pathData="M 1.8,6.0 h 3.4 v 4.2 h -3.4 Z" />
+
+    <!-- Vertical Ethernet cable going down from plug -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M 3.5,10.2 L 3.5,19.5" />
+
+    <!-- Monitor screen frame (right side) -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineJoin="round"
+        android:pathData="M 8.0,5.0 h 14.2 v 10.5 h -14.2 Z" />
+
+    <!-- Monitor stand neck -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M 15.1,15.5 L 15.1,19.0" />
+
+    <!-- Monitor stand flat base -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M 11.0,19.0 L 19.2,19.0" />
+</vector>

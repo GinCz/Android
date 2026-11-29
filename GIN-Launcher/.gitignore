@@ -1,0 +1,14 @@
+*.iml
+.gradle/
+local.properties
+.idea/
+.DS_Store
+build/
+app/build/
+.externalNativeBuild/
+.cxx/
+app/keystore/
+*.keystore
+*.jks
+.kotlin/
+BUILD_LOCK.json

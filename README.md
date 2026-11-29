@@ -17,7 +17,7 @@ Each application is distributed as a single standalone APK build without third-p
 | :--- | :--- | :---: | :--- | :--- |
 | 📱 **[GIN-Telegram-Bot ↗](GIN-Telegram-Bot/)** | All Android Devices (Phone/Tablet) | `v001` | [⬇️ **Download GIN-Telegram-Bot_v001.apk**](https://gincz.com/GIN-Telegram-Bot_v001.apk) | 30 KB |
 | ✉️ **[GIN-SMS-Backup ↗](GIN-SMS-Backup/)** | All Android Devices (Phone/Tablet) | `v002` | [⬇️ **Download GIN-SMS-Backup_v002.apk**](https://github.com/GinCz/Android/tree/main/GIN-SMS-Backup) | 73 KB |
-| 🚀 **[GIN-Launcher ↗](GIN-Launcher/)** | Android TV / Google TV / FireTV | `v053` | [⬇️ **Download GIN-TV-Launcher.apk**](https://raw.githubusercontent.com/GinCz/Android/main/GIN-Launcher/GIN-TV-Launcher.apk) | `d7da91130050...` |
+| 🚀 **[GIN-Launcher ↗](GIN-Launcher/)** | Android TV / Google TV / FireTV | `v054` | [⬇️ **Download GIN-TV-Launcher.apk**](https://raw.githubusercontent.com/GinCz/Android/main/GIN-Launcher/GIN-TV-Launcher.apk) | `c349fe913d86...` |
 | 🎬 **[GIN-Cinema ↗](GIN-Cinema/)** | Android TV / Tablets / Phones | `v114` | [⬇️ **Download GIN-Cinema.apk**](https://raw.githubusercontent.com/GinCz/Android/main/GIN-Cinema/GIN-Cinema.apk) | `40dad63dedc5...` |
 | 📺 **[GIN-TV ↗](GIN-TV/)** | Android TV / Smart TV / Mobile | `v077` | [⬇️ **Download GIN-TV.apk**](https://raw.githubusercontent.com/GinCz/Android/main/GIN-TV/GIN-TV.apk) | `ddd075718b01...` |
 | 🌐 **[GIN-IP ↗](GIN-IP/)** | All Android Devices (Phone/TV) | `v013` | [⬇️ **Download GIN-IP.apk**](https://raw.githubusercontent.com/GinCz/Android/main/GIN-IP/GIN-IP.apk) | `18b8f62b5789...` |
@@ -40,12 +40,12 @@ Each application is distributed as a single standalone APK build without third-p
 - **Dual-SIM & Threading Support:** RFC 2822 compliant MIME headers preserve conversation threads and tag SIM slots.
 - **Never Sleeps:** Resilient Foreground Service architecture with offline SQLite queue.
 
-### 🚀 [GIN-TV-Launcher](GIN-Launcher/) — Leanback Smart TV Home Interface
-- **Ultra-Lightweight Footprint:** Sub-25MB RAM consumption, optimized for low-end MediaTek / Amlogic chipsets.
-- **D-Pad Native:** Smooth 60 FPS remote control navigation with customizable quick-launch shortcuts.
-- **Live Status Sentinels:** Integrated Windows 10 style LAN/Wi-Fi connection sentinels and real-time clock.
-- **Sleep Timer:** Auto-standby sleep timer designed for bedtime streaming.
-- **Dynamic Theming:** 12 curated high-definition wallpapers with ambient transitions.
+### 🚀 [GIN-TV-Launcher](GIN-Launcher/) — Leanback Smart TV Home Interface ([Standalone Repo ↗](https://github.com/GinCz/GIN-Launcher))
+- **Open-Source TV Interface:** Full Kotlin/Coroutines architecture with Leanback D-pad 60 FPS performance and sub-25MB RAM footprint.
+- **Adaptive Seconds Clock (v054):** Intelligent dynamic scaling (-10% font size, 50% left/right margins) ensuring zero button collision in top bar.
+- **Wallhaven 4K & Infinite Shaders:** Dynamic 4K wallpaper rotation every 5h and procedural mathematical dark ambient waves.
+- **OLED Living Ambient Screensaver:** Hardware-accelerated ambient ribbons on pitch-black canvas with burn-in proof drifting subdued clock.
+- **High-Speed IPv4-First Updater:** OkHttp stack with strict IPv4 DNS resolver and multi-mirror failover (`ru-tv.eu`, `cinema.gincz.com`).
 
 ### 🎬 [GIN-Cinema](GIN-Cinema/) — Online Cinema Streaming Client
 - **ExoPlayer Engine:** Native hardware-accelerated HEVC/H.264/AV1 4K HDR video decoding.
@@ -98,6 +98,7 @@ Get-FileHash -Algorithm SHA256 .\GIN-TV-Launcher.apk
 <summary><b>Click to expand full suite version history</b></summary>
 
 ### v2026-11 (Latest)
+* **GIN-Launcher v054:** Full open-source public repository release, adaptive seconds clock layout (-10% font size, halved margins), 3-tier dimming presets (20%, 30%, 50%).
 * **GIN-Launcher v053:** Leanback TV home interface with real-time network sentinels, 60fps D-pad performance.
 * **GIN-Cinema v114:** Hardware-accelerated 4K HDR playback and cross-device family sync.
 * **GIN-TV v077:** Ultra-fast sub-300ms live IPTV channel switching and EPG guide.

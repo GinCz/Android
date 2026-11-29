@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="340dp"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_dialog"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="14dp"
+        android:text="🌙  Быстрый таймер сна"
+        android:textColor="#FFD600"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <!-- 30 min -->
+    <TextView
+        android:id="@+id/btnSleep30"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginBottom="6dp"
+        android:background="@drawable/bg_app_item"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:text="🌙  30 минут"
+        android:textColor="@color/text_primary"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+
+    <!-- 60 min -->
+    <TextView
+        android:id="@+id/btnSleep60"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginBottom="6dp"
+        android:background="@drawable/bg_app_item"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:text="🌙  60 минут (1 час)"
+        android:textColor="@color/text_primary"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+
+    <!-- 90 min -->
+    <TextView
+        android:id="@+id/btnSleep90"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginBottom="6dp"
+        android:background="@drawable/bg_app_item"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:text="🌙  90 минут (1.5 часа)"
+        android:textColor="@color/text_primary"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+
+    <!-- 120 min -->
+    <TextView
+        android:id="@+id/btnSleep120"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginBottom="6dp"
+        android:background="@drawable/bg_app_item"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:text="🌙  120 минут (2 часа)"
+        android:textColor="@color/text_primary"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+
+    <!-- 180 min -->
+    <TextView
+        android:id="@+id/btnSleep180"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/bg_app_item"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:text="🌙  180 минут (3 часа)"
+        android:textColor="@color/text_primary"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+
+    <!-- Cancel button -->
+    <TextView
+        android:id="@+id/btnSleepCancel"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:background="@drawable/bg_app_item"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:text="✕  Отключить таймер"
+        android:textColor="#FF5252"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+</LinearLayout>

@@ -1,0 +1,9 @@
+<resources>
+    <color name="bg_dark">#08090C</color>
+    <color name="bg_card">#66FFFFFF</color>
+    <color name="bg_card_focused">#5000E5FF</color>
+    <color name="focus_border">#00E5FF</color>
+    <color name="text_primary">#FFFFFFFF</color>
+    <color name="text_secondary">#B3FFFFFF</color>
+    <color name="accent_cyan">#00E5FF</color>
+</resources>

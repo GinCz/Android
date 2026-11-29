@@ -3,142 +3,162 @@
 <div align="center">
 
 ![Platform](https://img.shields.io/badge/Platform-Android%206.0+%20%7C%20Smart%20TV%20%7C%20Google%20TV-3DDC84?logo=android&logoColor=white)
-![UI](https://img.shields.io/badge/UI-Leanback%20D--Pad%20Optimized-00E5FF)
-![Release](https://img.shields.io/badge/Release-v027-brightgreen)
-![License](https://img.shields.io/badge/License-Freeware%20%7C%20Free%20to%20Use-blue)
+![UI](https://img.shields.io/badge/UI-Leanback%20D--Pad%20Optimized%2060%20FPS-00E5FF)
+![Release](https://img.shields.io/badge/Release-v054-brightgreen)
+![License](https://img.shields.io/badge/License-MIT-blue.svg)
+![Architecture](https://img.shields.io/badge/Architecture-Kotlin%20%7C%20Coroutines%20%7C%20OkHttp%20%7C%20Shaders-orange)
 
-**Ultra-fast, ad-free, and resource-efficient launcher engineered for Android TV boxes, Google TV, FireTV, and Smart TVs (MediaTek, Vestel, Xiaomi, TCL, Sony). Sub-25MB RAM footprint, instant D-pad navigation, dynamic 1080p thematic wallpapers, integrated night sleep timer, and dual network status sentinels.**
+**Ultra-fast, ad-free, and resource-efficient open-source launcher engineered specifically for Android TV boxes, Google TV, FireTV, and Smart TVs (MediaTek, Vestel, Xiaomi, TCL, Sony, Nvidia Shield). Sub-25MB RAM footprint, instant 60 FPS D-pad navigation, Wallhaven 4K dynamic wallpapers, infinite procedural ambient themes, OLED living screensaver, IPv4-first updater, adaptive seconds clock layout, and native hardware TV inputs.**
 
-[⬇️ Download GIN-TV-Launcher.apk (v027)](#-quick-download--latest-release-v027) • [Key Features](#-key-features) • [Changelog](CHANGELOG.md)
+[⬇️ **Download Latest Release (v054)**](#-quick-download--latest-release-v054) • [✨ Key Features](#-key-features) • [📜 Changelog](CHANGELOG.md) • [🪵 Worklog](WORKLOG.md) • [🛠️ Build Instructions](#️-building-from-source)
 
 </div>
 
 ---
 
-## 🚀 Quick Download & Latest Release (v027)
+## 🚀 Quick Download & Latest Release (v054)
 
 <div align="center">
 
-### 📺 [⬇️ Download GIN-TV-Launcher.apk from High-Speed CDN](https://gincz.com/GIN-TV-Launcher_v027.apk)
-*Standalone Production APK (5.0 MB) • Signed Release • Android 6.0+ (API 23–35)*
+### 📺 [⬇️ Download GIN-TV-Launcher_v054.apk (Direct High-Speed CDN)](https://gincz.com/GIN-TV-Launcher_v054.apk)
+*Production Signed APK (5.6 MB) • Standalone Release • Android 6.0+ (API 23–35)*
 
-**Alternative Direct Mirror:** [GitHub Raw Release (v027)](https://github.com/GinCz/Android/raw/main/GIN-Launcher/GIN-TV-Launcher.apk)
+| Release File | Version | Code | SHA-256 Cryptographic Checksum | Target SDK |
+| :--- | :---: | :---: | :--- | :---: |
+| **[GIN-TV-Launcher_v054.apk](GIN-TV-Launcher_v054.apk)** | `v054` | `54` | `c349fe913d86e0327c7989d19b464ed24cf03320be1f42da96bcc4104b37ad0c` | Android 15 (API 35) |
+| **[GIN-TV-Launcher.apk](GIN-TV-Launcher.apk)** (Mirror) | `v054` | `54` | `c349fe913d86e0327c7989d19b464ed24cf03320be1f42da96bcc4104b37ad0c` | Android 15 (API 35) |
 
 </div>
 
 > [!NOTE]
-> **Strict Single-Release Policy:** We maintain strictly **the latest, thoroughly tested production release**. Outdated legacy builds are permanently retired to guarantee compatibility, hardware security, and smooth auto-updates.
+> **Strict Two-Version Archival Standard:** In compliance with the master distribution manifest, strictly the **two latest production releases** (`v053` and `v054`) are maintained in active deployment mirrors to guarantee instant rollbacks, binary integrity, and clean auto-updates.
 
 ---
 
-## 🌟 Key Features
+## 🌟 Key Features & Architectural Highlights
 
-### 1. 🖧 Windows 10 Dual Network Status Sentinels (LAN & Wi-Fi)
-* **Windows 10 Design Language:** Pixel-perfect vector drawables modeled directly on Windows 10 taskbar iconography — true concentric 90-degree radiating curved arcs for Wi-Fi and the iconic monitor with left-side vertical RJ-45 cable/plug for wired Ethernet.
-* **Smart 30% Semi-Transparency:** When disconnected, Ethernet or Wi-Fi smoothly dims to a subtle 30% opacity (`alpha = 0.30`) without red strikethrough lines.
-* **Crisp Active Connectivity:** When connected, Ethernet and Wi-Fi render in crisp 100% opaque Windows 10 white (`#FFFFFF`).
-* **Zero-Polling Network Callback:** Leverages Android's native `ConnectivityManager.NetworkCallback` to reflect cable unplugging or Wi-Fi reconnects in under 100 milliseconds without consuming background CPU cycles.
+### 1. ⏰ Adaptive Seconds Clock & Top Bar Ergonomics (New in v054)
+* **Dynamic Geometry Adaptation:** When the user selects the `"With seconds (HH:mm:ss)"` clock format, the launcher automatically:
+  * Reduces clock font size by **10%** (from `32sp` to `28.8sp`) for crisp, proportional digit rendering.
+  * Halves the gap between the Date/Weather pill and clock from `16dp` to `8dp`.
+  * Halves the margin to the right screen edge from `24dp` to `12dp` via `clipChildren="false"` and `clipToPadding="false"` container alignment.
+  * Reclaims **~45dp of horizontal space**, completely eliminating button truncation and allowing all 6 toolbar action buttons to fit seamlessly across 720p, 1080p, and 4K displays.
+* **Dual-Language Name Days Sentinel:** Real-time cultural name days display combining Russian *День ангела* and Czech *Svátek*, automatically localized per day without network requests.
+* **Live Weather Capsule:** Sleek cyan pill display showcasing current weather conditions and temperature.
+* **Windows 10 Dual Network Sentinels (LAN & Wi-Fi):** Native vector drawables displaying real-time connectivity status via Android `ConnectivityManager.NetworkCallback` (zero polling, sub-100ms state transitions, subtle 30% opacity when offline).
 
-### 2. 🌙 Quick Nighttime Sleep Timer (30–180 min)
-* **Unified Action Toolbar:** Integrated as the 6th button in the primary left toolbar (`[ ⭐ ] [ ▦ ] [ 🧹 ] [ ⎋ ] [ ⚙ ] [ 🌙 ]`), cleanly decoupled from right-side information widgets.
-* **One-Click Dropdown Menu:** Dedicated `🌙` action button on the top bar. Pressing OK instantly opens the quick selector:
-  * `30 minutes`
-  * `60 minutes (1 hour)`
-  * `90 minutes (1.5 hours)`
-  * `120 minutes (2 hours)`
-  * `180 minutes (3 hours)`
-* **Zero Confirmation Friction:** Selecting an interval immediately arms the timer without annoying secondary dialogs.
-* **Active Ticking Badge:** The button lights up with a **vibrant amber-yellow glow (`#FFD600`)** and dynamically displays the real-time minute countdown (e.g. `🌙 90m` ➔ `🌙 89m`...).
-* **Multi-Tier TV Standby Execution:** When the timer elapses, the launcher initiates hardware TV Standby via Accessibility Lock Screen, native Android TV keyevents (`KEYCODE_SLEEP` 223 / `KEYCODE_POWER` 26), and deep matrix blackouts.
+### 2. 🎛️ Unified Action Toolbar Suite
+* **`[ ⭐ ]` Favorites Grid:** 7-column layout displaying user-pinned favorite apps with custom ordering and focus glow.
+* **`[ ▦ ]` All Apps Drawer:** 8-column layout listing all installed television and sideloaded Android apps.
+* **`[ 🧹 ]` Instant RAM Cleaner:** 360-degree animated memory purge invoking VM garbage collection (`System.gc()`) and clearing background task caches with live toast feedback (e.g. *“Freed RAM: 240 MB | Available: 890 MB / 1850 MB”*).
+* **`[ ⎋ ]` Hardware TV Input Switcher:** Direct integration with MediaTek / Vestel / TV OEM HAL layers to trigger native TV input switching (HDMI 1, HDMI 2, AV, Component) directly from the launcher.
+* **`[ 🌙 ]` Quick Night Sleep Standby Timer:** One-touch sleep selector (`30m`, `60m`, `90m`, `120m`, `180m`) with an amber ticking countdown badge (`🌙 89m`) that puts the TV into hardware standby mode upon expiration.
+* **`[ ⚙ ]` Control Center Dialog:** Comprehensive settings dialog for wallpapers, screensaver timeouts, dimming levels, DNS ad-filtering, clock formats, and package visibility.
 
-### 3. 🧹 Instant RAM Cleaner & Memory Optimization
-* **Dedicated 3rd Action Button:** Placed prominently in the top bar (`[ ⭐ ] [ ▦ ] [ 🧹 ] [ ⎋ ] [ ⚙ ]`).
-* **One-Touch Memory Flush:** Purges cached background app tasks, invokes Android VM garbage collection (`System.gc()`), and performs a 360-degree rotation animation.
-* **Informative Toast Metrics:** Instantly reports reclaimed RAM and remaining system memory (e.g. *“Freed RAM: 240 MB | Available: 890 MB / 1850 MB”*).
+### 3. 🖼️ Wallhaven 4K Dynamic Wallpapers & Infinite Procedural Shaders
+* **Wallhaven 4K Ultra HD API:** Automatically fetches high-resolution 4K Ultra HD (`3840x2160`) wallpapers across 10 curated categories (Nature, Flowers, Space, Earth, Abstract, Naruto, Cities, Ocean, Cars, Animals). Rotates every 5 hours with zero disk cache overhead.
+* **Infinite Mathematical Procedural Shaders:** Generates dynamic dark ambient wallpapers in-memory using random harmonic HSV color wheels, multi-octave Bezier curves, and undulating wave crests.
+* **Dual-Layer Cross-Fade Architecture:** `wallpaperFront` and `wallpaperBack` image containers execute smooth 1.2-second alpha transitions without UI thread stutter.
 
-### 4. 🖼️ 12 Curated 1080p Wallpaper Themes (3-Hour Rotation)
-* **Custom Thematic Categories:** Access the Wallpaper Picker inside the Settings Control Center:
-  1. 🌲 **Nature** (Misty mountains, serene alpine lakes, lush pine forests)
-  2. 🌸 **Flowers** (Cherry blossom sakura, blooming gardens, vivid petals)
-  3. 🌌 **Space** (Deep space nebulae, galaxies, celestial bodies)
-  4. 🌍 **Earth** (Orbital views from space, grand canyons, island coastlines)
-  5. 🎨 **Abstraction** (Modern 3D fluid waves, dark neon geometry)
-  6. 🍥 **Naruto** (Konoha landmarks, iconic nightscapes, shinobi artwork)
-  7. 🏙️ **Cities** (Tokyo night skylines, metropolis skyscrapers, urban lights)
-  8. 🌊 **Ocean** (Deep turquoise waters, coastal tides, sunsets)
-  9. 🚗 **Cars** (High-performance supercars, night automotive photography)
-  10. 🦁 **Wildlife** (Big cats, raptors, majestic animals in habitat)
-  11. 🎲 **Random Mix** (Cycles dynamically across all available categories)
-  12. 🖥️ **Procedural Gradients** (Original zero-bandwidth dark shader themes)
-* **Cinematic Crossfade Transition:** Seamless 2.2-second crossfade between backgrounds every 3 hours with automatic local disk caching for offline resilience.
+### 4. 🌊 OLED Living Ambient Screensaver
+* **Pitch Black Obsidian Canvas (`#000000`):** Zero pixel illumination on OLED / AMOLED displays, eliminating burn-in and saving energy.
+* **Subtle Undulating Ambient Waves:** Hardware-accelerated `AmbientWavesView` rendering deep organic flowing ribbons (Amethyst, Emerald Aurora, Sapphire) at 10–18% alpha.
+* **Subdued Drift Clock:** Floating digital clock with full 4-digit year date (`EEEE, d MMMM yyyy`) softly dissolves across 9 balanced zones every 35 seconds to prevent static image retention.
 
-### 5. ⏱️ OLED Screen Burn-In Protection & Auto-Sleep Engine
-* **Configurable Screen Dimming:** Set inactivity dimming timeout to `1 min` (default), `2 min`, `3 min`, `5 min`, `10 min`, or `Off`.
-* **Adjustable Dimming Brightness:** Customize residual brightness level to `Default (33%)`, `20%`, `30%`, or `50%`.
-* **Deep Inactivity Sleep Mode:** Automatically sends the TV into Standby mode if forgotten on the home screen (`1h`, `2h`, `3h` (default), `4h`, `5h`, `6h`, or `Off`).
+### 5. ⚡ Fast OkHttp Updater with Strict IPv4 DNS Engine
+* **High-Speed Network Stack:** Built on `OkHttpClient` (`okhttp:4.12.0`) with connection pooling, HTTP/2 multiplexing, and TLS 1.3.
+* **Enforced IPv4-First DNS Resolution:** Enforces `Dns.SYSTEM.lookup.filter { it is Inet4Address }`, completely eliminating Android TV Ethernet/Wi-Fi IPv6 latency, broken router Router Advertisements (RA), and CDN timeouts.
+* **Resilient Multi-Mirror Failover:**
+  1. Primary DE-222 direct mirror: `https://ru-tv.eu/cinema_apk/launcher/version.json`
+  2. Secondary Oracle-49 mirror: `https://cinema.gincz.com/cinema_apk/launcher/version.json`
+  3. Tertiary CDN mirror: `https://gincz.com/version.json`
+* **Sub-30ms Manifest Verification:** Verifies version manifest almost instantaneously and displays a non-blocking dialog with detailed release notes and live progress bar.
 
-### 6. 📅 Dual Cultural Calendar (Name Day / Svátek)
-* **Celebration Badge:** Displays current Name Day celebrations alongside European weather, time, and date widgets.
-* **Toggle Visibility:** Can be toggled on or off directly within Launcher Settings.
-
-### 7. ⎋ Native TV Input Panel (MediaTek & Android TV)
-* Seamlessly switches to native TV inputs (HDMI 1, HDMI 2, HDMI 3, TV/Antenna, AV Composite) on MediaTek and Vestel Smart TVs without losing D-pad focus.
-
-### 8. 🔄 Integrated Auto-Updater
-* Background checks run 3 minutes after launcher launch and repeat every 3 hours.
-* Instant manual check via Long Press on the Settings button or through the Launcher Version button in the Control Center.
+### 6. 🔅 Idle Dimming Screen Protection (Updated in v054)
+* **Triple-Tier Brightness Presets:** Streamlined selectable options:
+  * **`20% (Default)`** — Optimal eye comfort in dark rooms.
+  * **`30%`** — Medium ambient visibility.
+  * **`50%`** — Daylight viewing.
+* **Hardware Brightness Management:** Seamlessly adjusts window brightness attributes (`screenBrightness`) upon inactivity and restores full brightness instantly on any remote keypress.
 
 ---
 
-## 🧭 D-Pad Navigation & Layout Map
+## 🛠️ Building from Source
 
-```
-┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ [⭐ Fav] [▦ All] [🧹 RAM] [⎋ Inputs] [⚙ Set]    [🖧 📶] [🌙 Sleep] [Namedays] [Date] [Clock] │
-├────────────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                        │
-│   ┌────────┐   ┌────────┐   ┌────────┐   ┌────────┐   ┌────────┐   ┌────────┐   ┌────────┐ │
-│   │ App 01 │   │ App 02 │   │ App 03 │   │ App 04 │   │ App 05 │   │ App 06 │   │ App 07 │ │
-│   └────────┘   └────────┘   └────────┘   └────────┘   └────────┘   └────────┘   └────────┘ │
-│                                                                                        │
-│   ┌────────┐   ┌────────┐   ┌────────┐   ┌────────┐   ┌────────┐   ┌────────┐   ┌────────┐ │
-│   │ App 08 │   │ App 09 │   │ App 10 │   │ App 11 │   │ App 12 │   │ App 13 │   │ App 14 │ │
-│   └────────┘   └────────┘   └────────┘   └────────┘   └────────┘   └────────┘   └────────┘ │
-│                                                                                        │
-└────────────────────────────────────────────────────────────────────────────────────────┘
+### Prerequisites
+* **Java Development Kit:** JDK 17 (OpenJDK 17 recommended)
+* **Android SDK:** Platform API 35 (Android 15), Build-Tools `35.0.0`
+* **Gradle:** Version 8.9 (included via Gradle Wrapper)
+
+### Compilation Steps
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/GinCz/GIN-Launcher.git
+cd GIN-Launcher
+
+# 2. Set Android SDK environment variable (if not in standard PATH)
+export ANDROID_HOME=/opt/android-sdk
+
+# 3. Build signed production release APK
+./gradlew assembleRelease
+
+# 4. Built APK output location:
+# app/build/outputs/apk/release/app-release.apk
 ```
 
-* **Hold OK on App Card:** Opens Card Management menu (Move position, Multi-Select Add/Remove Favorites [in All Apps] / Hide from Favorites [in Favorites], Uninstall, and App Properties at the bottom).
-* **Hold OK on Settings (⚙):** Opens GIN-Launcher Control Center.
+---
+
+## 📦 Project Structure
+
+```
+GIN-Launcher/
+├── app/
+│   ├── build.gradle.kts                # Application build configurations (SDK 35, Proguard)
+│   └── src/main/
+│       ├── AndroidManifest.xml         # Leanback TV permissions, services, and intent filters
+│       ├── java/com/gincz/ginlauncher/ # Source Code:
+│       │   ├── MainActivity.kt         # Core TV UI, D-pad grid, action buttons, clock adapter
+│       │   ├── AmbientWavesView.kt     # Hardware-accelerated procedural OLED ambient waves
+│       │   ├── WallpaperManager.kt     # Wallhaven 4K API & procedural gradient generator
+│       │   ├── UpdateManager.kt        # IPv4-first OkHttp multi-mirror update engine
+│       │   ├── NameDayManager.kt       # Cultural calendar name days engine (RU / CZ)
+│       │   ├── HomeInterceptorService.kt# Watchdog service for hardware Home button
+│       │   ├── AppModel.kt             # Application entity & package metadata model
+│       │   └── AppsAdapter.kt          # Leanback focusable RecyclerView grid adapter
+│       └── res/                        # Vector drawables, TV layouts, animations, colors
+├── gradle/wrapper/                     # Gradle 8.9 Wrapper binaries and configuration
+├── build.gradle.kts                    # Root build script
+├── settings.gradle.kts                 # Project module settings
+├── gradle.properties                   # JVM optimization args & AndroidX flags
+├── CHANGELOG.md                        # Chronological release notes for all 54 versions
+├── WORKLOG.md                          # Full architectural and infrastructure development log
+├── version.json                        # CDN distribution metadata manifest
+├── GIN-TV-Launcher_v054.apk            # Production release binary (v054)
+├── GIN-TV-Launcher.apk                 # Latest release mirror binary
+└── README.md                           # Master architectural documentation
+```
 
 ---
 
-## 📋 System Requirements
+## 📜 Full Version Release History Summary
 
-| Parameter | Minimum Requirement | Recommended |
-| :--- | :--- | :--- |
-| **Operating System** | Android 6.0 Marshmallow (API 23) | Android 9.0 – 14.0 (Android TV / Google TV) |
-| **RAM** | 1.0 GB RAM | 2.0 GB+ RAM |
-| **Storage** | 20 MB free space | 100 MB free space (for wallpaper cache) |
-| **Input Device** | Standard IR / Bluetooth TV Remote (D-Pad) | Voice / Air Mouse / Gamepad |
+<details>
+<summary><b>Click to expand chronological highlights (v001 – v054)</b></summary>
 
----
+* **v054 (2026-11-29):** Adaptive seconds clock layout (-10% font size, 50% left/right margins), streamlined dimming brightness presets (`20% default`, `30%`, `50%`), full open-source public repository release.
+* **v053 (2026-11-26):** High-speed OkHttp networking, enforced IPv4-first DNS resolution, multi-mirror failover (`ru-tv.eu`, `cinema.gincz.com`), live download progress dialog.
+* **v052 (2026-11-26):** Dynamic 4K wallpaper integration via Wallhaven API, mathematical dynamic Bezier gradient generator, OLED living ambient screensaver (`AmbientWavesView`).
+* **v051 (2026-11-26):** 5-hour sequential wallpaper rotation cycle, 16 procedural gradient themes, 4-digit screensaver year format (`EEEE, d MMMM yyyy`), smooth 9-zone dissolve clock relocations.
+* **v040 – v050:** TV Inputs OEM HAL integration (`⎋`), instant RAM memory flush (`🧹`), customizable quick sleep standby timer (`🌙`), Windows 10 style vector network sentinels.
+* **v001 – v039:** Foundation architecture, Leanback focus grid, D-pad remote navigation, package hiding, favorites management, cultural name days, procedural scrim overlays.
 
-## 🔒 Security & Source Code Governance
+*See [CHANGELOG.md](CHANGELOG.md) for detailed commit-by-commit release notes.*
 
-* **Privacy by Design:** This public repository distributes solely pre-compiled, verified, signed release APK binaries and comprehensive documentation.
-* **Source Protection:** Full Kotlin source code, signing keystores, and Gradle environments are stored exclusively within the author's private repository ([Secret_Privat ↗](https://github.com/GinCz/Secret_Privat)) to prevent unauthorized repackaging or tampering.
-
----
-
-## 👤 Author & Architecture
-
-* **Author:** **Ing. Vladimir Bulantsev** ([GinCz ↗](https://github.com/GinCz))
-* **Email:** `gin@volny.cz` | `gin.vladimir@gmail.com`
-* **Distribution Hub:** [https://github.com/GinCz/Android ↗](https://github.com/GinCz/Android)
+</details>
 
 ---
 
-## 📄 License
+## 📄 License & Attribution
 
-This software is released free of charge (**Freeware**) for personal and home use. All rights reserved.
+Distributed under the **MIT License**. Engineered with excellence by **Vladimir Bulantsev ([@GinCz](https://github.com/GinCz))** & AI Engineering Agents.
