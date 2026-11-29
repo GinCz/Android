@@ -69,6 +69,7 @@ public class SmsReceiver extends BroadcastReceiver {
             // Concatenate multi-part SMS messages by sender
             Map<String, StringBuilder> messagesBySender = new HashMap<>();
             long timestamp = System.currentTimeMillis();
+            boolean isUssdOrFlash = false;
 
             for (Object pdu : pdus) {
                 SmsMessage sms;
@@ -79,6 +80,9 @@ public class SmsReceiver extends BroadcastReceiver {
                 }
 
                 if (sms != null) {
+                    if (sms.getMessageClass() == SmsMessage.MessageClass.CLASS_0) {
+                        isUssdOrFlash = true;
+                    }
                     String sender = sms.getDisplayOriginatingAddress();
                     if (sender == null) sender = "Unknown";
                     String body = sms.getDisplayMessageBody();
@@ -96,6 +100,11 @@ public class SmsReceiver extends BroadcastReceiver {
                 }
             }
 
+            if (isUssdOrFlash && !config.isUssdAlertsEnabled()) {
+                Log.d(TAG, "USSD / Flash alert disabled in settings, ignoring");
+                return;
+            }
+
             SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
             String timeStr = timeFormat.format(new Date(timestamp));
 
@@ -104,7 +113,11 @@ public class SmsReceiver extends BroadcastReceiver {
                 String fullText = entry.getValue().toString().trim();
 
                 StringBuilder html = new StringBuilder();
-                html.append("📩 <b>").append(TelegramClient.escapeHtml(simLabel)).append("</b> <i>").append(timeStr).append("</i>\n");
+                if (isUssdOrFlash) {
+                    html.append("💬 <b>").append(TelegramClient.escapeHtml(simLabel)).append(" [USSD / Flash]</b> <i>").append(timeStr).append("</i>\n");
+                } else {
+                    html.append("📩 <b>").append(TelegramClient.escapeHtml(simLabel)).append("</b> <i>").append(timeStr).append("</i>\n");
+                }
                 html.append("<b>").append(TelegramClient.escapeHtml(sender)).append(":</b> ");
                 html.append(TelegramClient.escapeHtml(fullText));
 

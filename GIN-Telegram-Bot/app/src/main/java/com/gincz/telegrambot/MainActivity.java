@@ -65,10 +65,10 @@ public class MainActivity extends Activity {
     private TextView tvSim2Number;
     private Button btnEditSim2Number;
     private View layoutSim2Number;
-    private Switch switchPairingAllowed;
-    private Switch switchChargingAlerts;
-    private Button btnPairingCode;
-    private Button btnAuthUsers;
+    private CheckBox cbChargingStatus;
+    private CheckBox cbBatteryLow;
+    private CheckBox cbMissedCalls;
+    private CheckBox cbUssdMessages;
     private TextView tvQueueStatus;
 
     @Override
@@ -170,10 +170,10 @@ public class MainActivity extends Activity {
         if (btnEditSim2Number != null) btnEditSim2Number.setOnClickListener(editSim2NumberListener);
         if (layoutSim2Number != null) layoutSim2Number.setOnClickListener(editSim2NumberListener);
 
-        switchPairingAllowed = findViewById(R.id.switch_pairing_allowed);
-        switchChargingAlerts = findViewById(R.id.switch_charging_alerts);
-        btnPairingCode = findViewById(R.id.btn_pairing_code);
-        btnAuthUsers = findViewById(R.id.btn_auth_users);
+        cbChargingStatus = findViewById(R.id.cb_charging_status);
+        cbBatteryLow = findViewById(R.id.cb_battery_low);
+        cbMissedCalls = findViewById(R.id.cb_missed_calls);
+        cbUssdMessages = findViewById(R.id.cb_ussd_messages);
         tvQueueStatus = findViewById(R.id.tv_queue_status);
 
         if (btnToggleService != null) {
@@ -196,39 +196,38 @@ public class MainActivity extends Activity {
             });
         }
 
-        if (switchPairingAllowed != null) {
-            switchPairingAllowed.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+        if (cbChargingStatus != null) {
+            cbChargingStatus.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
                 @Override
                 public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                    ConfigManager.getInstance(MainActivity.this).setPairingAllowed(isChecked);
+                    ConfigManager.getInstance(MainActivity.this).setChargingAlertsEnabled(isChecked);
                 }
             });
         }
 
-        if (switchChargingAlerts != null) {
-            switchChargingAlerts.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+        if (cbBatteryLow != null) {
+            cbBatteryLow.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
                 @Override
                 public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                    ConfigManager.getInstance(MainActivity.this).setChargingAlertsEnabled(isChecked);
                     ConfigManager.getInstance(MainActivity.this).setBatteryLowAlertsEnabled(isChecked);
                 }
             });
         }
 
-        if (btnPairingCode != null) {
-            btnPairingCode.setOnClickListener(new View.OnClickListener() {
+        if (cbMissedCalls != null) {
+            cbMissedCalls.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
                 @Override
-                public void onClick(View v) {
-                    showPairingCodeDialog();
+                public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                    ConfigManager.getInstance(MainActivity.this).setMissedCallsAlertsEnabled(isChecked);
                 }
             });
         }
 
-        if (btnAuthUsers != null) {
-            btnAuthUsers.setOnClickListener(new View.OnClickListener() {
+        if (cbUssdMessages != null) {
+            cbUssdMessages.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
                 @Override
-                public void onClick(View v) {
-                    showAuthorizedUsersDialog();
+                public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                    ConfigManager.getInstance(MainActivity.this).setUssdAlertsEnabled(isChecked);
                 }
             });
         }
@@ -333,24 +332,19 @@ public class MainActivity extends Activity {
         if (tvSim2Name != null) tvSim2Name.setText(config.getSim2Name().isEmpty() ? "(не задано)" : config.getSim2Name());
         if (tvSim2Number != null) tvSim2Number.setText(config.getSim2Number().isEmpty() ? "(не задан)" : config.getSim2Number());
         boolean isActive = config.isServiceActive();
-        if (switchPairingAllowed != null) {
-            switchPairingAllowed.setChecked(config.isPairingAllowed());
-        }
-        if (switchChargingAlerts != null) {
-            switchChargingAlerts.setChecked(config.isChargingAlertsEnabled());
-        }
+        if (cbChargingStatus != null) cbChargingStatus.setChecked(config.isChargingAlertsEnabled());
+        if (cbBatteryLow != null) cbBatteryLow.setChecked(config.isBatteryLowAlertsEnabled());
+        if (cbMissedCalls != null) cbMissedCalls.setChecked(config.isMissedCallsAlertsEnabled());
+        if (cbUssdMessages != null) cbUssdMessages.setChecked(config.isUssdAlertsEnabled());
         updateServiceStateUi(isActive);
     }
 
     private void saveSettings() {
         ConfigManager config = ConfigManager.getInstance(this);
-        if (switchPairingAllowed != null) {
-            config.setPairingAllowed(switchPairingAllowed.isChecked());
-        }
-        if (switchChargingAlerts != null) {
-            config.setChargingAlertsEnabled(switchChargingAlerts.isChecked());
-            config.setBatteryLowAlertsEnabled(switchChargingAlerts.isChecked());
-        }
+        if (cbChargingStatus != null) config.setChargingAlertsEnabled(cbChargingStatus.isChecked());
+        if (cbBatteryLow != null) config.setBatteryLowAlertsEnabled(cbBatteryLow.isChecked());
+        if (cbMissedCalls != null) config.setMissedCallsAlertsEnabled(cbMissedCalls.isChecked());
+        if (cbUssdMessages != null) config.setUssdAlertsEnabled(cbUssdMessages.isChecked());
 
         if (config.isServiceActive()) {
             HeartbeatManager.scheduleNext(this);
@@ -358,77 +352,6 @@ public class MainActivity extends Activity {
         } else {
             TelegramPollingService.stop(this);
         }
-    }
-
-    private void showPairingCodeDialog() {
-        final AccessManager access = AccessManager.getInstance(this);
-        String code = access.getActivePairingCode();
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("🔑 Код сопряжения с Telegram");
-        builder.setMessage("Текущий 4-значный код сопряжения:\n\n" +
-                "👉   " + code + "   👈\n\n" +
-                "Срок действия: 15 минут.\n\n" +
-                "Инструкция для подключения:\n" +
-                "1. Новый пользователь открывает вашего бота в Telegram.\n" +
-                "2. Отправляет команду сопряжения:\n" +
-                "/pair " + code + "\n\n" +
-                "После этого доступ будет предоставлен автоматически.");
-        builder.setPositiveButton("ОК", null);
-        builder.setNeutralButton("🔄 Новый код", new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialog, int which) {
-                String newCode = access.generatePairingCode();
-                Toast.makeText(MainActivity.this, "Сгенерирован код: " + newCode, Toast.LENGTH_SHORT).show();
-                showPairingCodeDialog();
-            }
-        });
-        builder.show();
-    }
-
-    private void showAuthorizedUsersDialog() {
-        final AccessManager access = AccessManager.getInstance(this);
-        final List<AccessManager.AuthorizedUser> users = access.getAuthorizedUsers();
-        final ConfigManager config = ConfigManager.getInstance(this);
-
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("👥 Пользователи (" + users.size() + ")");
-
-        if (users.isEmpty()) {
-            builder.setMessage("Подключенных сторонних пользователей нет.\n\n" +
-                    "👑 Главный владелец (Admin): " + (config.getChatId().isEmpty() ? "Не задан" : config.getChatId()) + "\n\n" +
-                    "Для добавления нового пользователя включите тумблер 'Разрешить добавление новых пользователей' и передайте ему код сопряжения.");
-            builder.setPositiveButton("ОК", null);
-            builder.show();
-            return;
-        }
-
-        String[] items = new String[users.size()];
-        for (int i = 0; i < users.size(); i++) {
-            AccessManager.AuthorizedUser u = users.get(i);
-            String name = (u.fullName != null && !u.fullName.isEmpty()) ? u.fullName : u.username;
-            items[i] = "• " + name + " [ID: " + u.userId + "]";
-        }
-
-        builder.setItems(items, new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialog, final int which) {
-                final AccessManager.AuthorizedUser selected = users.get(which);
-                AlertDialog.Builder confirm = new AlertDialog.Builder(MainActivity.this);
-                confirm.setTitle("Отозвать доступ?");
-                confirm.setMessage("Пользователь: " + selected.fullName + " (@" + selected.username + ")\nID: " + selected.userId + "\n\nУдалить из списка доверенных?");
-                confirm.setPositiveButton("🗑️ Удалить", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface d, int w) {
-                        access.removeUser(selected.userId);
-                        Toast.makeText(MainActivity.this, "Пользователь удален", Toast.LENGTH_SHORT).show();
-                    }
-                });
-                confirm.setNegativeButton("Отмена", null);
-                confirm.show();
-            }
-        });
-        builder.setPositiveButton("Закрыть", null);
-        builder.show();
     }
 
     private void updateMaskedTokenDisplay() {

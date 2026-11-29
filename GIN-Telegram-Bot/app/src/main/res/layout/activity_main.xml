@@ -505,7 +505,7 @@
             android:padding="14dp"
             android:layout_marginBottom="12dp" />
 
-        <!-- Remote Control & Access Management Section -->
+        <!-- Event Forwarding Section (Пересылка событий) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -517,60 +517,55 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Удаленное управление и доступ (Telegram Bot)"
+                android:text="Пересылка событий"
                 android:textColor="@color/accent"
                 android:textStyle="bold"
                 android:textSize="16sp"
-                android:layout_marginBottom="8dp" />
+                android:layout_marginBottom="10dp" />
 
-            <Switch
-                android:id="@+id/switch_pairing_allowed"
+            <!-- Charging Status -->
+            <CheckBox
+                android:id="@+id/cb_charging_status"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Разрешить добавление новых пользователей"
-                android:textColor="@color/text_primary"
-                android:textSize="14sp"
-                android:layout_marginBottom="8dp" />
-
-            <Switch
-                android:id="@+id/switch_charging_alerts"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Оповещения о статусе зарядки и батарее"
+                android:text="🔌 Статус зарядки (подключение / отключение)"
                 android:textColor="@color/text_primary"
                 android:textSize="14sp"
                 android:checked="true"
-                android:layout_marginBottom="12dp" />
+                android:layout_marginBottom="8dp" />
 
-            <LinearLayout
+            <!-- Low Battery -->
+            <CheckBox
+                android:id="@+id/cb_battery_low"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:text="🪫 Разряженная батарея (ниже 15%)"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp"
+                android:checked="true"
+                android:layout_marginBottom="8dp" />
 
-                <Button
-                    android:id="@+id/btn_pairing_code"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="🔑 Код сопряжения"
-                    android:textSize="13sp"
-                    android:textColor="@color/text_primary"
-                    android:background="@color/surface"
-                    android:padding="10dp"
-                    android:layout_marginEnd="4dp" />
+            <!-- Missed Calls -->
+            <CheckBox
+                android:id="@+id/cb_missed_calls"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="📞 Пропущенные вызовы"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp"
+                android:checked="true"
+                android:layout_marginBottom="8dp" />
 
-                <Button
-                    android:id="@+id/btn_auth_users"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="👥 Пользователи"
-                    android:textSize="13sp"
-                    android:textColor="@color/text_primary"
-                    android:background="@color/surface"
-                    android:padding="10dp"
-                    android:layout_marginStart="4dp" />
-            </LinearLayout>
+            <!-- USSD Messages -->
+            <CheckBox
+                android:id="@+id/cb_ussd_messages"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="💬 USSD сообщения (Flash / операторские)"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp"
+                android:checked="true"
+                android:layout_marginBottom="4dp" />
         </LinearLayout>
 
         <Button

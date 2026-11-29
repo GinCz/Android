@@ -14,7 +14,7 @@
     <string name="btn_test_tg">🚀 Проверить Telegram</string>
     <string name="btn_test_kuma">💓 Проверить Uptime Kuma</string>
     <string name="btn_notif_permission">🔔 Доступ к уведомлениям</string>
-    <string name="btn_whitelist">📱 Белый список приложений (Push)</string>
+    <string name="btn_whitelist">📱 Пересылать оповещения из приложений (Push)</string>
     <string name="notif_status_granted">✅ Доступ к уведомлениям: АКТИВЕН</string>
     <string name="notif_status_denied">⚠️ Доступ к уведомлениям: НЕ ВЫДАН</string>
     <string name="footer_signature">VladiMIR+AI ||| %s</string>

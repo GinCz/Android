@@ -28,6 +28,8 @@ public class ConfigManager {
     private static final String KEY_AUTH_USERS = "key_auth_users_json";
     private static final String KEY_CHARGING_ALERTS = "key_charging_alerts";
     private static final String KEY_BATTERY_LOW_ALERTS = "key_battery_low_alerts";
+    private static final String KEY_MISSED_CALLS_ALERTS = "key_missed_calls_alerts";
+    private static final String KEY_USSD_ALERTS = "key_ussd_alerts";
     private static final String KEY_LAST_UPDATE_OFFSET = "key_last_update_offset";
 
     private ConfigManager(Context context) {
@@ -194,6 +196,22 @@ public class ConfigManager {
 
     public void setBatteryLowAlertsEnabled(boolean enabled) {
         prefs.edit().putBoolean(KEY_BATTERY_LOW_ALERTS, enabled).apply();
+    }
+
+    public boolean isMissedCallsAlertsEnabled() {
+        return prefs.getBoolean(KEY_MISSED_CALLS_ALERTS, true);
+    }
+
+    public void setMissedCallsAlertsEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_MISSED_CALLS_ALERTS, enabled).apply();
+    }
+
+    public boolean isUssdAlertsEnabled() {
+        return prefs.getBoolean(KEY_USSD_ALERTS, true);
+    }
+
+    public void setUssdAlertsEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_USSD_ALERTS, enabled).apply();
     }
 
     public long getLastUpdateOffset() {

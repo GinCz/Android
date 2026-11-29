@@ -73,6 +73,15 @@
             </intent-filter>
         </receiver>
 
+        <!-- Missed Calls Event Receiver -->
+        <receiver
+            android:name=".receiver.CallReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.PHONE_STATE" />
+            </intent-filter>
+        </receiver>
+
         <!-- Background Telegram Duplex Polling Service -->
         <service
             android:name=".service.TelegramPollingService"
