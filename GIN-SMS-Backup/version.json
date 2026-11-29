@@ -1,7 +1,7 @@
 {
-  "versionCode": 4,
-  "versionName": "v004",
-  "apkUrl": "https://gincz.com/GIN-SMS-Backup_v004.apk",
+  "versionCode": 3,
+  "versionName": "v003",
+  "apkUrl": "https://gincz.com/GIN-SMS-Backup_v003.apk",
   "githubApkUrl": "https://raw.githubusercontent.com/GinCz/Android/main/GIN-SMS-Backup/GIN-SMS-Backup.apk",
-  "changelog": "v004: Переход на персональный релизный сертификат VladiMIR+AI (RSA 4096-bit, SHA-256, 50 лет действия). Устранение предупреждений Android Debug."
+  "changelog": "v003: Добавлена главная кнопка запуска/остановки бэкапа (Остановить / Запустить), подавлен автоматический вызов клавиатуры, кнопка обновления перенесена в самый низ, внедрен каскадный загрузчик OTA для Android 5.1."
 }

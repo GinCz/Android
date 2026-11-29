@@ -67,6 +67,15 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Enforce IPv4 priority to eliminate 5-10 second dual-stack IPv6 connection timeouts on Android 5.0+
+        try {
+            System.setProperty("java.net.preferIPv4Stack", "true");
+            System.setProperty("java.net.preferIPv6Addresses", "false");
+            System.setProperty("http.keepAlive", "true");
+            System.setProperty("http.maxConnections", "8");
+        } catch (Exception ignored) {}
+
         getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
         setContentView(R.layout.activity_main);
 
@@ -153,7 +162,6 @@ public class MainActivity extends Activity {
 
         Button btnSave = findViewById(R.id.btn_save);
         Button btnTestTg = findViewById(R.id.btn_test_tg);
-        Button btnTestKuma = findViewById(R.id.btn_test_kuma);
         Button btnWhitelist = findViewById(R.id.btn_whitelist);
         Button btnNotifPermission = findViewById(R.id.btn_notif_permission);
         Button btnUpdateSignature = findViewById(R.id.btn_update_signature);
@@ -186,13 +194,7 @@ public class MainActivity extends Activity {
             }
         });
 
-        btnTestKuma.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                saveSettings();
-                testKumaPing();
-            }
-        });
+
 
         btnNotifPermission.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -526,24 +528,7 @@ public class MainActivity extends Activity {
         });
     }
 
-    private void testKumaPing() {
-        Toast.makeText(this, "Отправка пинга в Uptime Kuma...", Toast.LENGTH_SHORT).show();
-        KumaPinger.pingAsync(this, new KumaPinger.PingCallback() {
-            @Override
-            public void onResult(final boolean success, final String statusInfo) {
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (success) {
-                            Toast.makeText(MainActivity.this, "✅ Uptime Kuma: " + statusInfo, Toast.LENGTH_LONG).show();
-                        } else {
-                            Toast.makeText(MainActivity.this, "❌ Uptime Kuma пинг не удался", Toast.LENGTH_LONG).show();
-                        }
-                    }
-                });
-            }
-        });
-    }
+
 
     // App Whitelist Dialog
     private static class AppItem {

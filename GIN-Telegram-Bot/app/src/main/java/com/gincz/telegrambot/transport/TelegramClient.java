@@ -19,7 +19,17 @@ import java.util.concurrent.Executors;
 
 public class TelegramClient {
     private static final String TAG = "GIN-TelegramClient";
-    private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
+    private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(4);
+
+    static {
+        // Enforce IPv4 priority to eliminate 5-10s dual-stack IPv6 connection timeouts on Android
+        try {
+            System.setProperty("java.net.preferIPv4Stack", "true");
+            System.setProperty("java.net.preferIPv6Addresses", "false");
+            System.setProperty("http.keepAlive", "true");
+            System.setProperty("http.maxConnections", "8");
+        } catch (Exception ignored) {}
+    }
 
     public interface SendCallback {
         void onResult(boolean success, String error);
@@ -93,10 +103,11 @@ public class TelegramClient {
             URL url = new URL("https://api.telegram.org/bot" + botToken + "/sendMessage");
             conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("POST");
-            conn.setConnectTimeout(8000);
-            conn.setReadTimeout(8000);
+            conn.setConnectTimeout(3500);
+            conn.setReadTimeout(5000);
             conn.setDoOutput(true);
             conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=utf-8");
+            conn.setRequestProperty("Connection", "Keep-Alive");
 
             StringBuilder postData = new StringBuilder();
             postData.append("chat_id=").append(URLEncoder.encode(targetChatId, "UTF-8"))
@@ -119,6 +130,15 @@ public class TelegramClient {
             int responseCode = conn.getResponseCode();
             if (responseCode == 200) {
                 Log.i(TAG, "Telegram message sent successfully to " + targetChatId);
+                // Consume response body to retain TCP/TLS connection in HTTP Keep-Alive pool
+                try {
+                    java.io.InputStream is = conn.getInputStream();
+                    if (is != null) {
+                        byte[] buf = new byte[512];
+                        while (is.read(buf) > 0) {}
+                        is.close();
+                    }
+                } catch (Exception ignored) {}
                 flushQueueAsync(context);
                 return true;
             } else {
@@ -133,18 +153,22 @@ public class TelegramClient {
                 if (canEnqueue) {
                     OfflineQueue.getInstance(context).enqueue(htmlMessage);
                 }
+                try { conn.disconnect(); } catch (Exception ignored) {}
+                conn = null;
                 return false;
             }
         } catch (Exception e) {
             Log.e(TAG, "Network exception sending to Telegram: " + e.getMessage());
+            if (conn != null) {
+                try { conn.disconnect(); } catch (Exception ignored) {}
+                conn = null;
+            }
             if (canEnqueue) {
                 OfflineQueue.getInstance(context).enqueue(htmlMessage);
             }
             return false;
         } finally {
-            if (conn != null) {
-                conn.disconnect();
-            }
+            // Keep connection alive in pool on success
         }
     }
 

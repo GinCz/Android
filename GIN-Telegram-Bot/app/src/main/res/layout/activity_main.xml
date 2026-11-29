@@ -31,7 +31,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="SMS &amp; Push Gateway • Uptime Kuma Heartbeat"
+            android:text="SMS &amp; Push Gateway • Telegram Remote"
             android:textSize="14sp"
             android:textColor="@color/text_secondary"
             android:gravity="center"
@@ -226,28 +226,12 @@
             android:padding="14dp"
             android:layout_marginBottom="16dp" />
 
-        <!-- Monitoring Section -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Мониторинг Uptime Kuma"
-            android:textColor="@color/accent"
-            android:textStyle="bold"
-            android:textSize="16sp"
-            android:layout_marginBottom="8dp" />
-
+        <!-- Background Heartbeat URL (Retained silently, hidden from UI) -->
         <EditText
             android:id="@+id/et_kuma_url"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/kuma_url_hint"
-            android:textColorHint="@color/text_secondary"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp"
-            android:inputType="textUri"
-            android:background="@color/surface"
-            android:padding="14dp"
-            android:layout_marginBottom="16dp" />
+            android:visibility="gone" />
 
         <!-- Protected Telegram Bot Token Section (Hidden/Masked at Bottom) -->
         <TextView
@@ -305,36 +289,17 @@
             android:padding="14dp"
             android:layout_marginBottom="10dp" />
 
-        <LinearLayout
+        <Button
+            android:id="@+id/btn_test_tg"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="10dp">
-
-            <Button
-                android:id="@+id/btn_test_tg"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/btn_test_tg"
-                android:textSize="14sp"
-                android:textColor="@color/text_primary"
-                android:background="@color/surface_card"
-                android:padding="12dp"
-                android:layout_marginEnd="5dp" />
-
-            <Button
-                android:id="@+id/btn_test_kuma"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/btn_test_kuma"
-                android:textSize="14sp"
-                android:textColor="@color/text_primary"
-                android:background="@color/surface_card"
-                android:padding="12dp"
-                android:layout_marginStart="5dp" />
-        </LinearLayout>
+            android:text="@string/btn_test_tg"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:textColor="@color/text_primary"
+            android:background="@color/surface_card"
+            android:padding="14dp"
+            android:layout_marginBottom="12dp" />
 
         <!-- Remote Control & Access Management Section -->
         <LinearLayout

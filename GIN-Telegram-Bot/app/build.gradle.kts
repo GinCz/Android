@@ -10,8 +10,8 @@ android {
         applicationId = "com.gincz.telegrambot"
         minSdk = 21
         targetSdk = 33
-        versionCode = 12
-        versionName = "v012"
+        versionCode = 13
+        versionName = "v013"
     }
 
     signingConfigs {
