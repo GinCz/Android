@@ -4,6 +4,19 @@ All notable updates, fixes, and architectural evolutions for **GIN-TV-Launcher**
 
 ---
 
+### [v054] - 2026-11-29
+* **fix(top-bar-clock-seconds-layout):** Resolved top bar button crowding when seconds clock format (`HH:mm:ss`) is selected:
+  * Automatically reduced clock font size by 10% (from 32sp to 28.8sp) in seconds mode to maintain optimal character proportion and legibility.
+  * Halved spacing to the left of the clock (between Date/Weather pill and clock) from 16dp to 8dp.
+  * Halved spacing to the right of the clock (distance to right screen edge) from 24dp to 12dp via dynamic container alignment (`clipChildren="false"` and `clipToPadding="false"`).
+  * Completely reclaimed ~45dp horizontal space so all 6 top bar action buttons (`Favorites`, `All Apps`, `Clear RAM`, `Inputs`, `Sleep Timer`, `Settings`) fit seamlessly without truncation or collision on any screen resolution.
+* **feat(dimming-brightness-options):** Streamlined idle dimming brightness options in Launcher Settings:
+  * Default dimming brightness level set to 20%.
+  * Restricted selectable options strictly to 3 clean presets: `20% (Default)`, `30%`, and `50%` (removed legacy 33%).
+* **deploy:** Compiled `GIN-TV-Launcher_v054.apk`, synchronized to DE-222 web mirrors (`https://gincz.com/GIN-TV-Launcher_v054.apk`, `https://ru-tv.eu/cinema_apk/`), Oracle-49 (`https://cinema.gincz.com/cinema_apk/`), Samba share (`\\s.gincz.com\user\APK\`), MEGA Cloud (`/MEGA/WIN-FLASH/ANDROID/GIN_APK/`), and Vladimir's Desktop (`/MEGA/DOCS/desktop/GIN-TV-Launcher_v054.apk`).
+
+---
+
 ### [v053] - 2026-11-26
 * **feat(fast-updater-engine):** Completely modernized update subsystem adopting the best architecture from GIN-Cinema:
   * Replaced legacy blocking `HttpURLConnection` with high-performance `OkHttpClient` (`okhttp:4.12.0`).

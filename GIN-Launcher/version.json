@@ -1,9 +1,9 @@
 ﻿{
-    "changelog": "v053: Высокоскоростной сетевой стек OkHttp с принудительным IPv4 DNS-резолвером (100% ликвидация любых задержек IPv6 на кабеле и Wi-Fi), мгновенная проверка манифеста за ~30 мс, отказоустойчивые зеркала (ru-tv.eu, cinema.gincz.com, gincz.com), интерактивный диалог и живой прогресс загрузки.",
-    "gin_launcher_version_name": "v053",
-    "versionName": "v053",
-    "versionCode": 53,
-    "gin_launcher_version_code": 53,
-    "gin_launcher_apk": "https://ru-tv.eu/cinema_apk/GIN-TV-Launcher_v053.apk",
-    "apkUrl": "https://ru-tv.eu/cinema_apk/GIN-TV-Launcher_v053.apk"
+    "changelog": "v054: Адаптивный режим секунд для часов (уменьшение отступов слева и справа в 2 раза и размера шрифта на 10% для идеального размещения всех кнопок в шапке), обновленная шкала яркости затемнения (20% по умолчанию, 30%, 50%).",
+    "gin_launcher_version_name": "v054",
+    "versionName": "v054",
+    "versionCode": 54,
+    "gin_launcher_version_code": 54,
+    "gin_launcher_apk": "https://ru-tv.eu/cinema_apk/GIN-TV-Launcher_v054.apk",
+    "apkUrl": "https://ru-tv.eu/cinema_apk/GIN-TV-Launcher_v054.apk"
 }
