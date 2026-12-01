@@ -75,7 +75,7 @@
   * Halves the gap between the Date/Weather pill and clock from `16dp` to `8dp`.
   * Halves the margin to the right screen edge from `24dp` to `12dp` via `clipChildren="false"` and `clipToPadding="false"` container alignment.
   * Reclaims **~45dp of horizontal space**, completely eliminating button truncation and allowing all 6 toolbar action buttons to fit seamlessly across 720p, 1080p, and 4K displays.
-* **Dual-Language Name Days Sentinel:** Real-time cultural name days display combining Russian *День ангела* and Czech *Svátek*, automatically localized per day without network requests.
+* **Dual-Language Name Days Sentinel:** Real-time cultural name days display combining Russian *Name Day* and Czech *Svátek*, automatically localized per day without network requests.
 * **Live Weather Capsule:** Sleek cyan pill display showcasing current weather conditions and temperature.
 * **Windows 10 Dual Network Sentinels (LAN & Wi-Fi):** Native vector drawables displaying real-time connectivity status via Android `ConnectivityManager.NetworkCallback` (zero polling, sub-100ms state transitions, subtle 30% opacity when offline).
 

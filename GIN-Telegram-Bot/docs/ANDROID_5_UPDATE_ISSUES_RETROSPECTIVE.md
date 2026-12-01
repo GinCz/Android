@@ -1,53 +1,51 @@
-# 📊 Исчерпывающая ретроспектива: Ошибки обновления, PackageParser и синтаксического анализа на Android 5.1 (DOOGEE X3, Alps MT6580)
+# 📊 Retrospective: Update, PackageParser & Parse Errors on Android 5.1 (DOOGEE X3, Alps MT6580)
 
-> **Автор:** Владимир Буланцев (@GinCz) & AI Engineering Standard  
-> **Проект:** GIN-Telegram-Bot (`com.gincz.telegrambot`)  
-> **Целевое устройство:** № 08 в реестре (DOOGEE X3, Android 5.1 Lollipop, API 22, 32-bit ARMv7, Alps MediaTek MT6580)  
-> **Дата составления:** 2026-11-28  
-> **Репозитории:**  
-> - Приватный: [GinCz/Secret_Privat — Android/GIN-Telegram-Bot](https://github.com/GinCz/Secret_Privat/tree/main/Android/GIN-Telegram-Bot)  
-> - Публичный: [GinCz/Android — GIN-Telegram-Bot](https://github.com/GinCz/Android/tree/main/GIN-Telegram-Bot)
-
----
-
-## 📌 1. Введение и суть проблемы
-
-При попытке обновления приложения `GIN-Telegram-Bot` на смартфоне **DOOGEE X3 (устройство 08, Android 5.1 Lollipop, API 22)** как через встроенную кнопку интерфейса «Обновить», так и при попытках прямой установки скачанных APK-файлов, система Android выдает диалоговое окно:
-> **«Синтаксическая ошибка. Ошибка при синтаксическом анализе пакета»** (`INSTALL_PARSE_FAILED_...`).
-
-На текущий момент на устройстве установлена и полностью корректно функционирует версия **v002** (пересылает SMS в Telegram, слушает BootReceiver, держит Heartbeat). Однако ни одна из последующих версий (**v003, v004, v005, v006, v007, v008**) пока не смогла успешно обновиться.
-
-Данный документ содержит полную техническую хронологию всех версий, подробный разбор предложений ChatGPT, архитектурный анализ причин сбоев и готовый чеклист для следующего чата / инженера.
+> **Author:** Vladimir Bulantsev (@GinCz) & AI Engineering Standard  
+> **Project:** GIN-Telegram-Bot (`com.gincz.telegrambot`)  
+> **Target Device:** #08 in Registry (DOOGEE X3, Android 5.1 Lollipop, API 22, 32-bit ARMv7, Alps MediaTek MT6580)  
+> **Date:** 2026-11-28  
+> **Repositories:**  
+> - Private: [GinCz/Secret_Privat — Android/GIN-Telegram-Bot](https://github.com/GinCz/Secret_Privat/tree/main/Android/GIN-Telegram-Bot)  
+> - Public: [GinCz/Android — GIN-Telegram-Bot](https://github.com/GinCz/Android/tree/main/GIN-Telegram-Bot)
 
 ---
 
-## 🧩 2. Сводная матрица версий и результатов
+## 📌 1. Introduction & Problem Summary
 
-| Версия | Что менялось в релизе | Результат обновления по кнопке из v002 | Результат прямой установки APK (Браузер / Файловый менеджер) | Глубинная причина сбоя |
+When attempting to update `GIN-Telegram-Bot` on **DOOGEE X3 (Device 08, Android 5.1 Lollipop, API 22)** via either the in-app "Update" button or direct installation of downloaded APKs, Android displays:
+> **"Parse error. There was a problem parsing the package."** (`INSTALL_PARSE_FAILED_...`).
+
+Currently, **v002** is installed and running reliably on the device (forwarding SMS to Telegram, handling `BootReceiver`, maintaining Heartbeat). However, subsequent builds (**v003–v008**) failed to install on top of it.
+
+This document records the complete technical timeline across versions, evaluates recommendations, analyzes root causes, and provides a deterministic diagnostic checklist.
+
+---
+
+## 🧩 2. Version Matrix & Results
+
+| Version | Release Changes | In-App Update from v002 | Direct APK Install (Browser / File Manager) | Root Cause |
 |---|---|---|---|---|
-| **v002** | Полноценный бот, добавлен модуль `UpdateManager` и кнопка `v002` | — *(исходная рабочая база на устройстве)* | Установлена ранее вручную | Загрузка в приватный кэш `/data/data/...` (права `0700`). Вызов `file://` блокируется ядром Linux для системного установщика (`EACCES`). |
-| **v003** | Поддержка двух SIM, поле получателя в Telegram | ❌ Синтаксическая ошибка | Не проверялась отдельно | Загрузчик v002 пытается передать файл из `/data/data/...`. |
-| **v004** | Скрытие токена бота, крупные шрифты, адаптивные иконки | ❌ Синтаксическая ошибка | ❌ Синтаксическая ошибка | 1) Загрузчик v002 не имеет доступа.<br>2) Наличие `<adaptive-icon>` (API 26+) и `android:roundIcon` (API 25+) крашит `PackageParser` на Android 5.1. |
-| **v005** | Перенос загрузки в `activity.getExternalCacheDir()` | ❌ Синтаксическая ошибка | ❌ Синтаксическая ошибка | 1) На устройстве крутится байткод v002 — фикс не активен.<br>2) В APK остались несовместимые ресурсы (roundIcon). |
-| **v006** | Удален roundIcon, чистые растровые PNG, очищен META-INF, подпись v1+v2 | ❌ Синтаксическая ошибка | ❌ Синтаксическая ошибка | 1) На устройстве крутится v002.<br>2) Включен `isShrinkResources = true` + R8: в `resources.arsc` появились дыры `INVALID TYPE CONFIG`. C++ загрузчик `AssetManager` на Android 5.1 падает при разборе таблицы. |
-| **v007** | Отключен R8 Shrinker (`isShrinkResources = false`, `isMinifyEnabled = false`), Java 1.8 байткод, zipalign 4 | ❌ Синтаксическая ошибка по кнопке из v002 | ❌ Синтаксическая ошибка | 1) Баг вызова из v002.<br>2) При прямой установке: возможное влияние `android:usesCleartextTraffic="false"` (API 23+) или обрыв TLS при скачивании старым браузером. |
-| **v008** | Каскадный выбор внешнего кэша, привязка `ClipData` для URI-прав, права `setReadable` | ❌ Синтаксическая ошибка по кнопке из v002 | ❌ Синтаксическая ошибка | 1) Баг вызова из v002.<br>2) При прямой установке: требует детальной проверки манифеста и схемы упаковки для MediaTek MT6580. |
+| **v002** | Full bot, added `UpdateManager` and `v002` button | — *(baseline running on device)* | Installed manually earlier | Downloads to private cache `/data/data/...` (`0700` permissions). `file://` URI blocked by Linux kernel for system installer (`EACCES`). |
+| **v003** | Dual SIM support, Telegram recipient field | ❌ Parse error | Not tested separately | v002 downloader tries to pass file from `/data/data/...`. |
+| **v004** | Masked bot token, large fonts, adaptive icons | ❌ Parse error | ❌ Parse error | 1) v002 downloader lacks access.<br>2) `<adaptive-icon>` (API 26+) and `android:roundIcon` (API 25+) crash `PackageParser` on Android 5.1. |
+| **v005** | Moved download to `activity.getExternalCacheDir()` | ❌ Parse error | ❌ Parse error | 1) Device still runs v002 bytecode.<br>2) Incompatible resources (`roundIcon`) still present in APK. |
+| **v006** | Removed `roundIcon`, pure raster PNGs, cleaned `META-INF`, v1+v2 signing | ❌ Parse error | ❌ Parse error | 1) Device runs v002.<br>2) `isShrinkResources = true` + R8 created `INVALID TYPE CONFIG` gaps in `resources.arsc`, crashing C++ `AssetManager` on Android 5.1. |
+| **v007** | Disabled R8 Shrinker (`isShrinkResources = false`, `isMinifyEnabled = false`), Java 1.8 bytecode, `zipalign 4` | ❌ Parse error from v002 | ❌ Parse error | 1) v002 caller bug.<br>2) Direct install: possible impact of `android:usesCleartextTraffic="false"` (API 23+) or TLS drop in legacy browser. |
+| **v008** | Cascaded external cache selection, `ClipData` URI grants, `setReadable` | ❌ Parse error from v002 | ❌ Parse error | 1) v002 caller bug.<br>2) Direct install: requires manifest and MediaTek MT6580 packaging verification. |
 
 ---
 
-## 🔍 3. Анализ предложений ChatGPT: Что подтвердилось, а что ошибочно
+## 🔍 3. Evaluation of Diagnostic Proposals
 
-Пользователь передал детальный технический разбор проекта от ChatGPT. Ниже сопоставление выводов ChatGPT с реальным поведением системы:
-
-### 3.1. Где ChatGPT абсолютно прав
-1. **Точная идентификация дефекта v002:**  
-   В `UpdateManager.java` версии v002 файл загружался в приватную директорию:
+### 3.1. Confirmed Findings
+1. **Exact v002 Defect Identification:**  
+   In v002 `UpdateManager.java`, the file was downloaded to the private directory:
    ```java
    File updatesDir = new File(activity.getCacheDir(), "updates");
    ```
-   Каталог `/data/data/com.gincz.telegrambot/` имеет маску `0700` (`drwx------`) и принадлежит исключительно UID приложения.
-2. **Ошибка передачи через `file://`:**  
-   На Android 5.1 код v002 вызывал:
+   Directory `/data/data/com.gincz.telegrambot/` has permissions `0700` (`drwx------`) owned exclusively by the app UID.
+2. **`file://` Access Failure:**  
+   On Android 5.1, v002 executed:
    ```java
    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
        return Uri.parse("content://...");
@@ -55,114 +53,103 @@
        return Uri.fromFile(file);
    }
    ```
-   Системный установщик `com.android.packageinstaller` запускается под другим UID (`system` или `u0_aXX`) и при попытке открыть `file:///data/data/...` получает от ядра отказ `EACCES (Permission Denied)`.  
-   В результате установщик падает с ошибкой «Синтаксическая ошибка», даже не прочитав заголовок APK.
+   System `com.android.packageinstaller` runs under a different UID (`system` or `u0_aXX`) and receives `EACCES (Permission Denied)` when opening `file:///data/data/...`, immediately failing with a Parse Error.
 
-### 3.2. В чем ChatGPT ошибся или проявил неполноту
-1. **Логический тупик тестирования «v002 ➔ v007/v008»:**  
-   ChatGPT рекомендовал: *«Проверить последовательность обновления v002 → v007 на DOOGEE X3»*.  
-   **Это физически невозможно сделать через кнопку в приложении**, пока на телефоне установлена v002. Любое нажатие кнопки «Обновить» на телефоне запускает код, **скомпилированный внутри v002**, который неизбежно скачивает файл в `/data/data/...` и пытается скормить его установщику. Новая версия на сервере не может изменить исполняемый код старой версии на телефоне.
-2. **Опасность принудительного `content://` на Android 5.1:**  
-   ChatGPT предложил: *«Исправить GenericFileProvider, чтобы он выдавал content:// даже на Android 5.1»*.  
-   На чистом AOSP Android 5.1 и особенно на кастомных прошивках MediaTek MT6580 (Alps), `PackageInstallerActivity` исторически ожидает схему `file://` и открывает файл через `new File(packageUri.getPath())`. Полноценная поддержка потокового чтения через `ContentResolver` (компонент `InstallStaging`) появилась только в **Android 7.0 (API 24)**. Передача `content://` на Android 5.1 часто приводит к аварийному завершению установщика.
-3. **Что было взято из рекомендаций ChatGPT в v008:**  
-   - Добавлен вызов `intent.setClipData(android.content.ClipData.newRawUri("", apkUri))` для надежной проброски флагов `FLAG_GRANT_READ_URI_PERMISSION`.
+### 3.2. Incorrect or Incomplete Assumptions
+1. **Testing Deadlock ("v002 ➔ v007/v008"):**  
+   Testing an in-app update from v002 to v007/v008 via the button on DOOGEE X3 is **physically impossible**: pressing "Update" executes the **bytecode compiled inside v002**, which always writes to `/data/data/...`. A new server APK cannot alter the running code of v002.
+2. **Risk of Forcing `content://` on Android 5.1:**  
+   On AOSP Android 5.1 and MediaTek MT6580 (Alps) ROMs, `PackageInstallerActivity` expects `file://` and opens packages via `new File(packageUri.getPath())`. Full `ContentResolver` streaming (`InstallStaging`) was introduced in **Android 7.0 (API 24)**; passing `content://` on Android 5.1 often crashes the installer.
+3. **Adopted in v008:**  
+   - Added `intent.setClipData(android.content.ClipData.newRawUri("", apkUri))` to reliably propagate `FLAG_GRANT_READ_URI_PERMISSION`.
 
 ---
 
-## 🛠 4. Поверсионная хронология доработок
+## 🛠 4. Version-by-Version Timeline
 
-### v002 (Базовая рабочая версия)
-- Полностью рабочий функционал пересылки входящих SMS в Telegram через бота.
-- Фоновый мониторинг `NotificationListenerService` и `HeartbeatManager`.
-- Добавлен первый вариант `UpdateManager` (загрузка в `getCacheDir()` + `Uri.fromFile()`).
+### v002 (Baseline Working Version)
+- Full incoming SMS forwarding to Telegram via bot.
+- Background `NotificationListenerService` and `HeartbeatManager`.
+- Initial `UpdateManager` (`getCacheDir()` + `Uri.fromFile()`).
 
 ### v003
-- Добавлены настройки номеров телефонов для SIM 1 и SIM 2.
-- Добавлено поле получателя в Telegram.
+- Added SIM 1 and SIM 2 phone number settings.
+- Added Telegram recipient field.
 
 ### v004
-- Защита Bot Token в интерфейсе: поле скрыто маской `••••••••••••`, добавлена кнопка «✏️ Изменить» с защищенным диалогом.
-- Крупные шрифты для комфортного управления с экрана DOOGEE X3.
-- Сгенерирована векторная иконка в градиенте Telegram.  
-  *Ошибка релиза:* В манифест добавлены `android:roundIcon` и адаптивные XML-иконки `mipmap-anydpi-v26`, несовместимые с Android 5.1.
+- Bot Token UI protection: masked with `••••••••••••` and protected edit dialog.
+- Large fonts for DOOGEE X3 readability.
+- Vector icon in Telegram gradient.  
+  *Release Defect:* Added `android:roundIcon` and adaptive XML icons (`mipmap-anydpi-v26`), incompatible with Android 5.1.
 
 ### v005
-- Первая попытка исправления OTA: перенос загрузки в `activity.getExternalCacheDir()`.
-- Выставлены права `setReadable(true, false)` и `setExecutable(true, false)`.
+- First OTA fix attempt: moved download to `activity.getExternalCacheDir()`.
+- Applied `setReadable(true, false)` and `setExecutable(true, false)`.
 
 ### v006
-- Удален атрибут `android:roundIcon`.
-- Удален каталог `mipmap-anydpi-v26`, иконки переведены на монолитные растровые PNG во всех плотностях (`mdpi`–`xxxhdpi`).
-- Из `META-INF` удалены неподписанные служебные файлы Gradle (`app-metadata.properties`, `version-control-info.textproto`).
-- `targetSdk` понижен с 35 до 33.  
-  *Выявленный скрытый дефект:* В Gradle оставались включены `isMinifyEnabled = true` и `isShrinkResources = true`. AGP 8.7 Resource Shrinker создавал в таблице `resources.arsc` пустые блоки `INVALID TYPE CONFIG`, которые нативный C++ парсер `AssetManager` в Android 5.1 не может разобрать.
+- Removed `android:roundIcon`.
+- Removed `mipmap-anydpi-v26`, switched to monolithic raster PNGs (`mdpi`–`xxxhdpi`).
+- Stripped unsigned Gradle metadata (`app-metadata.properties`, `version-control-info.textproto`) from `META-INF`.
+- Lowered `targetSdk` from 35 to 33.  
+  *Hidden Defect:* `isMinifyEnabled = true` and `isShrinkResources = true` remained enabled. AGP 8.7 Resource Shrinker produced `INVALID TYPE CONFIG` gaps in `resources.arsc`, crashing Android 5.1's native C++ `AssetManager`.
 
 ### v007
-- Полностью отключен Resource Shrinker и R8 Minify (`isShrinkResources = false`, `isMinifyEnabled = false`). Таблица ресурсов стала непрерывной (`ZERO INVALID CONFIGS`).
-- `compileOptions` зафиксированы на `JavaVersion.VERSION_1_8`.
-- Удален депрекейтнутый флаг `android.enableR8` из `gradle.properties`.
-- Наложена строгая схема подписи `v1 (JAR) + v2 (APK Signature Scheme)` через `apksigner`.
+- Disabled Resource Shrinker and R8 Minify (`isShrinkResources = false`, `isMinifyEnabled = false`), restoring contiguous `resources.arsc`.
+- Fixed `compileOptions` to `JavaVersion.VERSION_1_8`.
+- Removed deprecated `android.enableR8` from `gradle.properties`.
+- Applied dual `v1 (JAR) + v2 (APK Signature Scheme)` signing via `apksigner`.
 
 ### v008
-- Внедрен 4-уровневый каскад каталогов загрузки в `UpdateManager.java`:
+- Implemented 4-tier download directory cascade in `UpdateManager.java`:
   1. `activity.getExternalCacheDir()` (`/storage/emulated/0/Android/data/.../cache/updates/`);
   2. `activity.getExternalFilesDir(null)` (`/storage/emulated/0/Android/data/.../files/updates/`);
   3. `Environment.getExternalStoragePublicDirectory(DIRECTORY_DOWNLOADS)` (`/storage/emulated/0/Download/updates/`);
-  4. Защитный fallback на `activity.getCacheDir()`.
-- В `installApk()` внедрена передача `intent.setClipData(ClipData.newRawUri("", apkUri))` вместе с `FLAG_GRANT_READ_URI_PERMISSION`.
-- Синхронизированы пути в `GenericFileProvider.java`.
+  4. Fallback to `activity.getCacheDir()`.
+- Added `intent.setClipData(ClipData.newRawUri("", apkUri))` with `FLAG_GRANT_READ_URI_PERMISSION` in `installApk()`.
+- Synchronized paths in `GenericFileProvider.java`.
 
 ---
 
-## 🔬 5. Глубинный технический триаж: Почему все еще возникает «Синтаксическая ошибка»?
+## 🔬 5. Deep Technical Triage: Remaining Parse Error Causes
 
-Существуют два принципиально разных сценария возникновения ошибки:
+### Scenario A: User Taps "Update" Inside v002
+* **Cause:** Device runs **v002** bytecode, hardcoded to `/data/data/com.gincz.telegrambot/cache/updates/` + `file://`.
+* Linux kernel blocks installer access (`EACCES`).
+* **Resolution:** In-app update from v002 is impossible; requires one-time external installation of the new version.
 
-### Сценарий А: Пользователь нажимает «Обновить» внутри приложения
-* **Причина:** На устройстве крутится байткод **v002**.
-* В коде v002 жестко прописано сохранение в закрытый каталог `/data/data/com.gincz.telegrambot/cache/updates/` и передача через `file://`.
-* Ядро Linux блокирует доступ установщика: `EACCES (Permission denied)`.
-* **Решение:** Изнутри v002 обновиться кнопкой **невозможно в принципе**. Требуется однократная установка новой версии извне.
+### Scenario B: User Installs v007/v008 APK Directly (Browser / File Manager)
+If direct installation still triggers a Parse Error on Android 5.1 (Alps MT6580), root causes include:
 
-### Сценарий Б: Пользователь пытается установить APK v007/v008 напрямую (через браузер или проводник)
-Если даже при прямой установке APK v007/v008 возникает «Синтаксическая ошибка», первопричина кроется в одном из следующих низкоуровневых факторов Android 5.1 (Alps MT6580):
+1. **`android:usesCleartextTraffic="false"` in `AndroidManifest.xml`:**
+   - Introduced in **Android 6.0 Marshmallow (API 23)**.
+   - Custom MediaTek MT6580 Android 5.1 (API 22) manifest parsers with strict XML validation can throw on unknown `<application>` attributes.
+   - *Action:* Remove `android:usesCleartextTraffic="false"` from the manifest.
 
-1. **Атрибут `android:usesCleartextTraffic="false"` в `AndroidManifest.xml`:**
-   - Данный атрибут появился только в **Android 6.0 Marshmallow (API 23)**.
-   - В Android 5.1 (API 22) парсер манифеста в кастомных прошивках MediaTek MT6580 может выбрасывать исключение при встрече неизвестных атрибутов в теге `<application>`, если прошивка собрана со строгой валидацией XML.
-   - *Действие:* Удалить `android:usesCleartextTraffic="false"` из манифеста.
+2. **Truncated Download via Legacy Android 5.1 Browser TLS Stack:**
+   - Built-in Android 5.1 browsers often fail on TLS 1.3 / Cloudflare HTTP/2 ciphers, truncating the APK or saving `.bin`.
+   - *Action:* Verify exact APK byte size on device or transfer via USB / ADB / Telegram.
 
-2. **Обрыв загрузки файла через устаревший стек TLS в браузере Android 5.1:**
-   - На Android 5.1 встроенный веб-браузер / загрузчик часто не поддерживает современные шифры TLS 1.3 / Cloudflare HTTP/2.
-   - В результате файл APK скачивается не полностью (например, обрывается на 100 КБ вместо 146 КБ) либо сохраняется с расширением `.bin`.
-   - Попытка открыть неполный бинарник вызывает классическую «Синтаксическую ошибку».
-   - *Действие:* Проверить точный размер скачанного файла на телефоне (должен быть ровно 149 091 байт) либо передать его через кабель / ADB / Telegram.
+3. **Keystore Signature Mismatch:**
+   - If v002 was signed with `debug.keystore` while v007/v008 use release `gin_telegram_bot.keystore`, Package Manager rejects the update. Legacy Alps ROMs sometimes mask `INSTALL_FAILED_UPDATE_INCOMPATIBLE` as a generic Parse Error.
+   - *Action:* Check v002 certificate fingerprint via `dumpsys package com.gincz.telegrambot`.
 
-3. **Несовпадение цифровой подписи (Keystore):**
-   - Если v002 была подписана другим ключом (например, дефолтным `debug.keystore`), а v007/v008 подписаны релизным `gin_telegram_bot.keystore`, Android Package Manager выдает ошибку подписи. На некоторых старых китайских прошивках Alps ошибка несовпадения сертификатов маскируется под общую «Синтаксическую ошибку».
-   - *Действие:* Проверить отпечаток сертификата v002 через `dumpsys package com.gincz.telegrambot` на устройстве.
-
-4. **Параметры Desugaring и байткода виртуальной машины ART:**
-   - Android Gradle Plugin 8.7 использует компилятор D8. По умолчанию D8 может генерировать инструкции Java 8, требующие библиотеки desugar для API 21/22.
-   - Если десахаризация не включена явно (`coreLibraryDesugaring`), вызовы могут крашить парсер классов при верификации DEX.
+4. **D8 Desugaring & ART Bytecode:**
+   - AGP 8.7 D8 compiler may emit Java 8 instructions requiring `coreLibraryDesugaring` for API 21/22.
 
 ---
 
-## 🎯 6. Чеклист и план действий для нового чата
+## 🎯 6. Actionable Diagnostic Checklist
 
-Следующему агенту / разработчику рекомендуется выполнить строго по шагам:
-
-1. **Очистить `AndroidManifest.xml` от атрибутов API 23+:**
-   - Удалить `android:usesCleartextTraffic="false"`.
-   - Убедиться, что в манифесте нет ни одного атрибута старше API 21.
-2. **Проверить целостность и размер APK:**
-   - Убедиться, что APK не поврежден при передаче на устройство.
-3. **Установка через ADB (Самый надежный метод диагностики):**
-   - Подключить DOOGEE X3 кабелем к ПК Владимира и выполнить:
+1. **Strip API 23+ Attributes from `AndroidManifest.xml`:**
+   - Remove `android:usesCleartextTraffic="false"`.
+   - Ensure no attributes newer than API 21 remain.
+2. **Verify APK Integrity & Byte Size:**
+   - Confirm the APK is not truncated during transfer.
+3. **Install via ADB (Deterministic Error Code):**
+   - Connect DOOGEE X3 via USB and run:
      ```cmd
      adb install -r GIN-Telegram-Bot_v008.apk
      ```
-   - ADB выдаст точный системный код ошибки (например, `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, `INSTALL_PARSE_FAILED_UNEXPECTED_EXCEPTION` или конкретную строчку манифеста), что позволит мгновенно устранить оставшийся затык.
-4. **Соблюдать Правило 15:**
-   - При любых изменениях кода обязательно повышать версию (`v009` и далее) и выгружать релиз на рабочий стол в MEGA: `/MEGA/DOCS/desktop/`.
+   - ADB outputs the exact system error code (e.g., `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, `INSTALL_PARSE_FAILED_UNEXPECTED_EXCEPTION`, or exact manifest line).
+4. **Follow Version Increment Policy:**
+   - Increment version (`v009+`) on every code change and deliver to `/MEGA/DOCS/desktop/`.

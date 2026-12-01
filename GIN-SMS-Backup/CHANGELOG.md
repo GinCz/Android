@@ -1,76 +1,76 @@
-# 📝 История изменений (CHANGELOG) — GIN-SMS-Backup
+# 📝 Changelog — GIN-SMS-Backup
 
-Все изменения проекта документируются в данном файле.
+All notable changes to this project are documented in this file.
 
 ---
 
 ## [v004] — 2026-11-28
-### Безопасность и подпись
-- **Переход на корпоративный релизный Keystore `VladiMIR+AI`:**
-  - Заменен временный отладочный сертификат `CN=Android Debug` на постоянный персональный сертификат: `CN=Vladimir Bulantsev, O=VladiMIR+AI, C=CZ`.
-  - Алгоритм ключа: **RSA 4096-bit**, алгоритм подписи: **SHA256withRSA**, срок действия: **50 лет** (до ноября 2076 года).
-  - Подпись APK сформирована с одновременной поддержкой схем **v1 (JAR Signature)** и **v2 (Full APK Signature Scheme)**, гарантируя 100% совместимость со старыми рантаймами Android 5.1 Lollipop и современными ОС.
-  - Устранена эвристическая классификация приложения как debug-билда системными фильтрами `PackageInstaller` и Google Play Protect.
-- **Интерфейс:** Фирменная плашка обновлена до `VladiMIR+AI ||| v004`.
-- **Развертывание релиза v004:** Скомпилирован, выровнен (`zipalign 4`), подписан новым релизным ключом и опубликован на Samba DE-222 (`\\s.gincz.com\user\APK\`), веб-зеркало FastPanel (`gincz.com`) и в облако MEGA Flash (`/MEGA/WIN-FLASH/ANDROID/GIN_APK/`).
+### Security & Signing
+- **Migrated to Corporate Release Keystore `VladiMIR+AI`:**
+  - Replaced temporary debug certificate `CN=Android Debug` with permanent personal release certificate: `CN=Vladimir Bulantsev, O=VladiMIR+AI, C=CZ`.
+  - Key algorithm: **RSA 4096-bit**, signature algorithm: **SHA256withRSA**, validity: **50 years** (until November 2076).
+  - Signed APK with simultaneous **v1 (JAR Signature)** and **v2 (Full APK Signature Scheme)** support, ensuring 100% compatibility from Android 5.1 Lollipop through modern Android versions.
+  - Eliminated heuristic classification as a debug build by `PackageInstaller` and Google Play Protect.
+- **UI:** Updated footer signature badge to `VladiMIR+AI ||| v004`.
+- **v004 Release Deployment:** Compiled, aligned (`zipalign 4`), signed with the release key, and published to DE-222 Samba (`\\s.gincz.com\user\APK\`), FastPanel web mirror (`gincz.com`), and MEGA Flash (`/MEGA/WIN-FLASH/ANDROID/GIN_APK/`).
 
 ---
 
 ## [v003] — 2026-11-28
-### Добавлено и улучшено
-- **Подавление нежелательного вызова экранной клавиатуры:**
-  - В `AndroidManifest.xml` для `MainActivity` внедрен режим `android:windowSoftInputMode="stateHidden|adjustResize"`.
-  - Корневой `ScrollView` и внутренний `LinearLayout` получили атрибуты `android:focusable="true"`, `android:focusableInTouchMode="true"` и `android:descendantFocusability="beforeDescendants"`, блокируя автофокус на полях настроек Gmail.
-  - В `MainActivity.java` в `onCreate()` и `onResume()` внедрено скрытие клавиатуры `SOFT_INPUT_STATE_ALWAYS_HIDDEN` со сбросом фокуса (`clearFocus()`).
-- **Главная кнопка запуска/остановки бэкапа:**
-  - В карточку статуса добавлена крупная кнопка управления `btn_toggle_service`:
-    - При активном сервисе: `🛑 Остановить сервис бэкапа` (красный стиль `#D32F2F`);
-    - При остановленном сервисе: `▶️ Запустить сервис бэкапа` (зеленый стиль `#2E7D32`).
-  - Кнопка синхронизирована с `CheckBox` и реальным вызовом `startService()` / `stopService()` службы `ImapSyncService`.
-- **Перемещение кнопки обновления в самый низ экрана:**
-  - Кнопка `btn_version` с подписью `VladiMIR+AI ||| v003` вынесена из настроек и зафиксирована в самом низу экрана под действиями.
-- **Отказоустойчивость OTA-обновления для Android 5.1 (DOOGEE X3):**
-  - Внедрен каскад сохранения APK во внешнее хранилище с `setReadable(true, false)` и привязкой `ClipData` для исключения ошибок синтаксического анализа и отказа в доступе `PackageInstaller`.
-  - В `UpdateFileProvider.java` поддержан каскадный поиск скачанного APK.
-- **Развертывание релиза v003:** Скомпилирован, выровнен (`zipalign 4`), подписан и развернут `GIN-SMS-Backup_v003.apk` (73 КБ) на Samba DE-222, веб-зеркала FastPanel (`gincz.com`) и MEGA Cloud (Flash и Desktop).
+### Added & Improved
+- **Suppressed Unwanted Soft Keyboard Popup:**
+  - Added `android:windowSoftInputMode="stateHidden|adjustResize"` for `MainActivity` in `AndroidManifest.xml`.
+  - Configured root `ScrollView` and inner `LinearLayout` with `android:focusable="true"`, `android:focusableInTouchMode="true"`, and `android:descendantFocusability="beforeDescendants"` to block autofocus on Gmail settings inputs.
+  - Added `SOFT_INPUT_STATE_ALWAYS_HIDDEN` with `clearFocus()` in `MainActivity.java` `onCreate()` and `onResume()`.
+- **Primary Backup Start/Stop Button:**
+  - Added prominent `btn_toggle_service` control button to status card:
+    - When active: `🛑 Stop Backup Service` (`#D32F2F`);
+    - When stopped: `▶️ Start Backup Service` (`#2E7D32`).
+  - Synchronized button state with `CheckBox` and `startService()` / `stopService()` calls on `ImapSyncService`.
+- **Moved Update Button to Bottom of Screen:**
+  - Relocated `btn_version` (`VladiMIR+AI ||| v003`) to the bottom of the screen below action controls.
+- **Resilient OTA Updates for Android 5.1 (DOOGEE X3):**
+  - Implemented external storage APK download cascade with `setReadable(true, false)` and `ClipData` URI permissions to prevent `PackageInstaller` parse/access errors.
+  - Added cascaded APK lookup in `UpdateFileProvider.java`.
+- **v003 Release Deployment:** Compiled, aligned (`zipalign 4`), signed, and deployed `GIN-SMS-Backup_v003.apk` (73 KB) to DE-222 Samba, FastPanel (`gincz.com`), and MEGA Cloud.
 
 ---
 
 ## [v002] — 2026-11-28
-### Добавлено
-- **Встроенная система обновления (OTA Engine):** Разработан независимый нативный модуль `UpdateManager.java`, проверяющий релизы по первичному CDN `https://gincz.com/gin_sms_backup_version.json` и зеркалам в GitHub с обязательными cache-buster заголовками `no-cache, no-store, must-revalidate`.
-- **Фирменная кнопка в настройках (`VladiMIR+AI ||| v002`):** В карточку настроек `activity_main.xml` добавлена кнопка `btn_version` с текстом `VladiMIR+AI ||| v002` для ручного обновления из приложения по запросу Владимира.
-- **Легковесный `UpdateFileProvider`:** Реализован собственный `ContentProvider` без внешних зависимостей AndroidX для выдачи прав на чтение загруженного APK системному установщику Android 7.0–15+.
-- **Разрешение `REQUEST_INSTALL_PACKAGES`:** Добавлено в манифест с обработкой экрана «Установка неизвестных приложений» на Android 8.0+.
-- **Синхронизация развертывания:** В `build_apk.sh` добавлена генерация и публикация `gin_sms_backup_version.json` на веб-сервер `gincz.com`, Samba DE-222, облако MEGA и публичный репозиторий.
+### Added
+- **Built-in OTA Engine:** Developed standalone `UpdateManager.java` checking releases via primary CDN `https://gincz.com/gin_sms_backup_version.json` and GitHub mirrors with `no-cache, no-store, must-revalidate` headers.
+- **Branded Settings Button (`VladiMIR+AI ||| v002`):** Added `btn_version` to `activity_main.xml` for on-demand manual update checks.
+- **Lightweight `UpdateFileProvider`:** Custom `ContentProvider` with zero AndroidX dependencies to grant APK read permissions to the system installer on Android 7.0–15+.
+- **`REQUEST_INSTALL_PACKAGES` Permission:** Added to manifest with Android 8.0+ unknown-sources settings handling.
+- **Deployment Sync:** Updated `build_apk.sh` to generate and publish `gin_sms_backup_version.json` to `gincz.com`, DE-222 Samba, MEGA Cloud, and the public repository.
 
-### Исправлено и Улучшено
-- **Принудительное предпочтение IPv4 (Fix IPv6 Blackhole):** В `ImapTlsClient` внедрен фильтр `Inet4Address` при разрешении хоста `imap.gmail.com` и таймаут соединения 10 секунд на `Socket.connect()`. Устранено зависание на 90 секунд при попытке подключения по IPv6 в сетях с немаршрутизируемым IPv6 префиксом.
-- **Непрерывный цикл откачки очереди (`while (true)`):** В `ImapSyncService` обработка очереди переведена на непрерывный цикл вычитки пачек по 50 сообщений. Любые новые SMS, поступившие во время активной сессии отправки, больше не застревают в статусе `PENDING`.
-- **Защита потока отправки Telegram:** В `GIN-Telegram-Bot` метод `TelegramClient.sendAsync` теперь удерживает собственный `WakeLock` на время выполнения фонового запроса, предотвращая сброс соединения при выходе из `onReceive()`.
+### Fixed & Improved
+- **Forced IPv4 Preference (IPv6 Blackhole Fix):** Added `Inet4Address` filtering in `ImapTlsClient` when resolving `imap.gmail.com` and a 10-second `Socket.connect()` timeout, eliminating 90-second hangs on broken IPv6 routes.
+- **Continuous Queue Drain Loop (`while (true)`):** Switched `ImapSyncService` to drain batches of 50 messages continuously so incoming SMS during an active session never remain stuck in `PENDING`.
+- **Telegram Dispatch WakeLock Protection:** `TelegramClient.sendAsync` in `GIN-Telegram-Bot` now holds a dedicated `WakeLock` during background dispatch to prevent socket drops after `onReceive()`.
 
 ---
 
 ## [v001] — 2026-11-28
-### Добавлено
-- Полная реализация легковесного Android-приложения `GIN-SMS-Backup` для надежного архивирования SMS в Google Почту (Gmail).
-- Размер скомпилированного и подписанного APK — **всего 61 КБ** (чистый Android SDK, 0 внешних тяжелых зависимостей и библиотек Google Play Services).
-- Модуль локальной транзакционной очереди SQLite `sms_queue.db` с индексами статусов и времени.
-- Перехватчик `SmsReceiver` с объединением многосегментных SMS, извлечением слота SIM 1 / SIM 2 и немедленной записью в SQLite.
-- Приемники жизненного цикла `BootReceiver` (автозапуск после перезагрузки) и `NetworkReceiver` (пробуждение при появлении сети).
-- Нативный TLS-клиент `ImapTlsClient` на базе чистого Java `SSLSocketFactory` для Gmail IMAP (`imap.gmail.com:993`) с командами `LOGIN`, `SELECT`, `CREATE`, `APPEND`, `LOGOUT`.
-- Генератор писем `MimeMessageBuilder` по стандартам RFC 2822 и RFC 2047 (Base64 UTF-8 темы), совместимый с цепочками диалогов Gmail и заголовками `X-smssync-*`.
-- Механизм защиты от блокировок Google (`RateLimiter`): принудительная задержка 3.0 секунды между сообщениями, удержание активного сокета для всей пачки, экспоненциальный откат (Backoff) при сбоях сети.
-- Служба `ImapSyncService` (Foreground Service) с тихим уведомлением и защитой процессора от засыпания `WakeLock`.
-- Пользовательский интерфейс `MainActivity` с мониторингом очередей, тестом подключения к Gmail, сбросом ошибок и предустановленными настройками из `PrivateConfig`.
-- Скрипт сборки и публикации `build_apk.sh` с автоматической выкладкой APK в DE-222 Samba (`/storage/user/APK/`) и Облако MEGA (`/MEGA/WIN-FLASH/ANDROID/GIN_APK/`), а также отправкой уведомления в Telegram.
+### Added
+- Full implementation of lightweight `GIN-SMS-Backup` Android application for reliable SMS archiving to Gmail.
+- Compiled and signed APK size: **only 61 KB** (pure Android SDK, 0 external heavy dependencies or Google Play Services).
+- Local transactional SQLite queue `sms_queue.db` with status and timestamp indexes.
+- `SmsReceiver` interceptor with multi-part SMS concatenation, SIM 1 / SIM 2 slot extraction, and immediate SQLite persistence.
+- Lifecycle receivers `BootReceiver` (auto-start on reboot) and `NetworkReceiver` (wake on network restoration).
+- Native TLS client `ImapTlsClient` using pure Java `SSLSocketFactory` for Gmail IMAP (`imap.gmail.com:993`) supporting `LOGIN`, `SELECT`, `CREATE`, `APPEND`, `LOGOUT`.
+- RFC 2822 and RFC 2047 compliant `MimeMessageBuilder` (Base64 UTF-8 subjects) compatible with Gmail conversation threading and `X-smssync-*` headers.
+- Anti-block `RateLimiter`: 3.0-second delay between messages, persistent socket reuse per batch, and exponential backoff on network failures.
+- Foreground service `ImapSyncService` with silent notification and `WakeLock`.
+- `MainActivity` UI with queue monitoring, Gmail connection test, error reset, and preset `PrivateConfig` settings.
+- `build_apk.sh` build and deployment script publishing to DE-222 Samba, MEGA Cloud, and Telegram notifications.
 
 ---
 
 ## [v001-plan] — 2026-11-28
-### Добавлено
-- Создана полная архитектурная спецификация и пошаговый план разработки легковесного Android IMAP-архиватора SMS в Google Почту (`GIN-SMS-Backup`).
-- Спроектирован модуль перехвата входящих SMS (`SmsReceiver`) со склеиванием длинных PDU и распознаванием слотов SIM 1 / SIM 2.
-- Спроектирован нативный TLS-клиент `ImapTlsClient` для прямой записи сообщений в папку `SMS` на `imap.gmail.com:993` без использования сервисов Google Play.
-- Разработана система защиты от блокировок Google (`docs/RATE_LIMITING_ANTI_BLOCK.md`) с принудительными паузами 3 секунды, переиспользованием сессий и экспоненциальным откатом (Exponential Backoff).
-- Описана спецификация почтовых сообщений RFC 2822 для полной совместимости с цепочками диалогов в веб-интерфейсе Gmail.
+### Added
+- Created complete architectural specification and step-by-step development plan for `GIN-SMS-Backup`.
+- Designed `SmsReceiver` with long PDU concatenation and SIM 1 / SIM 2 slot detection.
+- Designed native `ImapTlsClient` for direct `SMS` folder writes on `imap.gmail.com:993` without Google Play Services.
+- Designed Google anti-block protection (`docs/RATE_LIMITING_ANTI_BLOCK.md`) with 3-second pauses, session reuse, and exponential backoff.
+- Documented RFC 2822 mail format specification for full Gmail web UI thread compatibility.

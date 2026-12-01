@@ -1,426 +1,235 @@
 ﻿# 🪵 GIN-TV-Launcher Worklog & Release History
 
-> **Репозиторий:** [Secret_Privat ↗](https://github.com/GinCz/Secret_Privat)  
-> **Проект:** `Android/GIN-Launcher/`  
-> **Пакет:** `com.gincz.ginlauncher`  
-> **Владелец:** Владимир Буланцев ([GinCz ↗](https://github.com/GinCz))
+> **Repository:** [Secret_Privat](https://github.com/GinCz/Secret_Privat)  
+> **Project:** `Android/GIN-Launcher/`  
+> **Package:** `com.gincz.ginlauncher`  
+> **Owner:** Vladimir Bulantsev ([GinCz](https://github.com/GinCz))
 
 ---
 
-## 📦 Версия v054 (Код: 54) — Адаптивный режим секунд для часов в шапке (-10% размер шрифта, отступы слева и справа в 2 раза меньше) и обновленная шкала затемнения (20% по умолчанию, 30%, 50%)
-* **Дата релиза:** 29.11.2026 20:56 CET
-* **Сборочный узел:** Сервер DE-222 (OpenJDK 17, Android SDK 35, Gradle 8.9)
-* **Статус сборки:** Релизная сборка (SUCCESS in 1m 34s)
-* **APK файл:** `GIN-TV-Launcher_v054.apk` (5.6 МБ)
-* **Развертывание:**
-  - Опубликовано на `https://ru-tv.eu/cinema_apk/launcher/version.json`, `https://cinema.gincz.com/cinema_apk/launcher/version.json` и `https://gincz.com/GIN-TV-Launcher_v054.apk`
-  - Рабочий стол Владимира в MEGA Cloud: `/MEGA/DOCS/desktop/GIN-TV-Launcher_v054.apk` (очищена устаревшая версия)
-  - Облако MEGA Flash: `/MEGA/WIN-FLASH/ANDROID/GIN_APK/GIN-TV-Launcher_v054.apk` (сохранена v053, удалена устаревшая v052)
-  - Сетевая папка Samba DE-222: `/storage/user/APK/GIN-TV-Launcher_v054.apk`
-  - Публичный репозиторий [GinCz/Android ↗](https://github.com/GinCz/Android/tree/main/GIN-Launcher)
-* **Архитектура и изменения релиза v054:**
-  1. **Адаптивный лейаут часов при отображении секунд:**
-     - Выявлена первопричина: при выборе формата `HH:mm:ss` ширина текстового блока часов увеличивается на 3 символа (~55-60dp), что приводило к вытеснению крайних кнопок в левом блоке шапки.
-     - Внедрено динамическое уменьшение размера шрифта на 10% (с 32sp до 28.8sp) при активном режиме секунд (`isSeconds = true`).
-     - Отступ слева от часов (между плашкой даты/погоды `layoutDateWeather` и часами) уменьшен ровно в 2 раза — с 16dp до 8dp.
-     - Отступ справа от часов (до границы экрана) уменьшен ровно в 2 раза — с 24dp до 12dp через смещение правого контейнера `rightInfoContainer` с поддержкой `clipChildren="false"` и `clipToPadding="false"`.
-     - Суммарно сэкономлено ~45dp ширины, благодаря чему все 6 управляющих кнопок шапки гарантированно умещаются при любом разрешении экрана.
-  2. **Реорганизация настроек яркости затемнения:**
-     - По умолчанию установлено значение 20% (вместо 33%).
-     - Оставлены строго 3 фиксированных варианта: `20% (по умолчанию)`, `30%`, `50%` (устаревший вариант 33% полностью исключен).
-     - Добавлена нормализация старых значений из SharedPreferences для защиты от устаревших кэшей.
+## 📦 Version v054 (Code: 54) — Adaptive Seconds Mode for Header Clock (-10% Font Size, 2x Smaller Margins) & Updated Dimming Scale (20% Default, 30%, 50%)
+* **Release Date:** 2026-11-29 20:56 CET
+* **Build Node:** Server DE-222 (OpenJDK 17, Android SDK 35, Gradle 8.9)
+* **Build Status:** Release build (SUCCESS in 1m 34s)
+* **APK File:** `GIN-TV-Launcher_v054.apk` (5.6 MB)
+* **Deployment:**
+  - Published to `https://ru-tv.eu/cinema_apk/launcher/version.json`, `https://cinema.gincz.com/cinema_apk/launcher/version.json`, and `https://gincz.com/GIN-TV-Launcher_v054.apk`
+  - MEGA Desktop: `/MEGA/DOCS/desktop/GIN-TV-Launcher_v054.apk` (obsolete version purged)
+  - MEGA Flash: `/MEGA/WIN-FLASH/ANDROID/GIN_APK/GIN-TV-Launcher_v054.apk` (retained v053, purged v052)
+  - DE-222 Samba: `/storage/user/APK/GIN-TV-Launcher_v054.apk`
+  - Public Repository: [GinCz/Android](https://github.com/GinCz/Android/tree/main/GIN-Launcher)
+* **Architecture & Changes in v054:**
+  1. **Adaptive Clock Layout with Seconds Enabled:**
+     - Root cause: selecting `HH:mm:ss` format expands the clock text block by 3 characters (~55–60dp), pushing out the leftmost header buttons.
+     - Implemented dynamic 10% font size reduction (32sp to 28.8sp) when seconds mode (`isSeconds = true`) is active.
+     - Reduced left margin of the clock (between `layoutDateWeather` and clock) by 2x (16dp to 8dp).
+     - Reduced right margin of the clock (to screen edge) by 2x (24dp to 12dp) via `rightInfoContainer` offset with `clipChildren="false"` and `clipToPadding="false"`.
+     - Saved ~45dp total width so all 6 header control buttons fit cleanly at any screen resolution.
+  2. **Dimming Brightness Scale Reorganization:**
+     - Set default dimming to 20% (replacing 33%).
+     - Retained strictly 3 fixed presets: `20% (default)`, `30%`, `50%` (legacy 33% removed).
+     - Added SharedPreferences normalization for legacy cached values.
 
 ---
 
-## 📦 Версия v053 (Код: 53) — Высокоскоростной сетевой стек OkHttp, принудительный IPv4 DNS, отказоустойчивые зеркала (ru-tv.eu, cinema.gincz.com, gincz.com), интерактивный диалог и ликвидация задержек IPv6
-* **Дата релиза:** 26.11.2026 10:04 CET
-* **Сборочный узел:** Локальный узел разработчика (Adoptium OpenJDK 17, Gradle 8.9)
-* **Статус сборки:** Релизная сборка (SUCCESS)
-* **APK файл:** `GIN-TV-Launcher_v053.apk` (5.1 МБ)
-* **Развертывание:**
-  - Опубликовано на `https://gincz.com/version.json` и зеркалах `ru-tv.eu`, `cinema.gincz.com`
-  - Samba DE-222 (`\\s.gincz.com\user\APK\GIN-TV-Launcher_v053.apk` и `GIN-TV-Launcher.apk`, сохранена v052, очищена v051)
-  - Облако MEGA (`/MEGA/WIN-FLASH/ANDROID/GIN_APK/GIN-TV-Launcher_v053.apk` и `GIN-TV-Launcher.apk`, сохранена v052, очищена v051)
-  - Публичный репозиторий `D:\AI\GitHub\Android\GIN-Launcher\` (`GIN-TV-Launcher_v053.apk` и `GIN-TV-Launcher.apk`, очищена v051)
-* **Архитектура и изменения релиза v053:**
-  1. **Ликвидация сетевых задержек и переход на OkHttp:**
-     - Заменен устаревший блокирующий класс `HttpURLConnection` на `OkHttpClient` (`okhttp:4.12.0`).
-     - Поддержка HTTP/2, мультиплексирование потоков, пул сокетов, быстрый TLS 1.3 handshake.
-  2. **Принудительная фиксация IPv4 DNS на уровне приложения:**
-     - Внедрен кастомный `okhttp3.Dns` резолвер, отфильтровывающий AAAA-записи и отдающий `Inet4Address`.
-     - 100% ликвидация задержек (5–10 сек) на кабельном Ethernet и Wi-Fi при кривых Router Advertisements (RA) или IPv6-дропах со стороны провайдеров.
-  3. **Отказоустойчивые зеркала для России и мира:**
-     - Проверка обновлений и скачивание APK осуществляются через пул зеркал:
-       1) `https://ru-tv.eu/cinema_apk/...` (Сервер DE-222, чистый IPv4 без Cloudflare, Let's Encrypt — максимальная скорость и стабильность в РФ);
-       2) `https://cinema.gincz.com/cinema_apk/...` (Сервер Oracle-49, чистый IPv4);
+## 📦 Version v053 (Code: 53) — High-Speed OkHttp Stack, Forced IPv4 DNS, Redundant Mirrors (ru-tv.eu, cinema.gincz.com, gincz.com), Interactive Dialog & IPv6 Delay Elimination
+* **Release Date:** 2026-11-26 10:04 CET
+* **Build Node:** Local Dev Node (Adoptium OpenJDK 17, Gradle 8.9)
+* **Build Status:** Release build (SUCCESS)
+* **APK File:** `GIN-TV-Launcher_v053.apk` (5.1 MB)
+* **Deployment:**
+  - Published to `https://gincz.com/version.json` and mirrors `ru-tv.eu`, `cinema.gincz.com`
+  - DE-222 Samba (`\\s.gincz.com\user\APK\GIN-TV-Launcher_v053.apk`)
+  - MEGA Cloud (`/MEGA/WIN-FLASH/ANDROID/GIN_APK/GIN-TV-Launcher_v053.apk`)
+* **Architecture & Changes in v053:**
+  1. **Eliminated Network Delays via OkHttp:**
+     - Replaced blocking `HttpURLConnection` with `OkHttpClient` (`okhttp:4.12.0`).
+     - Added HTTP/2 support, stream multiplexing, socket pooling, and fast TLS 1.3 handshake.
+  2. **Forced App-Level IPv4 DNS:**
+     - Implemented custom `okhttp3.Dns` resolver filtering out AAAA records and returning `Inet4Address` only.
+     - 100% eliminated 5–10s delays on Ethernet/Wi-Fi caused by broken Router Advertisements (RA) or ISP IPv6 blackholes.
+  3. **Redundant Mirrors for Global & RU Reachability:**
+     - Update checks and APK downloads use mirror failover:
+       1) `https://ru-tv.eu/cinema_apk/...` (DE-222, pure IPv4, Let's Encrypt);
+       2) `https://cinema.gincz.com/cinema_apk/...` (Oracle-49, pure IPv4);
        3) `https://gincz.com/...` (Web fallback).
-  4. **Разделение проверки и скачивания (UX):**
-     - Проверка манифеста выполняется за ~30 мс без блокировки интерфейса.
-     - При наличии новой версии отображается нативный TV-диалог с описанием изменений и выбором действия («Скачать и обновить» / «Позже»).
-     - При скачивании выводится живой прогресс (0%..100%) через 32 КБ потоковый буфер.
+  4. **Separated Check & Download UX:**
+     - Manifest check completes in ~30 ms without blocking UI.
+     - Native TV dialog displays release notes with "Download & Update" / "Later" actions and a live 0%–100% progress bar over a 32 KB streaming buffer.
 
 ---
 
-## 📦 Версия v052 (Код: 52) — Динамическая подгрузка 4K обоев (Wallhaven API), бесконечные математические градиенты, живая OLED заставка с шевелящимися краями волн, мягким кроссфейдом неярких часов и вечная фиксация дефолтного лаунчера
-* **Дата релиза:** 26.11.2026 02:15 CET
-* **Сборочный узел:** Локальный узел разработчика (Adoptium OpenJDK 17, Gradle 8.9)
-* **Статус сборки:** Релизная сборка (SUCCESS)
-* **APK файл:** `GIN-TV-Launcher_v052.apk` (5.1 МБ, 5 125 744 байт)
-* **Развертывание:**
-  - Опубликовано на `https://gincz.com/version.json` и `https://gincz.com/GIN-TV-Launcher_v052.apk` для автоматического бесшовного OTA обновления всех устройств
-  - Samba DE-222 (`\\s.gincz.com\user\APK\GIN-TV-Launcher_v052.apk` и `GIN-TV-Launcher.apk`, сохранена v051, очищена устаревшая v050)
-  - Облако MEGA (`/MEGA/WIN-FLASH/ANDROID/GIN_APK/GIN-TV-Launcher_v052.apk` и `GIN-TV-Launcher.apk`, сохранена v051, очищена v050)
-  - Публичный репозиторий `D:\AI\GitHub\Android\GIN-Launcher\` (`GIN-TV-Launcher_v052.apk` и `GIN-TV-Launcher.apk`, очищена v050)
-* **Архитектура и изменения релиза v052:**
-  1. **Динамическая подгрузка 4K обоев по ключевым словам из Wallhaven API:**
-     - Отказ от статических коллекций: обои для всех категорий (Природа, Космос, Океан, Города, Автомобили, Абстракция и т.д.) теперь на лету запрашиваются через бесплатный REST API Wallhaven (`q=<keywords>&sorting=random&resolutions=3840x2160,2560x1440&ratios=16x9&purity=100`).
-     - Гарантированное качество Ultra HD 4K (3840x2160 точек) и 100% уникальность картинок — обои никогда не повторяются, даже при смене каждые 5 часов.
-     - Бесшовный фолбэк на прямые 4K CDN Unsplash (`w=3840&q=85`) при недоступности внешнего сервиса.
-  2. **Бесконечная математическая генерация градиентов по формуле:**
-     - В категории «Градиенты» внедрена процедурная функция `generateInfiniteProceduralWallpaper()`, рассчитывающая уникальные полотна на лету:
-     - Цветовые гармонии цветового круга HSV (аналоговые, триадические, сплит-комплементарные, монохроматические темные спектры), случайные фазовые волны Безье, аврора-ленты и светящиеся гребни на глубоком холсте. Количество вариантов бесконечно.
-  3. **Живая заставка с едва заметными шевелящимися краями волн (OLED Black):**
-     - Компонент `AmbientWavesView` полностью переработан: фон холста — чистейший глубокий OLED Black (`#000000`).
-     - По черному фону плавно струятся тончайшие контуры и нити волн (фиолетовые, изумрудные, сапфировые, циан) с ультра-деликатной прозрачностью (10–18% альфа) и 24-секундным периодом колебаний. Ликвидирован эффект заливки или смывания контраста — видны только живые шевелящиеся края волн.
-  4. **Мягкий 3.0-секундный кроссфейд неярких часов и 4-значный год:**
-     - Вместо резких перескоков создана двухконтейнерная архитектура плавного перекрестного растворения (`screensaverClockContainerA` и `screensaverClockContainerB`): старый блок часов плавно затухает до 0, а новый одновременно плавно разгорается на новой позиции в течение 3.0 секунд без дерганий и скачков координат.
-     - Яркость часов и даты существенно приглушена (мягкий лунный оттенок `#7892A2`, приглушенный сланцевый `#4A6270` для даты) — часы комфортно читаются в темноте и не бьют по глазам.
-     - Дата отображает полный 4-значный год: `EEEE, d MMMM yyyy`.
-  5. **Аппаратная фиксация GIN-Launcher как постоянного лаунчера по умолчанию:**
-     - Проведено расследование причины слета лаунчера: стоковое приложение `com.google.android.tvlauncher` имеет в манифесте `mPriority=2`, из-за чего система Android TV при любом обращении к системным настройкам перехватывала статус Home.
-     - Стоковый Google TV Launcher и его рекомендации навсегда заморожены на уровне пользователя 0:
-       `pm disable-user --user 0 com.google.android.tvlauncher`
-       `pm disable-user --user 0 com.google.android.tvrecommendations`
-       `pm disable-user --user 0 com.mediatek.android.leanbacklauncher.partnercustomizer`
-     - Сервис Google Cast (`com.google.android.apps.mediashell`) остался активным и стабильным (PID подтвержден).
-     - GIN-Launcher жестко закреплен системными директивами `set-home-activity` и `role add-role-holder android.app.role.HOME`. Теперь лаунчер защищен от любых сбросов навсегда.
+## 📦 Version v052 (Code: 52) — Dynamic 4K Wallpapers (Wallhaven API), Infinite Procedural Gradients, OLED Wave Screensaver, Soft Clock Crossfade & Permanent Default Launcher Lock
+* **Release Date:** 2026-11-26 02:15 CET
+* **Build Node:** Local Dev Node (Adoptium OpenJDK 17, Gradle 8.9)
+* **Build Status:** Release build (SUCCESS)
+* **APK File:** `GIN-TV-Launcher_v052.apk` (5.1 MB, 5,125,744 bytes)
+* **Architecture & Changes in v052:**
+  1. **Dynamic 4K Wallpaper Fetching via Wallhaven API:**
+     - Replaced static collections with live queries to Wallhaven REST API (`q=<keywords>&sorting=random&resolutions=3840x2160,2560x1440&ratios=16x9&purity=100`).
+     - Guaranteed Ultra HD 4K quality with seamless fallback to Unsplash 4K CDN (`w=3840&q=85`).
+  2. **Infinite Mathematical Procedural Gradients:**
+     - Implemented `generateInfiniteProceduralWallpaper()` in the Gradients category using HSV color wheel harmonies, Bezier phase waves, and aurora ribbons.
+  3. **OLED Black Live Wave Screensaver:**
+     - Rebuilt `AmbientWavesView` on pure OLED Black (`#000000`) with subtle 10–18% alpha wave contours and 24-second oscillation period.
+  4. **Smooth 3.0s Dim Clock Crossfade & 4-Digit Year:**
+     - Dual-container crossfade (`screensaverClockContainerA` / `B`) in low-glare moon-slate tones (`#7892A2` / `#4A6270`) displaying `EEEE, d MMMM yyyy`.
+  5. **Permanent Default Launcher Lock:**
+     - Disabled stock `com.google.android.tvlauncher`, `com.google.android.tvrecommendations`, and `com.mediatek.android.leanbacklauncher.partnercustomizer` for user 0 while keeping Google Cast active, and locked `android.app.role.HOME` to GIN-Launcher.
 
 ---
 
-## 📦 Версия v051 (Код: 51) — 5-часовая ротация обоев, расширенная коллекция (25+ фото, 16 тем градиентов), живая заставка с темными абстрактными волнами, годом и кинематографическим растворением часов
-* **Дата релиза:** 26.11.2026 01:10 CET
-* **Сборочный узел:** Локальный узел разработчика (Adoptium OpenJDK 17, Gradle 8.9)
-* **Статус сборки:** Релизная сборка (SUCCESS)
-* **APK файл:** `GIN-TV-Launcher_v051.apk` (5.1 МБ, 5 125 511 байт)
-* **Развертывание:**
-  - Опубликовано на `https://gincz.com/version.json` и `https://gincz.com/GIN-TV-Launcher_v051.apk` для автоматического бесшовного обновления всех устройств
-  - Samba DE-222 (`\\s.gincz.com\user\APK\GIN-TV-Launcher_v051.apk` и `GIN-TV-Launcher.apk`, очищена устаревшая v049)
-  - Облако MEGA (`/MEGA/WIN-FLASH/ANDROID/GIN_APK/GIN-TV-Launcher_v051.apk` и `GIN-TV-Launcher.apk`, очищена v049)
-  - Публичный репозиторий `D:\AI\GitHub\Android\GIN-Launcher\` (`GIN-TV-Launcher_v051.apk` и `GIN-TV-Launcher.apk`)
-* **Архитектура и изменения релиза v051:**
-  1. **5-часовой цикл и гарантированная последовательная смена обоев:**
-     - Ротация переведена на интервал 5 часов (`FIVE_HOURS_MILLIS = 5 * 3600 * 1000L`).
-     - Устранен математический дефект циклического вычисления слота через остаток от деления времени (`currentSlot % N`), из-за которого при типичном интервале включения телевизора обои совпадали день ото дня.
-     - Внедрено персистентное состояние в `SharedPreferences` (`wp_index_${category}` и `wp_last_change_time`). Каждые 5 часов (а также при первом включении экрана после перерыва) лаунчер последовательно переходит к следующему обою коллекции с плавным 2.2-секундным кроссфейдом.
-  2. **Масштабное расширение коллекций категорий (25+ фото в категории):**
-     - Сформированы кураторские коллекции высокого разрешения (Full HD 1920x1080) для всех категорий (Природа, Космос, Цветы, Земля, Абстракция, Города, Океан, Автомобили, Животные, Наруто).
-     - В `fetchOrLoadImage` интегрирован стандартный заголовок `User-Agent` Android TV для защиты от блокировок 403 Forbidden со стороны внешних CDN.
-     - Реализовано изолированное кэширование `wp_${category}_${index}.jpg`. При кратковременном сбое сети лаунчер подгружает изображение из кэша текущей категории, исключая сброс в случайные градиенты.
-  3. **16 авторских темных тем в категории «Градиенты»:**
-     - Количество тем расширено с 4 до 16 глубоких органических темных тем с волнами Безье, светящимися гребнями и контрастным виньетированием (Obsidian Emerald, Cosmic Sapphire, Velvet Nebula, Midnight Teal, Crimson Eclipse, Cyber Sunset, Deep Space Indigo, Nordic Twilight, Phantom Carbon, Imperial Jade, Mystic Copper, Celestial Void, Emerald Depths, Horizon Gold, Dark Aquamarine, Supernova Amber).
-  4. **Живая абстрактная заставка с темными волнами, годом и мягким растворением:**
-     - Разработан аппаратный компонент `AmbientWavesView` (`com.gincz.ginlauncher.AmbientWavesView`), генерирующий плавные переливающиеся темные волны (глубокий аметист, изумрудная аврора, космический сапфир) на глубоком обсидиановом фоне OLED.
-     - Ликвидирована проблема невидимости волн заставки из-за микро-прозрачности (ранее ~4% альфа терялась на черном фоне ТВ).
-     - В отображение даты заставки добавлен 4-значный ГОД: `EEEE, d MMMM yyyy` (например: «четверг, 26 ноября 2026 г.»).
-     - Переработана смена позиций часов: вместо резких случайных скачков по углам экрана реализовано благородное кинематографическое затухание (1.8 сек с легким уменьшением масштаба до 0.94) с последующим мягким разгоранием (2.0 сек до 1.0) в одной из 9 сбалансированных безопасных зон с интервалом 35 секунд. Фон при этом продолжает непрерывно и плавно дышать живыми волнами.
-  5. **Ликвидация серого моргания по кнопке Home и защита окна системных настроек:**
-     - Устранено серое моргание экрана на 1 секунду при нажатии клавиши Home (Домик) на инфракрасном пульте: перехват стоковых лаунчеров (com.kk.launcher) в HomeInterceptorService переведен на мгновенный вызов через PendingIntent с флагами FLAG_ACTIVITY_NEW_TASK or FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NO_ANIMATION, исключая блокировки ActivityManager (Activity start request from 10067 stopped) и сокращая задержку до 180 мс без промежуточного показа серого экрана.
-     - Полностью удалена посылка искусственных глобальных нажатий кнопки Назад (performGlobalAction(GLOBAL_ACTION_BACK) с таймерами 120мс/280мс), которые самопроизвольно закрывали открывающееся окно системных настроек com.android.tv.settings.
-     - Интегрирован механизм изоляции настроек pauseForSettings() / resumeFromSettings(): при вызове настроек Android TV служба перехвата блокирует любые перехваты и таймеры, обеспечивая мгновенный и стабильный вход в системные настройки с первого раза.
+## 📦 Version v051 (Code: 51) — 5-Hour Wallpaper Rotation, Expanded Collections (25+ Photos, 16 Gradient Themes), Live Dark Waves Screensaver & Zero-Flicker Home Interception
+* **Release Date:** 2026-11-26 01:10 CET
+* **APK File:** `GIN-TV-Launcher_v051.apk` (5.1 MB, 5,125,511 bytes)
+* **Architecture & Changes in v051:**
+  1. **5-Hour Cycle & Sequential Wallpaper Rotation:**
+     - Switched rotation to `FIVE_HOURS_MILLIS = 5 * 3600 * 1000L` with persistent `SharedPreferences` state (`wp_index_${category}`, `wp_last_change_time`) and 2.2s crossfade.
+  2. **Expanded Category Collections (25+ Photos Each):**
+     - Curated Full HD 1920x1080 collections across all categories with Android TV `User-Agent` headers and isolated per-category offline cache.
+  3. **16 Custom Dark Gradient Themes:**
+     - Expanded from 4 to 16 dark organic themes with Bezier waves and glowing crests.
+  4. **Live Abstract Screensaver (`AmbientWavesView`):**
+     - Hardware-accelerated dark waves on obsidian OLED background with 35-second cinematic clock transitions across 9 safe zones.
+  5. **Eliminated Gray Home Flicker & Protected System Settings:**
+     - Replaced stock launcher interception with instant `PendingIntent` (`FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_CLEAR_TOP | FLAG_ACTIVITY_NO_ANIMATION`), removing artificial `GLOBAL_ACTION_BACK` calls and adding `pauseForSettings()` / `resumeFromSettings()`.
 
 ---
 
-## 📦 Версия v050 (Код: 50) — Полное исправление зависаний перезагрузки/выключения и разделение интентов Home/Leanback
-* **Дата релиза:** 26.11.2026 00:50 CET
-* **Сборочный узел:** Локальный узел разработчика (Adoptium OpenJDK 17, Gradle 8.9)
-* **Статус сборки:** Релизная сборка (SUCCESS)
-* **APK файл:** `GIN-TV-Launcher_v050.apk` (5.1 МБ)
-* **Развертывание:**
-  - Опубликовано на `https://gincz.com/version.json` и `https://gincz.com/GIN-TV-Launcher_v050.apk` для полностью автоматического обновления всех устройств
-  - Samba DE-222 (`\\s.gincz.com\user\APK\GIN-TV-Launcher_v050.apk` и `GIN-TV-Launcher.apk`)
-  - Облако MEGA (`/MEGA/WIN-FLASH/ANDROID/GIN_APK/`)
-* **Архитектура и изменения релиза v050:**
-  1. **Ликвидация зависаний перезагрузки устройства:**
-     - Удалены проблемные широковещательные команды `com.android.tv.settings.REBOOT_DEVICE` и `Intent.ACTION_REBOOT`, которые вводили систему приставки в состояние «Выключение» с зависанием на уровне ядра.
-     - Перезагрузка переведена на вызов нативного меню `com.android.tv.settings.about.AboutActivity` (раздел «Об устройстве» -> «Перезагрузить»), где системный `PowerManager.reboot()` вызывается привилегированным процессом системы без сбоев.
-  2. **Корректировка фильтров `HomeInterceptorService`:**
-     - Устранено ложное срабатывание сервиса на системные окна настроек `com.android.tv.settings`, гарантируя доступность системных диалогов и меню питания.
-  3. **Чистое разделение интентов в `AndroidManifest.xml`:**
-     - `android.intent.category.HOME` и `android.intent.category.LEANBACK_LAUNCHER` разделены по независимым фильтрам, устраняя конфликты Package Manager Resolver Table.
-  4. **Автоматическое обновление:**
-     - Сервер `gincz.com/version.json` обновлен до версии `v050`. Все телевизоры и приставки с установленным `GIN-Launcher` теперь автоматически подхватывают обновление через встроенный `UpdateManager`.
+## 📦 Version v050 (Code: 50) — Reboot/Shutdown Hang Fix & Clean Home/Leanback Intent Separation
+* **Release Date:** 2026-11-26 00:50 CET
+* **APK File:** `GIN-TV-Launcher_v050.apk` (5.1 MB)
+* **Architecture & Changes in v050:**
+  1. **Eliminated Device Reboot Hangs:** Removed problematic `REBOOT_DEVICE` / `ACTION_REBOOT` broadcasts; routed reboot to native `com.android.tv.settings.about.AboutActivity`.
+  2. **Refined `HomeInterceptorService` Filters:** Prevented false interception of `com.android.tv.settings` dialogs and power menus.
+  3. **Clean Intent Separation in `AndroidManifest.xml`:** Separated `CATEGORY_HOME` and `CATEGORY_LEANBACK_LAUNCHER` filters.
 
 ---
 
-## 📦 Версия v049 (Код: 49) — Ликвидация черного экрана FallbackHome при включении и зависания сна на HiSilicon TV-Box
-* **Дата релиза:** 26.11.2026 00:20 CET
-* **Сборочный узел:** Локальный узел разработчика (Adoptium OpenJDK 17, Gradle 8.9)
-* **Статус сборки:** Релизная сборка (SUCCESS)
-* **APK файл:** `GIN-TV-Launcher_v049.apk` (5.1 МБ, 5 116 167 байт)
-* **Развертывание:**
-  - Установлено на приставку `Hisilicon_TVBOX` (`192.168.33.195:13589`)
-  - Samba DE-222 (`\\s.gincz.com\user\APK\GIN-TV-Launcher_v049.apk` и `GIN-TV-Launcher.apk`)
-  - Облако MEGA (`/MEGA/WIN-FLASH/ANDROID/GIN_APK/`)
-* **Архитектура и изменения релиза v049:**
-  1. **Ликвидация черного экрана при пробуждении из сна:**
-     - Выявлена первопричина: вендорский сервис `com.hisilicon.android.hiRMService` на приставке при выключении экрана принудительно убивал сторонний лаунчер (`am force-stop`) и вызывал `FallbackHome`. При этом системная настройка `stay_on_while_plugged_in=3` не давала устройству спать, а запуск активности сразу же будил экран обратно в черный экран.
-     - `com.hisilicon.android.hiRMService` перманентно отключен на приставке (`pm disable-user`).
-     - Спящий режим исправлен: `settings put global stay_on_while_plugged_in 0`.
-  2. **Автоматический перехват и уничтожение FallbackHome в `HomeInterceptorService`:**
-     - В `HomeInterceptorService.kt` добавлен динамический ресивер для событий `Intent.ACTION_SCREEN_ON` и `Intent.ACTION_USER_PRESENT`.
-     - Реализован метод `dismissFallbackHomeAndLaunch()`, который мгновенно закрывает системную заглушку `com.android.tv.settings.system.FallbackHome` через сиквенс `GLOBAL_ACTION_BACK` и поднимает `MainActivity` на передний план.
-  3. **Регистрация системного Leanback Home кандидата:**
-     - В `AndroidManifest.xml` объединены категории `CATEGORY_HOME`, `CATEGORY_DEFAULT` и `CATEGORY_LEANBACK_LAUNCHER` в единый фильтр с `priority="2"`.
-     - На уровне Android TV Framework лаунчер зафиксирован как предпочтительный Home для User 0.
-  4. **Сохранение strict 2-latest версий:**
-     - В каталогах дистрибуции сохранены строго 2 последние версии: `v048` и `v049` (старые версии зачищены).
+## 📦 Version v049 (Code: 49) — Eliminated FallbackHome Black Screen on Wake & HiSilicon TV-Box Sleep Fix
+* **Release Date:** 2026-11-26 00:20 CET
+* **APK File:** `GIN-TV-Launcher_v049.apk` (5.1 MB, 5,116,167 bytes)
+* **Architecture & Changes in v049:**
+  1. **Eliminated Wake Black Screen:** Disabled vendor `com.hisilicon.android.hiRMService` and set `stay_on_while_plugged_in 0`.
+  2. **Automatic FallbackHome Dismissal:** Added `ACTION_SCREEN_ON` / `ACTION_USER_PRESENT` receiver in `HomeInterceptorService.kt` with `dismissFallbackHomeAndLaunch()`.
+  3. **Registered Leanback Home Candidate:** Unified `CATEGORY_HOME`, `CATEGORY_DEFAULT`, and `CATEGORY_LEANBACK_LAUNCHER` with `priority="2"`.
 
 ---
 
-## 📦 Версия v042 (Код: 42) — Полная ликвидация перехвата клавиш пульта, нативная громкость ТВ и 0ms задержка навигации в HD-Rezka
-* **Дата релиза:** 18.11.2026 21:25 CET
-* **Сборочный узел:** Сервер `Oracle-49` (`92.5.111.49`)
-* **Статус сборки:** Релизная сборка (LOCK: IDLE)
-* **APK файл:** `GIN-TV-Launcher_v042.apk` (4.9 МБ, 5 102 538 байт)
-* **Архитектуры процессоров:** Pure Android (Zero JNI Overhead)
-* **Развертывание:** Загружено на `gincz.com/version.json`, Samba DE-222 (`/storage/user/APK/`), Облако MEGA (`MEGA/WIN-FLASH/ANDROID/GIN_APK/`)
-* **Архитектура и изменения релиза v042:**
-  1. **Полное удаление перехвата громкости из `RemoteKeyMapper.kt`:**
-     - Полностью удален программный обработчик `AudioManager.adjustSuggestedStreamVolume()` для `KEYCODE_VOLUME_UP`, `KEYCODE_VOLUME_DOWN` и `KEYCODE_VOLUME_MUTE`.
-     - Все клавиши громкости теперь идут напрямую и без задержек в аппаратный аудио-HAL телевизора, исключая дергание шкалы громкости и необходимость повторных нажатий.
-  2. **Перманентное отключение `FLAG_REQUEST_FILTER_KEY_EVENTS` в `HomeInterceptorService`:**
-     - В `accessibility_service_config.xml` параметр `android:canRequestFilterKeyEvents` жестко установлен в `"false"`.
-     - Из `HomeInterceptorService.kt` вырезаны все динамические флаги фильтрации клавиатуры.
-     - Ликвидировано узкое горлышко Android `InputDispatcher` Binder IPC: все системные нажатия клавиш (включая стрелки D-pad Вправо/Влево/Вверх/Вниз в HD-Резке, плеерах и сторонних приложениях) передаются напрямую с задержкой 0 мс и 0% потерь.
-  3. **Кодификация архитектурных запретов в `RULES.md`:**
-     - В `Android/GIN-Launcher/RULES.md` и `Android/RULES.md` внесены Разделы 5 и 6, навсегда запрещающие использование `canRequestFilterKeyEvents`, перехват громкости и требующие строгого применения инженерных стандартов `secure-software-engineering` и `devops-cloud-engineering`.
-  4. **Синхронизация и дистрибуция (Strict 2-Latest):**
-     - Обновлен веб-манифест `gincz.com/version.json` до версии 42 / v042 (`cf-cache-status: BYPASS`).
-     - Сохранены строго 2 последние версии: `v041` и `v042` на Samba `/storage/user/APK/`, в облаке MEGA и в релизных каталогах.
+## 📦 Version v042 (Code: 42) — Removed Remote Key Interception, Native TV Volume & 0ms Navigation Delay
+* **Release Date:** 2026-11-18 21:25 CET
+* **Build Node:** Server `Oracle-49` (`92.5.111.49`)
+* **APK File:** `GIN-TV-Launcher_v042.apk` (4.9 MB, 5,102,538 bytes)
+* **Architecture & Changes in v042:**
+  1. **Removed Volume Interception from `RemoteKeyMapper.kt`:** Removed `AudioManager.adjustSuggestedStreamVolume()` for volume/mute keys so hardware audio HAL handles volume natively.
+  2. **Permanently Disabled `FLAG_REQUEST_FILTER_KEY_EVENTS`:** Set `android:canRequestFilterKeyEvents="false"` in `accessibility_service_config.xml`, eliminating `InputDispatcher` Binder IPC bottlenecks (0ms D-pad latency).
+  3. **Codified Prohibitions in `RULES.md`:** Permanently banned `canRequestFilterKeyEvents` and volume interception.
 
 ---
 
-## 📦 Версия v041 (Код: 41) — Мгновенное системное меню питания в 1 клик и зачистка эмодзи
-* **Дата релиза:** 18.11.2026 01:20 CET
-* **Сборочный узел:** Сервер `Oracle-49` (`92.5.111.49`)
-* **Статус сборки:** Релизная сборка (LOCK: IDLE)
-* **APK файл:** `GIN-TV-Launcher_v041.apk` (4.9 МБ)
-* **Архитектуры процессоров:** Pure Android (Zero JNI Overhead)
-* **Развертывание:** Установлено на Google_Transpeed (`127.0.0.1:15557`), загружено на `gincz.com`, Samba DE-222, MEGA cloud
-* **Архитектура и изменения релиза v041:**
-  1. **Мгновенный вызов родного меню питания устройства в 1 клик:**
-     - Кнопка «⏻ Перезагрузка / Выключение» в настройках лаунчера переведена на прямой вызов `HomeInterceptorService.showPowerDialog()`.
-     - Задействуется `performGlobalAction(GLOBAL_ACTION_POWER_DIALOG)` в AccessibilityService.
-     - Вместо промежуточных вспомогательных диалогов сразу всплывает нативное меню стикера/ТВ («Выключить», «Перезагрузить», «Скриншот»).
-  2. **Устранение неподдерживаемых глифов/эмодзи:**
-     - Удалены проблемные Unicode символы (включая `⏻` U+23FB), которые на системных шрифтах Android TV отображались в виде пустых квадратов/прямоугольников.
-  3. **Синхронизация и деплой:**
-     - Обновлен веб-манифест `gincz.com/version.json` до версии 41 / v041.
-     - APK опубликован на `gincz.com/GIN-TV-Launcher_v041.apk`, Samba `/storage/user/APK/`, MEGA Cloud.
+## 📦 Version v041 (Code: 41) — 1-Click System Power Menu & Emoji Cleanup
+* **Release Date:** 2026-11-18 01:20 CET
+* **APK File:** `GIN-TV-Launcher_v041.apk` (4.9 MB)
+* **Architecture & Changes in v041:**
+  1. **1-Click Native Power Menu:** Routed Reboot/Shutdown button directly to `HomeInterceptorService.showPowerDialog()` (`GLOBAL_ACTION_POWER_DIALOG`).
+  2. **Removed Unsupported Glyphs:** Replaced `⏻` (`U+23FB`) and unsupported symbols that rendered as empty boxes on Android TV fonts.
 
 ---
 
-## 📦 Версия v040 (Код: 40) — Персистентный приоритет лаунчера, BootReceiver и автоустановка GIN-IP
-* **Дата релиза:** 17.11.2026 23:45 CET
-* **Сборочный узел:** Сервер `Oracle-49` (`92.5.111.49`)
-* **Статус сборки:** Релизная сборка (LOCK: IDLE)
-* **APK файл:** `GIN-TV-Launcher_v040.apk` (4.9 МБ)
-* **Архитектура и изменения релиза v040:**
-  1. **Персистентность лаунчера при перезагрузке ТВ:**
-     - `MainActivity` в `AndroidManifest.xml` присвоен приоритет `android:priority="1000"`, гарантирующий победу над стоковыми вендорными лаунчерами (`com.google.android.tvlauncher` с priority 2).
-     - Добавлен `BootReceiver.kt` с фильтром `BOOT_COMPLETED` для надежного запуска лаунчера сразу после старта ОС.
-  2. **1-клик автоустановка GIN-IP SpeedTest:**
-     - При отсутствии `com.gincz.speedtest` нажатие кнопки «🌐 Диагностика сети / Скорость» автоматически скачивает `GIN-IP_v019.apk` с `gincz.com` и запускает нативную установку с индикацией на экране.
-  3. **Новые функции лаунчера:**
-     - Автостарт выбранного приложения при старте ТВ (`triggerAutostartIfNeeded`).
-     - Переключатель формата часов в шапке (24h, секунды, 12h).
-     - Очистка памяти ТВ в 1 клик.
+## 📦 Version v040 (Code: 40) — Persistent Launcher Priority, BootReceiver & Auto-Install GIN-IP
+* **Release Date:** 2026-11-17 23:45 CET
+* **APK File:** `GIN-TV-Launcher_v040.apk` (4.9 MB)
+* **Architecture & Changes in v040:**
+  1. **Reboot Persistence:** Set `android:priority="1000"` on `MainActivity` and added `BootReceiver.kt` (`BOOT_COMPLETED`).
+  2. **1-Click GIN-IP SpeedTest Auto-Install:** Downloads and installs `GIN-IP_v019.apk` from `gincz.com` if missing.
+  3. **New Features:** Selected app autostart (`triggerAutostartIfNeeded`), header clock format toggle (24h, seconds, 12h), 1-click RAM cleanup.
 
 ---
 
-## 📦 Версия v038 (Код: 38) — Динамическая фильтрация клавиш, восстановление зажатия громкости (Auto-repeat) и защита окон сопряжения пульта
-* **Дата релиза:** 08.11.2026 12:20 CET
-* **Сборочный узел:** Сервер `DE-222` (`222-DE-NetCup`, 152.53.182.222)
-* **Статус сборки:** Релизная сборка (LOCK: IDLE)
-* **APK файл:** `GIN-TV-Launcher_v038.apk` (4.9 МБ)
-* **Архитектуры процессоров:** Pure Android (Zero JNI Overhead)
-* **Развертывание:** Установлено на Vestel Android TV через ADB `127.0.0.1:15555`, загружено в `APK_Portal` и на `gincz.com`
-* **Архитектура и изменения релиза v038:**
-  1. **Динамический перехват клавиш в AccessibilityService (`HomeInterceptorService`):**
-     - По умолчанию в `accessibility_service_config.xml` установлен флаг `flagDefault` без `flagRequestFilterKeyEvents`.
-     - Флаг `FLAG_REQUEST_FILTER_KEY_EVENTS` активируется динамически через `setServiceInfo()` только если пользователь фактически переназначил цветные кнопки пульта или находится в режиме записи кнопки.
-     - Если переназначений нет, `KeyboardInterceptor` в подсистеме ввода Android вообще не регистрируется, обеспечивая 100% нативное поведение пульта ТВ.
-  2. **Аппаратный автоповтор для кнопок громкости (Volume Hold Auto-Repeat):**
-     - В `RemoteKeyMapper` реализована прямая непрерывная трансляция нажатий и удержания (`repeatCount >= 0`) для `KEYCODE_VOLUME_UP`, `KEYCODE_VOLUME_DOWN` и `KEYCODE_VOLUME_MUTE` через системный `AudioManager.adjustSuggestedStreamVolume(..., FLAG_SHOW_UI)`.
-     - Зажатие кнопок «+» и «–» на пульте теперь непрерывно и плавно регулирует уровень звука без необходимости кликать каждый раз.
-  3. **Защита окон сопряжения пультов со смартфонов:**
-     - В `handleWindowPackageChanged` добавлен явный игнор пакетов `com.google.android.tv.remote` и `com.vestel.smartcenter`, предотвращающий случайное закрытие окна сопряжения при открытии.
-  4. **Автоматический деплой на Vestel TV и зеркало gincz.com:**
-     - Автоустановка через ADB на `127.0.0.1:15555` и публикация в `APK_Portal`.
+## 📦 Version v039 (Code: 39) — Power Menu, App Autostart, Clock Format & Network Diagnostics
+* **Release Date:** 2026-11-18 00:10 CET
+* **Build Node:** Server `Oracle-49` (`92.5.111.49`)
+* **Build Status:** `BUILD SUCCESSFUL in 4m 27s`
+* **APK File:** `GIN-TV-Launcher_v039.apk` (5,098,866 bytes)
+* **Architecture & Changes in v039:**
+  1. **Unified Power Menu Button:** Single full-width Reboot / Power Off button invoking `GLOBAL_ACTION_POWER_DIALOG`.
+  2. **App Autostart on TV Boot:** Configurable 1.5s delayed launch (`hasAutostartTriggered`) for `GIN-TV`, `GIN-Cinema`, `GIN-Tube`, `SmartTube`, or any installed app.
+  3. **Header Clock Format Toggle:** Switch between `24h (HH:mm)`, `HH:mm:ss`, and `12h (h:mm a)`.
+  4. **Network Diagnostics & SpeedTest:** Direct launch of `GIN-IP SpeedTest` (`com.gincz.speedtest`) or system network settings.
+  5. **RAM & Glide Cache Cleanup:** Fast `cleanMemory` optimization reporting freed megabytes.
+  6. **Symmetric Control Center Grid (6 left + 6 right):** Wrapped in adaptive `ScrollView` for 720p, 1080p, and 4K displays.
 
 ---
 
-## 📦 Версия v037 (Код: 37) — Удаление тяжелого VPN, оптимизация размера (с 36.5 МБ до ~4 МБ) и нативный AdGuard DoT
-* **Дата релиза:** 08.11.2026 01:25 CET
-* **Сборочный узел:** Сервер `DE-222` (`222-DE-NetCup`, 152.53.182.222)
-* **Статус сборки:** Релизная сборка
-* **APK файл:** `GIN-TV-Launcher_v037.apk`
-* **Архитектуры процессоров:** Pure Android (Zero JNI Overhead)
-* **Архитектура и изменения релиза v037:**
-  1. **Ликвидация тяжелого балласта библиотек (Zero JNI):**
-     - Полностью вырезаны `libxray.so` (35 МБ) и `libtun2socks.so` (12 МБ) для `arm64-v8a` и `armeabi-v7a`.
-     - Размер установщика APK сокращен с 36.5 МБ до ~4 МБ (в 9 раз легче!).
-  2. **Нативный фильтр рекламы AdGuard (Zero RAM, Zero CPU overhead):**
-     - Фильтрация рекламы переведена с VPN-туннеля на системный Private DNS (DNS-over-TLS) через предоставленное разрешение `WRITE_SECURE_SETTINGS`:
-       `Settings.Global.putString(contentResolver, "private_dns_mode", "hostname")`
-       `Settings.Global.putString(contentResolver, "private_dns_specifier", "dns.adguard-dns.com")`
-     - Не потребляет ОЗУ, не грузит слабые TV-процессоры, работает нативно в ядре Android.
-  3. **Чистка интерфейса:**
-     - Удален блок меню «Встроенный EU-VPN (7 серверов)», лаунчер сфокусирован на молниеносной скорости работы и стабильности домашнего экрана.
-  4. **Автоматическая установка на Vestel Android TV:**
-     - Деплой через ADB `127.0.0.1:15555` и публикация в `APK_Portal` / `gincz.com`.
+## 📦 Version v038 (Code: 38) — Dynamic Key Filtering, Volume Hold Auto-Repeat & Remote Pairing Protection
+* **Release Date:** 2026-11-08 12:20 CET
+* **Build Node:** Server `DE-222` (`152.53.182.222`)
+* **APK File:** `GIN-TV-Launcher_v038.apk` (4.9 MB)
+* **Architecture & Changes in v038:**
+  1. **Dynamic Accessibility Key Interception:** Activated `FLAG_REQUEST_FILTER_KEY_EVENTS` only when custom color-button mappings are active.
+  2. **Volume Hold Auto-Repeat:** Continuous `repeatCount >= 0` handling in `RemoteKeyMapper`.
+  3. **Protected Smartphone Remote Pairing Windows:** Ignored `com.google.android.tv.remote` and `com.vestel.smartcenter` in `handleWindowPackageChanged`.
 
 ---
 
-## 📦 Версия v036 (Код: 36) — Chromecast bypass в VPN & Ad Filter
-* **Дата релиза:** 07.11.2026 15:45 CET
-* **Сборочный узел:** Сервер `DE-222` (`222-DE-NetCup`, 152.53.182.222)
-* **Статус сборки:** Релизная сборка
-* **APK файл:** `GIN-TV-Launcher_v036.apk`
+## 📦 Version v037 (Code: 37) — Removed Heavy VPN Binaries (36.5 MB to ~4 MB) & Native AdGuard DoT
+* **Release Date:** 2026-11-08 01:25 CET
+* **Build Node:** Server `DE-222` (`152.53.182.222`)
+* **APK File:** `GIN-TV-Launcher_v037.apk` (~4 MB)
+* **Architecture & Changes in v037:**
+  1. **Removed Heavy JNI Libraries:** Stripped `libxray.so` (35 MB) and `libtun2socks.so` (12 MB), reducing APK size by 9x.
+  2. **Native AdGuard Private DNS (DoT):** Switched ad blocking to Android Private DNS (`dns.adguard-dns.com`) via `WRITE_SECURE_SETTINGS` with zero RAM/CPU overhead.
+  3. **UI Cleanup:** Removed built-in EU-VPN menu block.
 
 ---
 
-## 📦 Версия v035 (Код: 35) — Безопасный вызов диалогов перезагрузки и выключения TV
-* **Дата релиза:** 07.11.2026 15:00 CET
-* **Сборочный узел:** Сервер `DE-222` (`222-DE-NetCup`, 152.53.182.222)
-* **Статус сборки:** Релизная сборка
-* **APK файл:** `GIN-TV-Launcher_v035.apk`
+## 📦 Version v036 (Code: 36) — Chromecast Bypass in VPN & Ad Filter
+* **Release Date:** 2026-11-07 15:45 CET
+* **APK File:** `GIN-TV-Launcher_v036.apk`
 
 ---
 
-## 📦 Версия v034 (Код: 34) — Векторные иконки и нативное управление питанием (Power Off / Reboot)
-* **Дата релиза:** 07.11.2026 14:35 CET
-* **Сборочный узел:** Сервер `DE-222` (`222-DE-NetCup`, 152.53.182.222)
-* **Статус сборки:** Релизная сборка
-* **APK файл:** `GIN-TV-Launcher_v034.apk`
-* **Архитектуры процессоров:** `arm64-v8a`, `armeabi-v7a`
-* **Архитектура и изменения релиза v034:**
-  1. **Ликвидация битой иконки выключения («крестик» на ТВ):**
-     - Символ `⏻` (`U+23FB`), отсутствовавший в шрифтах многих Android TV, заменён на чистые векторные ресурсы `ic_power_off.xml` и `ic_reboot_action.xml` с независимым аппаратным рендерингом через `ImageView`.
-  2. **Реализация безотказного выключения и перезагрузки с пульта:**
-     - В `rebootDevice()` и `powerOffDevice()` на первое место вызов нативного системного диалога `HomeInterceptorService.showPowerDialog()` (вызывает `GLOBAL_ACTION_POWER_DIALOG`), отображающего фирменное меню ТВ с кнопками «Выключение» и «Перезагрузка».
-     - Добавлена отправка broadcast-сигналов `com.android.tv.settings.REBOOT_DEVICE` и `ACTION_REQUEST_SHUTDOWN`.
-     - Авто-активация `HomeInterceptorService` при наличии прав `WRITE_SECURE_SETTINGS` без необходимости ручного перехода по системным меню.
-     - При выключенной службе Accessibility вместо тихого закрытия выводится интерактивный диалог со ссылкой на активацию службы.
+## 📦 Version v035 (Code: 35) — Safe TV Reboot & Shutdown Dialogs
+* **Release Date:** 2026-11-07 15:00 CET
+* **APK File:** `GIN-TV-Launcher_v035.apk`
 
 ---
 
-## 📦 Версия v033 (Код: 33) — Фикс рассинхронизации статуса VPN и Reality туннелей ЕС
-* **Дата релиза:** 07.11.2026 14:15 CET
-* **Сборочный узел:** Сервер `DE-222` (`222-DE-NetCup`, 152.53.182.222)
-* **Статус сборки:** Релизная сборка
-* **APK файл:** `GIN-TV-Launcher_v033.apk`
-* **Архитектуры процессоров:** `arm64-v8a`, `armeabi-v7a`
-* **Архитектура и изменения релиза v033:**
-  1. **Ликвидация рассинхронизации состояния VPN в UI:**
-     - Убран атрибут `android:process=":vpn"` из `AndroidManifest.xml`. `LauncherVpnService` и `MainActivity` работают в одном процессе приложения, что устранило проблему изоляции памяти `SharedPreferences` между процессами в Android TV.
-     - Добавлено прямое чтение `@Volatile` in-memory переменных в `LauncherVpnService` (`isVpnActive`, `isAdFilterActive`, `getActiveProfile`) — статус подключения моментально и консистентно отображается при выходе и повторном входе в настройки.
-  2. **Устранение черной дыры трафика в Xray Reality:**
-     - В `GinVpnHub` добавлен фильтр, запрещающий использование числовых IP-адресов в поле SNI (`x509: cannot validate certificate for ... because it doesn't contain any IP SANs`), из-за которых Go TLS аварийно разрывал рукопожатие.
-     - Интегрированы гарантированно рабочие ноды ЕС в `BUILTIN_EU_NODES` (Чехия Oracle-49, Германия DE-222, Германия Oracle, FFPN).
-     - Разблокирован входящий порт 8443 TCP на сервере Oracle-49 (`iptables`).
-  3. **Синхронизация подписок:**
-     - Актуализирован и проверен список `sub_EU.txt` в репозитории `GinCz/Windows_scripts`.
+## 📦 Version v034 (Code: 34) — Vector Icons & Native Power Control
+* **Release Date:** 2026-11-07 14:35 CET
+* **APK File:** `GIN-TV-Launcher_v034.apk`
+* **Changes:** Replaced missing `⏻` glyph with vector drawables `ic_power_off.xml` and `ic_reboot_action.xml`; added `GLOBAL_ACTION_POWER_DIALOG` and auto-enable for `HomeInterceptorService` via `WRITE_SECURE_SETTINGS`.
 
 ---
 
-## 📦 Версия v032 (Код: 32) — Доработка переключения DNS и сетевых режимов
-* **Дата релиза:** 07.11.2026 13:25 CET
+## 📦 Version v033 (Code: 33) — Fixed VPN Status Desync & Reality EU Tunnels
+* **Release Date:** 2026-11-07 14:15 CET
+* **APK File:** `GIN-TV-Launcher_v033.apk`
+* **Changes:** Removed `android:process=":vpn"` so `LauncherVpnService` and `MainActivity` share `@Volatile` state; blocked raw IP SNI in Xray Reality.
 
 ---
 
-## 📦 Версия v031 (Код: 31) — Мульти-архитектурный релиз (armeabi-v7a + arm64-v8a)
-* **Дата релиза:** 07.11.2026 12:44 CET
-* **Сборочный узел:** Сервер `DE-222` (`222-DE-NetCup`, 152.53.182.222)
-* **Статус сборки:** `BUILD SUCCESSFUL in 1m 57s`
-* **APK файл:** `GIN-TV-Launcher_v031.apk` (36 502 856 байт)
-* **Архитектуры процессоров:** `native-code: 'arm64-v8a' 'armeabi-v7a'` (100% совместимость с 32-битными и 64-битными ТВ)
-* **Архитектура и изменения релиза v031:**
-  1. **Ликвидация несовместимости с Android TV:**
-     - Скомпилированы под Android NDK 32-битные библиотеки `armeabi-v7a`: `libxray.so` (PIE dynamically linked с `/system/bin/linker`) и `libtun2socks.so` (JNI Netstack).
-     - Добавлена поддержка обеих архитектур (`ndk.abiFilters: arm64-v8a, armeabi-v7a`).
-     - Полностью устранена ошибка `INSTALL_FAILED_NO_MATCHING_ABIS` («Приложение несовместимо с вашим устройством»).
-  2. **Системный сервис `LauncherVpnService`:**
-     - Поддержка двух автономных режимов через официальный Android `VpnService`:
-       * **Режим 1: «Встроенный EU-VPN»:** Полный VLESS Reality туннель к быстрейшему серверу в ЕС (Нидерланды / Польша / Германия) со сменой IP и DNS AdGuard.
-       * **Режим 2: «Фильтр рекламы AdGuard»:** Локальный DNS-туннель: видео и кинотеатры идут напрямую через домашнего провайдера на максимальной скорости, а реклама и трекеры фильтруются через AdGuard.
-  3. **100% управление с пульта без ADB (Zero Cables):**
-     - Стандартный диалог подтверждения `VpnService.prepare()` на экране ТВ. Пользователь подтверждает подключение один раз кнопкой [ОК] на пульте.
-  4. **Публикация и автообновление:**
-     - Доступно на `https://gincz.com/GIN-TV-Launcher_v031.apk` и `/storage/user/APK/`.
-     - Манифест `https://gincz.com/version.json` обновлен на `versionCode: 31`, `versionName: "v031"`.
+## 📦 Version v032 (Code: 32) — DNS & Network Mode Switching Refinement
+* **Release Date:** 2026-11-07 13:25 CET
 
 ---
 
-## 📦 Версия v030 (Код: 30) — Встроенный Xray VLESS Reality туннель (arm64-only)
-* **Дата релиза:** 07.11.2026 03:58 CET
+## 📦 Version v031 (Code: 31) — Multi-Architecture Release (`armeabi-v7a` + `arm64-v8a`)
+* **Release Date:** 2026-11-07 12:44 CET
+* **APK File:** `GIN-TV-Launcher_v031.apk` (36,502,856 bytes)
+* **Changes:** Compiled 32-bit `armeabi-v7a` `libxray.so` and `libtun2socks.so`, resolving `INSTALL_FAILED_NO_MATCHING_ABIS`; added `LauncherVpnService` with EU-VPN and AdGuard DNS modes.
 
 ---
 
-## 📦 Версия v029 (Код: 29) — Начальный модуль GinVpnHub (Speed Test & Ping Selector)
-* **Дата релиза:** 07.11.2026 03:06 CET
+## 📦 Version v030 (Code: 30) — Built-in Xray VLESS Reality Tunnel (arm64-only)
+* **Release Date:** 2026-11-07 03:58 CET
 
 ---
 
-## 📦 Версия v028 (Код: 28) — Нативный тумблер AdGuard Private DNS
-* **Дата релиза:** 07.11.2026 00:35 CET
+## 📦 Version v029 (Code: 29) — Initial GinVpnHub Module (Speed Test & Ping Selector)
+* **Release Date:** 2026-11-07 03:06 CET
 
 ---
 
-## 📦 Версия v039 (Код: 39) — Меню питания, автозапуск приложений, формат часов и диагностика сети
-* **Дата релиза:** 18.11.2026 00:10 CET
-* **Сборочный узел:** Сервер `Oracle-49` (`92.5.111.49`)
-* **Статус сборки:** `BUILD SUCCESSFUL in 4m 27s`
-* **APK файл:** `GIN-TV-Launcher_v039.apk` (5 098 866 байт)
-* **Архитектура и изменения релиза v039:**
-  1. **Единая кнопка меню питания:**
-     - Вместо двух отдельных половинчатых кнопок «Перезагрузка» и «Выключение» сделана единая полноразмерная плашка `⏻  Перезагрузка / Выключение` (вызов нативного системного диалога Android TV `HomeInterceptorService.showPowerDialog()`).
-  2. **🚀 Автозапуск приложений при включении ТВ (Вариант В):**
-     - Добавлена опция выбора: оставаться на рабочем столе лаунчера или автоматически запускать выбранное ТВ-приложение (`GIN-TV`, `GIN-Cinema`, `GIN-Tube`, `SmartTube` или любое установленное приложение из списка).
-     - Безопасная инициализация: отложенный запуск через 1.5 секунды после старта системы с однократным срабатыванием (`hasAutostartTriggered`).
-  3. **⏰ Формат отображения часов в шапке (Вариант Д):**
-     - Пользовательский переключатель формата: классический `24ч (ЧЧ:ММ)`, с секундами `ЧЧ:ММ:СС` или `12-часовой (h:mm a)` с мгновенным обновлением `TextClock`.
-  4. **🌐 Диагностика сети и скорости (Вариант Г):**
-     - Прямой вызов утилиты `GIN-IP SpeedTest` (`com.gincz.speedtest`) или системных сетевых настроек Android в 1 клик прямо из панели управления.
-  5. **🧹 Очистка оперативной памяти и кэша:**
-     - Быстрая оптимизация RAM (`cleanMemory`) с подсчетом освобожденных мегабайт и очисткой кэша Glide.
-  6. **Симметричная сетка Центра управления (6 слева и 6 справа):**
-     - Интерфейс диалога обернут в адаптивный `ScrollView` (безупречная работа на разрешениях 720p, 1080p и 4K без обрезания элементов).
-  7. **Публикация и автообновление:**
-     - Доступно на `https://gincz.com/GIN-TV-Launcher_v039.apk`.
-     - Манифест `https://gincz.com/version.json` переведен на `versionCode: 39`, `versionName: "v039"`.
-     - Скопировано в `\\s.gincz.com\storage\user\APK\` и облако MEGA `MEGA/WIN-FLASH/ANDROID/GIN_APK/` (сохраняются строго 2 последние версии: v038 и v039).
-
----
-
-## 📦 Версия v040 (Код: 40) — Железная фиксация домашнего экрана, диалог питания и автоустановка GIN-IP
-* **Дата релиза:** 18.11.2026 00:47 CET
-* **Сборочный узел:** Сервер `Oracle-49` (`92.5.111.49`)
-* **Статус сборки:** `BUILD SUCCESSFUL in 3m 22s`
-* **APK файл:** `GIN-TV-Launcher_v040.apk` (5 103 120 байт)
-* **Архитектура и изменения релиза v040:**
-  1. **Ликвидация сброса лаунчера при перезагрузке (Железная фиксация):**
-     * В `AndroidManifest.xml` для `MainActivity` выставлен высший приоритет фильтра категорий: `android:priority="1000"`. Это гарантирует, что Android всегда выбирает `GIN-TV-Launcher` взамен стокового `TvLauncher` (у которого приоритет 2).
-     * Добавлен модуль `BootReceiver.kt` с разрешением `android.permission.RECEIVE_BOOT_COMPLETED`. При старте системы лаунчер мгновенно инициирует открытие `MainActivity`.
-     * В `HomeInterceptorService` расширен список перехватываемых стоковых лаунчеров (`com.google.android.leanbacklauncher`, `com.android.launcher3`, `com.softwinner.launcher`, `com.luancher.apps`).
-  2. **Всплывающий диалог питания (Без выброса в настройки Android):**
-     * Полностью исключен аварийный переход в `Settings.ACTION_DEVICE_INFO_SETTINGS` («Об устройстве»).
-     * При нажатии на плашку «Перезагрузка / Выключение» открывается диалог `showPowerMenuDialog()` с кнопками «🔄 Перезагрузить ТВ» и «⏻ Выключить ТВ».
-     * Команды выполняются автономно через системный диалог `GLOBAL_ACTION_POWER_DIALOG`, широковещательные сигналы `com.android.tv.settings.REBOOT_DEVICE` / `ACTION_REQUEST_SHUTDOWN` или root-команды `reboot` / `reboot -p`.
-  3. **Автоустановка GIN-IP SpeedTest в 1 клик:**
-     * При отсутствии установленного пакета `com.gincz.speedtest` по клику на «Диагностика сети» выводится диалог с предложением скачать и установить приложение.
-     * По кнопке «Скачать и установить» лаунчер напрямую скачивает `https://gincz.com/GIN-IP.apk` и выполняет установку (в фоне через root или через `FileProvider`).
-  4. **Публикация и автообновление:**
-     * Доступно на `https://gincz.com/GIN-TV-Launcher_v040.apk`.
-     * Манифест `https://gincz.com/version.json` переведен на `versionCode: 40`, `versionName: "v040"`.
-     * Скопировано в `\\s.gincz.com\storage\user\APK\` и облако MEGA `MEGA/WIN-FLASH/ANDROID/GIN_APK/` (сохраняются строго 2 последние версии: v039 и v040).
+## 📦 Version v028 (Code: 28) — Native AdGuard Private DNS Toggle
+* **Release Date:** 2026-11-07 00:35 CET

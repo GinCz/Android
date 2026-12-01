@@ -15,10 +15,10 @@ Each application is distributed as a single standalone APK build without third-p
 
 | Application | Target Platform | Latest Release | Direct Download (.apk) | SHA-256 Checksum |
 | :--- | :--- | :---: | :--- | :--- |
-| 🚀 **[GIN-Launcher ↗](GIN-Launcher/)** | Android TV / Google TV / FireTV | `v034` | [⬇️ **Download GIN-TV-Launcher.apk**](https://raw.githubusercontent.com/GinCz/Android/main/GIN-Launcher/GIN-TV-Launcher.apk) | `36.5 MB` |
-| 🎬 **[GIN-Cinema ↗](GIN-Cinema/)** | Android TV / Tablets / Phones | `v114` | [⬇️ **Download GIN-Cinema.apk**](https://raw.githubusercontent.com/GinCz/Android/main/GIN-Cinema/GIN-Cinema.apk) | `5c6a3fe852e3...` |
-| 📺 **[GIN-TV ↗](GIN-TV/)** | Android TV / Smart TV / Mobile | `v077` | [⬇️ **Download GIN-TV.apk**](https://raw.githubusercontent.com/GinCz/Android/main/GIN-TV/GIN-TV.apk) | `da988b95ef5d...` |
-| 🌐 **[GIN-IP ↗](GIN-IP/)** | All Android Devices (Phone/TV) | `v013` | [⬇️ **Download GIN-IP.apk**](https://raw.githubusercontent.com/GinCz/Android/main/GIN-IP/GIN-IP.apk) | `bbee1deb4cd8...` |
+| 🚀 **[GIN-Launcher ↗](GIN-Launcher/)** | Android TV / Google TV / FireTV | `v034` | [⬇️ **Download GIN-TV-Launcher_v054.apk**](https://github.com/GinCz/Android/raw/main/GIN-Launcher/GIN-TV-Launcher_v054.apk) | `36.5 MB` |
+| 🎬 **[GIN-Cinema ↗](GIN-Cinema/)** | Android TV / Tablets / Phones | `v114` | [⬇️ **Download GIN-Cinema.apk**](https://github.com/GinCz/Android/raw/main/GIN-Cinema/GIN-Cinema.apk) | `5c6a3fe852e3...` |
+| 📺 **[GIN-TV ↗](GIN-TV/)** | Android TV / Smart TV / Mobile | `v077` | [⬇️ **Download GIN-TV.apk**](https://github.com/GinCz/Android/raw/main/GIN-TV/GIN-TV.apk) | `da988b95ef5d...` |
+| 🌐 **[GIN-IP ↗](GIN-IP/)** | All Android Devices (Phone/TV) | `v013` | [⬇️ **Download GIN-IP.apk**](https://github.com/GinCz/Android/raw/main/GIN-IP/GIN-IP.apk) | `bbee1deb4cd8...` |
 | 📊 **[Work Time Stat ↗](Work_Time_Stat/)** | Android 5.0+ (Workstation Monitor) | — | Description & Contact | — |
 | 📱 **[GIN-Remote-Android ↗](GIN-Remote-Android/)** | Android 7.0+ (Remote Control) | — | Description & Contact | — |
 | 💬 **[GIN-SMS-Backup ↗](GIN-SMS-Backup/)** | Android 7.0+ (SMS Archiving) | — | Description & Contact | — |
@@ -72,15 +72,15 @@ Verify the cryptographic SHA-256 hash of downloaded APK files prior to installat
 
 ```bash
 # Verify checksum on Linux / macOS:
-sha256sum GIN-TV-Launcher.apk
+sha256sum GIN-TV-Launcher_v054.apk
 
 # Verify checksum on Windows (PowerShell):
-Get-FileHash -Algorithm SHA256 .\GIN-TV-Launcher.apk
+Get-FileHash -Algorithm SHA256 .\GIN-TV-Launcher_v054.apk
 ```
 
 | Package Name | File | SHA-256 Hash |
 | :--- | :--- | :--- |
-| `GIN-TV-Launcher` | `GIN-TV-Launcher.apk` | `67d04ad62959efbf22ffa2ae800b2bd43ac2160cfbdea75dcc117a0eb98fcb84` |
+| `GIN-TV-Launcher` | `GIN-TV-Launcher_v054.apk` | `67d04ad62959efbf22ffa2ae800b2bd43ac2160cfbdea75dcc117a0eb98fcb84` |
 | `GIN-Cinema` | `GIN-Cinema.apk` | `5c6a3fe852e3baad0409806856c6c8ed415b9c8362b7c89d9b6452149c4bc0af` |
 | `GIN-TV` | `GIN-TV.apk` | `da988b95ef5dea5d81af8ca0ab6d71e06e49aca1c4492227ec6a404cd0c2fb29` |
 | `GIN-IP` | `GIN-IP.apk` | `bbee1deb4cd896ffa60367bfac670f7745803f2a8d1435373121230da22951ea` |

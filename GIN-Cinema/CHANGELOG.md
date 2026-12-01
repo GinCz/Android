@@ -27,7 +27,7 @@
 <br>
 
 * **Key Capabilities:**
-  - **Seamless D-Pad Traversal (Left / Right / Up / Down):** Resolved focus locking on Android TV remote controls in the in-player "Озвучка" menu. Fixed autoFocus stealing from lower voiceover lists; directional D-Pad navigation now moves naturally left and right across 3 columns of sources, wraps between rows, and allows jumping straight into the voiceovers list on D-Pad Down or OK.
+  - **Seamless D-Pad Traversal (Left / Right / Up / Down):** Resolved focus locking on Android TV remote controls in the in-player "Audio / Voiceover" menu. Fixed autoFocus stealing from lower voiceover lists; directional D-Pad navigation now moves naturally left and right across 3 columns of sources, wraps between rows, and allows jumping straight into the voiceovers list on D-Pad Down or OK.
   - **Provider Grouping & Voiceover Counter:** Intelligently groups sources into recognized providers (`⚡ CDNVideoHub`, `🇷🇺 HDRezka`, `🍿 Collaps`, `🍿 DelivEmbed`, `🇨🇿 Videasy`, `🇨🇿 MultiEmbed`, `🇬🇧 VidSrc`) with instant voiceover count badges (e.g. `⚡ CDNVideoHub (4)`).
   - **Comprehensive Voiceover Inspector:** Moving focus to any source in the upper grid instantly displays all available voiceovers and translations in the bottom half of the screen (multi-studio dubs, internal ExoPlayer audio tracks, API translations). Clicking any voiceover switches audio track or source seamlessly while preserving playback timecode.
 
@@ -40,7 +40,7 @@
 * **Key Capabilities:**
   - **Default Rating-Descending Sort:** Search and filter catalog results on both Android TV (`TvSearchScreen.kt`) and Android Phone (`SearchScreen.kt`) now automatically sort movies from highest rating to lowest. Low-rated releases (e.g. 3.8) are pushed down to the end of the catalog, ensuring premier, acclaimed movies occupy top positions.
   - **Intelligent Weighting & Anti-Abuse:** Evaluates ratings taking vote counts into account (`voteCount >= 10`), preventing obscure single-vote 10.0 entries from hijacking top spots while reliably showcasing legitimate blockbusters.
-  - **Interactive Sorting Mode Chips:** Added a dedicated 5th row "Сортировка" with mode chips: `⭐ По рейтингу` (default), `🔥 По популярности` (TMDB popularity order), `📅 По новизне` (release date order).
+  - **Interactive Sorting Mode Chips:** Added a dedicated 5th row "Sort" with mode chips: `⭐ By Rating` (default), `🔥 By Popularity` (TMDB popularity order), `📅 By Release Date` (release date order).
   - **Full D-Pad Remote Navigation:** Smooth focus traversal between country chips, sort chips, search query input, and movie cards grid.
 
 </details>
@@ -50,9 +50,9 @@
 <br>
 
 * **Key Capabilities:**
-  - **Dual Action Row in Detail Cards:** Split the wide "Continue" button into two separate buttons side-by-side on both Android TV (`TvDetailScreen.kt`) and Android Phone (`DetailScreen.kt`): "Продолжить просмотр" on the left and dedicated "Источники" on the right for instant provider switching.
+  - **Dual Action Row in Detail Cards:** Split the wide "Continue" button into two separate buttons side-by-side on both Android TV (`TvDetailScreen.kt`) and Android Phone (`DetailScreen.kt`): "Continue Watching" on the left and dedicated "Sources" on the right for instant provider switching.
   - **Video Quality Ladder Hardening:** Removed obsolete and unplayable low resolutions (144p, 240p, 360p) from player quality menus (`PlayerMenus.kt`, `PlayerTrackMenu.kt`). Floor quality is strictly locked at 480p minimum.
-  - **3-Row / 3-Column Sources Grid & Voiceover Inspector:** Overhauled the player "Озвучка" menu: top half displays source provider buttons neatly arranged in a 3-column / 3-row grid with flag emojis and active indicator; bottom half interactively reveals all voiceovers and audio tracks available for the focused/clicked source.
+  - **3-Row / 3-Column Sources Grid & Voiceover Inspector:** Overhauled the player "Audio / Voiceover" menu: top half displays source provider buttons neatly arranged in a 3-column / 3-row grid with flag emojis and active indicator; bottom half interactively reveals all voiceovers and audio tracks available for the focused/clicked source.
 
 </details>
 
@@ -62,10 +62,10 @@
 
 * **Key Capabilities:**
   - **100% Settings Parity (Android Phone vs Android TV):** Added all 3 missing settings cards to mobile `ProfileScreen.kt` using sleek horizontally scrollable FilterChips with GinGold accent:
-    1. Default video quality (Авто, 1080p, 720p, 480p)
-    2. Startup screen (Главная, Избранное, Досмотреть, История, Поиск)
-    3. OLED Screen Saver & Idle Dimmer timeout (1 мин, 2 мин, 5 мин, Выкл)
-    4. Seek step duration (5с, 10с, 20с, 30с)
+    1. Default video quality (Auto, 1080p, 720p, 480p)
+    2. Startup screen (Home, Favorites, Continue Watching, History, Search)
+    3. OLED Screen Saver & Idle Dimmer timeout (1 min, 2 min, 5 min, Off)
+    4. Seek step duration (5s, 10s, 20s, 30s)
   - **Mobile Player Default Quality Support:** Integrated ExoPlayer track selection parameters in `PhonePlayerScreen.kt` honoring user preference on launch.
   - **Seamless Navigation & Dimmer Binding:** Wired up phone startup screen navigation and idle dimmer listeners in phone UI.
 

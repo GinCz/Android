@@ -1,191 +1,181 @@
-# 📝 История изменений (CHANGELOG) — GIN-Telegram-Bot
+# 📝 Changelog — GIN-Telegram-Bot
 
-Все изменения проекта документируются в данном файле.
+All notable changes to this project are documented in this file.
 
 ---
 
 ## [v015] — 2026-11-29
-### Пересылка событий и безопасность
-- **Внедрение карточки «Пересылка событий» (Event Forwarding):**
-  - **Статус зарядки (`cb_charging_status`):** Мгновенная отправка HTML-уведомлений при подключении зарядного устройства (с определением типа источника: Сетевой адаптер AC 220V / USB-порт компьютера) и отключении от сети с фиксацией текущего уровня заряда батареи.
-  - **Разряженная батарея (`cb_battery_low`):** Предупредительное оповещение владельца при падении уровня заряда ниже 15%.
-  - **Пропущенные вызовы (`cb_missed_calls`):** Новый широковещательный приемник `CallReceiver` (перехват `PHONE_STATE`). При пропуске входящего звонка бот формирует детальное оповещение с указанием слота SIM-карты, имени оператора, номера звонившего и точного времени.
-  - **USSD сообщения (`cb_ussd_messages`):** Перехват сервисных и операторских Flash/Class-0 SMS с выделенной плашкой `[USSD / Flash]`.
-  - **Конфигурация по умолчанию:** Все 4 опции активированы по умолчанию (`checked="true"`).
-- **Интерфейс:**
-  - Кнопка белого списка переименована в понятное: **«📱 Пересылать оповещения из приложений (Push)»**.
-  - Удален устаревший громоздкий блок многопользовательского удаленного управления и PIN-сопряжения.
-  - Фирменная плашка обновлена до `VladiMIR+AI ||| v015`.
+### Event Forwarding & Security
+- **Added Event Forwarding Card:**
+  - **Charging Status (`cb_charging_status`):** Instant HTML notifications on charger connect (detecting AC 220V adapter vs PC USB port) and disconnect with current battery percentage.
+  - **Low Battery (`cb_battery_low`):** Warning alert when battery drops below 15%.
+  - **Missed Calls (`cb_missed_calls`):** New `CallReceiver` broadcast listener (`PHONE_STATE`). On missed incoming calls, sends a detailed alert with SIM slot, carrier name, caller number, and exact timestamp.
+  - **USSD Messages (`cb_ussd_messages`):** Intercepts carrier Flash/Class-0 SMS with a dedicated `[USSD / Flash]` tag.
+  - **Default Configuration:** All 4 options enabled by default (`checked="true"`).
+- **UI:**
+  - Renamed whitelist button to **"📱 Forward App Notifications (Push)"**.
+  - Removed legacy multi-user remote control and PIN pairing block.
+  - Updated footer badge to `VladiMIR+AI ||| v015`.
 
 ---
 
 ## [v014] — 2026-11-29
-### Интерфейс и эргономика (Zero-Keyboard & Compact View)
-- **Очистка верхнего блока управления (Status Card):**
-  - Удалена строка статуса доступа к уведомлениям (`tv_notif_status`), вводившая пользователя в заблуждение при остановке шлюза (кнопка выдачи разрешений внизу экрана сохранена).
-  - Удален дублирующий переключатель `Активность шлюза` (`switch_service`), функциональность полностью объединена с мастер-кнопкой запуска/остановки.
-  - Мастер-кнопка переведена на чистый текст без проблемных Unicode 9.0+ символов: `Запустить Telegram-бот` (зеленый фон `#2E7D32`) и `Остановить Telegram-бот` (красный фон `#D32F2F`), устранив битый глиф («квадрат») на Android 5.1.
-  - В нижнюю часть блока вынесен индикатор `tv_queue_status` («Очередь офлайн-сообщений: X шт.») для мгновенного контроля неотправленных сообщений.
-- **Модальное редактирование полей без назойливой клавиатуры:**
-  - Поля `Имя устройства` и `Telegram Chat ID` переведены в режим защищенного просмотра со специализированными кнопками `Изменить`.
-  - При прокрутке экрана и просмотре параметров виртуальная клавиатура больше не выскакивает и не закрывает обзор.
-  - В модальные диалоги редактирования интегрирована кнопка `📋 Вставить`, считывающая содержимое системного буфера обмена в один клик.
-- **Компактная двухколоночная компоновка SIM-карт в одну строку:**
-  - Поля `Имя` и `Номер телефона` для SIM 1 и SIM 2 скомпонованы в горизонтальные блоки (`LinearLayout horizontal`), сократив занимаемую высоту интерфейса более чем в 2 раза.
-  - Каждая карточка SIM оснащена быстрой кнопкой редактирования `Изм.` с модальным диалогом и поддержкой прямой вставки номера из буфера.
-- **Фирменная плашка обновлена до `VladiMIR+AI ||| v014`.**
+### UI & Ergonomics (Zero-Keyboard & Compact View)
+- **Status Card Cleanup:**
+  - Removed misleading notification access status line (`tv_notif_status`) while preserving the bottom permission button.
+  - Removed duplicate `Gateway Active` switch (`switch_service`), merging control into the main start/stop button.
+  - Switched main button to clean text without unsupported Unicode 9.0+ glyphs: `Start Telegram Bot` (`#2E7D32`) and `Stop Telegram Bot` (`#D32F2F`), eliminating missing-glyph boxes on Android 5.1.
+  - Added `tv_queue_status` indicator ("Offline queue: X items") at the bottom of the card.
+- **Modal Field Editing Without Unwanted Keyboard:**
+  - `Device Name` and `Telegram Chat ID` fields switched to protected read-only view with dedicated `Edit` buttons.
+  - Virtual keyboard no longer pops up while scrolling or viewing settings.
+  - Integrated `📋 Paste` button into edit modals to read from the system clipboard in one tap.
+- **Compact Single-Row Two-Column SIM Layout:**
+  - `Name` and `Phone Number` for SIM 1 and SIM 2 arranged horizontally (`LinearLayout horizontal`), cutting vertical height by more than 2x.
+  - Each SIM card includes a quick `Edit` modal with clipboard paste support.
+- **Updated footer badge to `VladiMIR+AI ||| v014`.**
 
 ---
 
 ## [v013] — 2026-11-29
-### Мгновенная доставка и оптимизация сети
-- **Ликвидация 10-секундной задержки отправки в Telegram (< 300 мс):**
-  - **Принудительный приоритет стека IPv4 (`preferIPv4Stack=true` / `preferIPv6Addresses=false`):** На мобильных сетях и Android 5.0+ устранена 6-8 секундная задержка TCP SYN timeout при безуспешных попытках подключения к несуществующим/немаршрутизируемым IPv6 адресам Telegram (`2001:67c:4e8:f004::9`).
-  - **Повторное использование соединений (HTTP Keep-Alive):** Устранено принудительное разрушение сокетов (`conn.disconnect()`) после каждой успешной отправки. Полноценное удержание пула соединений исключает повторный тяжелый TLS 1.2 handshake (RSA 2048) на процессоре MT6580.
-  - **Многопоточный пул отправки (`FixedThreadPool(4)`):** Отправка сообщений и тестов вынесена из узкого однопоточного исполнителя, исключая блокировку пользовательских отправок фоновыми задачами.
-  - **Таймауты подключения:** Таймаут установки соединения скорректирован до 3500 мс, чтения — до 5000 мс.
+### Instant Delivery & Network Optimization
+- **Eliminated 10-Second Telegram Send Delay (< 300 ms):**
+  - **Forced IPv4 Stack Priority (`preferIPv4Stack=true` / `preferIPv6Addresses=false`):** Eliminated 6–8 second TCP SYN timeouts on mobile networks and Android 5.0+ caused by unreachable Telegram IPv6 endpoints (`2001:67c:4e8:f004::9`).
+  - **Connection Reuse (HTTP Keep-Alive):** Removed forced `conn.disconnect()` after each send, avoiding repeated heavy TLS 1.2 RSA-2048 handshakes on MT6580 CPUs.
+  - **Multi-Threaded Dispatch Pool (`FixedThreadPool(4)`):** Separated user test messages from background tasks.
+  - **Timeouts:** Connect timeout set to 3500 ms, read timeout to 5000 ms.
 
-### Интерфейс и пользовательский опыт
-- **Удаление кнопки и блока мониторинга Uptime Kuma из интерфейса:**
-  - Удалена кнопка ручной проверки `💓 Проверить Uptime Kuma` (`btn_test_kuma`), не несущая прикладной ценности для пользователя.
-  - Блок мониторинга Uptime Kuma скрыт из визуальной части UI, делая экран чистым и сфокусированным.
-  - Фоновый периодический пинг (`HeartbeatManager`) сохранён в автономном режиме: при сбоях или потере связи оповещения продолжают приходить в Telegram владельца.
-  - Кнопка `🚀 Проверить Telegram` расширена на всю ширину экрана.
+### UI & UX
+- **Removed Manual Uptime Kuma Check Button:**
+  - Removed `btn_test_kuma` and hid the Uptime Kuma monitoring block from the main UI for a cleaner layout.
+  - Autonomous background `HeartbeatManager` remains active to alert the owner on connectivity loss.
+  - Expanded `🚀 Test Telegram` button to full screen width.
 
-### Безопасность и подпись (Zero Warnings для Android 5.0+)
-- **Чистка метаданных сборки и подпись V1+V2:**
-  - Перед подписью удалены незащищенные файлы метаданных Gradle (`app-metadata.properties`, `version-control-info.textproto`), приводившие к предупреждениям `apksigner` и подозрениям эвристических антивирусов.
-  - Подпись сформирована эталонным релизным ключом `CN=Vladimir Bulantsev, O="VladiMIR+AI", C=CZ` (RSA 4096-bit, 50 лет) с чистыми схемами V1 (JAR) + V2. Проверка `apksigner verify -v` проходит с 0 предупреждений.
+### Security & Signing (Zero Warnings for Android 5.0+)
+- **Build Metadata Cleanup & V1+V2 Signing:**
+  - Stripped unsigned Gradle metadata (`app-metadata.properties`, `version-control-info.textproto`) prior to signing.
+  - Signed with corporate release key `CN=Vladimir Bulantsev, O="VladiMIR+AI", C=CZ` (RSA 4096-bit, 50 years) using V1 (JAR) + V2 schemes (`apksigner verify -v` passes with 0 warnings).
 
 ---
 
 ## [v012] — 2026-11-28
-### Удаленное управление и безопасность
-- **Полноценный дуплексный Telegram-бот (Long Polling):**
-  - Фоновая служба `TelegramPollingService` для удаленного приема команд через Telegram.
-  - Управление воспроизведением мультимедиа (YouTube, плееры), пауза, переключение треков, громкость звука.
-  - Интерактивная кнопочная панель в Telegram для оперативного управления телефоном.
-  - Система сопряжения новых пользователей по динамическому 4-значному PIN-коду.
-  - Автоматические оповещения о подключении/отключении зарядного устройства и низком заряде аккумулятора.
+### Remote Control & Security
+- **Full-Duplex Telegram Bot (Long Polling):**
+  - Background `TelegramPollingService` for remote Telegram commands.
+  - Media playback control (YouTube, players), pause, track skip, volume control.
+  - Interactive Telegram inline button panel for device control.
+  - Dynamic 4-digit PIN pairing for new authorized users.
+  - Automatic charger connect/disconnect and low-battery alerts.
 
----
-### Безопасность и подпись
-- **Переход на корпоративный релизный Keystore `VladiMIR+AI`:**
-  - Заменен временный отладочный сертификат `CN=Android Debug` на полноценный персональный сертификат: `CN=Vladimir Bulantsev, O=VladiMIR+AI, C=CZ`.
-  - Алгоритм ключа: **RSA 4096-bit**, алгоритм подписи: **SHA256withRSA**, срок действия: **50 лет** (до ноября 2076 года).
-  - Подпись APK сформирована с одновременной поддержкой схем **v1 (JAR Signature)** и **v2 (Full APK Signature Scheme)**, гарантируя 100% совместимость со старыми рантаймами Android 5.1 Lollipop и современными ОС.
-  - Устранена эвристическая классификация приложения как debug-билда системными фильтрами `PackageInstaller` и Google Play Protect.
-- **Интерфейс:** Фирменная плашка обновлена до `VladiMIR+AI ||| v011`.
-- **Развертывание релиза v011:** Скомпилирован, выровнен (`zipalign 4`), подписан новым релизным ключом и опубликован на Samba DE-222 (`\\s.gincz.com\user\APK\`), веб-зеркала FastPanel (`gincz.com`, `eco-seo.cz`, `ru-tv.eu`) и в облако MEGA Flash (`/MEGA/WIN-FLASH/ANDROID/GIN_APK/`).
+### Security & Signing (v011)
+- **Migrated to Corporate Release Keystore `VladiMIR+AI`:**
+  - Replaced `CN=Android Debug` with `CN=Vladimir Bulantsev, O=VladiMIR+AI, C=CZ` (RSA 4096-bit, SHA256withRSA, 50-year validity).
+  - Dual **v1 (JAR Signature)** + **v2 (APK Signature Scheme)** signing for full Android 5.1–16+ compatibility.
+- **UI:** Updated footer badge to `VladiMIR+AI ||| v011`.
+- **Deployment:** Published to DE-222 Samba (`\\s.gincz.com\user\APK\`), FastPanel web mirrors (`gincz.com`, `eco-seo.cz`, `ru-tv.eu`), and MEGA Flash (`/MEGA/WIN-FLASH/ANDROID/GIN_APK/`).
 
 ---
 
 ## [v010] — 2026-11-28
-### Изменено и улучшено
-- **Компактное форматирование входящих SMS в Telegram:**
-  - Номер телефона SIM-карты перенесен непосредственно в заголовочные квадратные скобки: `📩 [SIM 2 • MTS | +79122855763] HH:mm:ss` (или `[SIM 1 | +7...]` при отсутствии названия оператора).
-  - Устранены избыточные строки `На номер:` и `От:` со сплошными отступами.
-  - Отправитель и текст SMS-сообщения размещены на одной строке: `<b>MTC_ID:</b> 3422 - никому не передавайте ваш код доступа к сервису МТС`.
-- **Интерфейс:** Фирменная плашка обновлена до `VladiMIR+AI ||| v010`.
-- **Развертывание релиза v010:** Скомпилирован, выровнен (`zipalign 4`), подписан (`v1+v2`) и развернут `GIN-Telegram-Bot_v010.apk` (150 КБ) на Samba DE-222, веб-зеркала FastPanel (`gincz.com`, `eco-seo.cz`, `ru-tv.eu`) и MEGA Cloud (Flash и Desktop).
+### Changed & Improved
+- **Compact Telegram SMS Formatting:**
+  - Moved SIM phone number into header brackets: `📩 [SIM 2 • MTS | +79122855763] HH:mm:ss` (or `[SIM 1 | +7...]` when carrier is unavailable).
+  - Removed redundant `To:` and `From:` lines.
+  - Combined sender and SMS body onto a single compact line.
+- **UI:** Updated footer badge to `VladiMIR+AI ||| v010`.
+- **Deployment:** Built, aligned (`zipalign 4`), signed (`v1+v2`), and deployed `GIN-Telegram-Bot_v010.apk` (150 KB).
 
 ---
 
 ## [v009] — 2026-11-28
-### Добавлено и улучшено
-- **Главная кнопка управления шлюзом (Старт/Стоп):**
-  - В карточку статуса добавлена полноразмерная контрастная кнопка управления ботом: `🛑 Остановить Telegram-бот` (красный стиль при активном боте) / `▶️ Запустить Telegram-бот` (зеленый стиль при остановленном боте).
-  - Состояние кнопки синхронизировано со свитчем и `HeartbeatManager` / `ConfigManager`: при остановке отменяется расписание пинга Uptime Kuma и выводится уведомление, при запуске планируется следующий Heartbeat.
-- **Полное устранение нежелательного открытия клавиатуры:**
-  - В `AndroidManifest.xml` для `MainActivity` внедрен флаг `android:windowSoftInputMode="stateHidden|adjustResize"`.
-  - Корневые контейнеры (`ScrollView` и внутренний `LinearLayout`) получили атрибуты `android:focusable="true"`, `android:focusableInTouchMode="true"` и `android:descendantFocusability="beforeDescendants"`, что предотвращает автоматический захват фокуса текстовыми полями `EditText`.
-  - В `MainActivity.java` в `onCreate` и `onResume` добавлен программный запрет вызова экранной клавиатуры `SOFT_INPUT_STATE_ALWAYS_HIDDEN` со сбросом фокуса.
-- **Интерфейс:** Фирменная плашка обновлена до `VladiMIR+AI ||| v009`.
-- **Развертывание релиза v009:** Скомпилирован, выровнен (`zipalign 4`), подписан (`v1+v2`) и развернут `GIN-Telegram-Bot_v009.apk` (150 КБ) на Samba DE-222, веб-зеркала FastPanel (`gincz.com`, `eco-seo.cz`, `ru-tv.eu`) и MEGA Cloud (Flash и Desktop).
+### Added & Improved
+- **Main Gateway Start/Stop Button:**
+  - Added full-width high-contrast control button: `🛑 Stop Telegram Bot` (red) / `▶️ Start Telegram Bot` (green).
+  - Synchronized button state with switch and `HeartbeatManager` / `ConfigManager`.
+- **Eliminated Unwanted Soft Keyboard Popup:**
+  - Set `android:windowSoftInputMode="stateHidden|adjustResize"` on `MainActivity`.
+  - Configured root `ScrollView` and `LinearLayout` focus attributes to prevent `EditText` autofocus.
+  - Added `SOFT_INPUT_STATE_ALWAYS_HIDDEN` with `clearFocus()` in `onCreate` and `onResume`.
+- **UI:** Updated footer badge to `VladiMIR+AI ||| v009`.
 
 ---
 
 ## [v008] — 2026-11-28
-### Исправлено и улучшено
-- **Отказоустойчивость OTA-обновления для Android 5.1 (DOOGEE X3):**
-  - **Каскадный поиск общедоступного хранилища для APK:** В `UpdateManager.java` внедрен трехуровневый каскад (`activity.getExternalCacheDir()` ➔ `activity.getExternalFilesDir(null)` ➔ `Environment.getExternalStoragePublicDirectory(DIRECTORY_DOWNLOADS)` ➔ `activity.getCacheDir()`). Это гарантирует, что на устаревших устройствах с нестандартными точками монтирования памяти файл всегда сохраняется в область с открытыми правами чтения, исключая `EACCES` при вызове `PackageInstaller`.
-  - **Поддержка `ClipData` для URI-разрешений:** В метод `installApk()` добавлена привязка `intent.setClipData(android.content.ClipData.newRawUri("", apkUri))`, что решает известную проблему Android 5.1, когда системный установщик игнорировал `FLAG_GRANT_READ_URI_PERMISSION` без явного `ClipData`.
-  - **Каскадная поддержка путей в GenericFileProvider:** Метод `getUpdateFile` синхронизирован с каскадными путями сохранения.
-- **Интерфейс:** Фирменная кнопка обновлена до `VladiMIR+AI ||| v008`.
-- **Развертывание релиза v008:** Скомпилирован, выровнен (`zipalign 4`), подписан (`v1+v2`) и развернут `GIN-Telegram-Bot_v008.apk` на Samba DE-222, веб-зеркала FastPanel (`gincz.com`, `eco-seo.cz`, `ru-tv.eu`) и MEGA Cloud (Flash и Desktop).
+### Fixed & Improved
+- **Resilient OTA Updates for Android 5.1 (DOOGEE X3):**
+  - **Cascaded Public Storage Lookup:** `UpdateManager.java` cascades across `getExternalCacheDir()` ➔ `getExternalFilesDir(null)` ➔ `DIRECTORY_DOWNLOADS` ➔ `getCacheDir()` to prevent `EACCES` in `PackageInstaller`.
+  - **URI `ClipData` Grant:** Added `intent.setClipData(ClipData.newRawUri("", apkUri))` in `installApk()` so Android 5.1 respects `FLAG_GRANT_READ_URI_PERMISSION`.
+  - Synchronized cascaded paths in `GenericFileProvider`.
+- **UI:** Updated footer badge to `VladiMIR+AI ||| v008`.
 
 ---
 
 ## [v007] — 2026-11-28
-### Исправлено
-- **Устранение «Синтаксической ошибки» (PackageParser: INVALID TYPE CONFIG) на Android 5.1 (DOOGEE X3):**
-  - **Отключен R8 Resource Shrinker (`isShrinkResources = false`, `isMinifyEnabled = false`):** Выявлена глубинная первопричина краха парсера пакетов на Android 5.1 Lollipop: современный механизм сжатия ресурсов AGP 8.7 удалял неиспользуемые ID и оставлял в бинарном файле `resources.arsc` пустые типы (`INVALID TYPE CONFIG FOR RESOURCE`), из-за чего устаревший C++ загрузчик `AssetManager::addAssetPath` на Android 5.1 возвращал ошибку при попытке прочитать манифест и ресурсы APK. Таблица ресурсов возвращена к абсолютно непрерывной и валидной структуре, идентичной проверенному модулю `GIN-SMS-Backup`.
-  - **Стабилизация Java Байткода (`VERSION_1_8`):** `compileOptions` переведены с Java 17 на `JavaVersion.VERSION_1_8` (`sourceCompatibility` и `targetCompatibility`) для безупречной интерпретации виртуальной машиной ART первого поколения на Android 5.1.
-  - **Отключение `android.enableR8.fullMode`:** В `gradle.properties` деактивирован агрессивный режим R8 Full Mode, исключая скрытые трансформации байткода и ресурсов.
-- **Фирменная кнопка версии обновлена до `v007`:** В нижней части настроек отображается статус `VladiMIR+AI ||| v007`.
+### Fixed
+- **Fixed Parse Error (`PackageParser: INVALID TYPE CONFIG`) on Android 5.1 (DOOGEE X3):**
+  - **Disabled R8 Resource Shrinker (`isShrinkResources = false`, `isMinifyEnabled = false`):** Prevented AGP 8.7 from leaving empty resource type gaps in `resources.arsc` that crashed Android 5.1 C++ `AssetManager::addAssetPath`.
+  - **Stabilized Java Bytecode (`VERSION_1_8`):** Set `sourceCompatibility` and `targetCompatibility` to `JavaVersion.VERSION_1_8` for first-gen ART on Android 5.1.
+  - Disabled `android.enableR8.fullMode` in `gradle.properties`.
+- **UI:** Updated footer badge to `VladiMIR+AI ||| v007`.
 
 ---
 
 ## [v006] — 2026-11-28
-### Исправлено
-- **Устранение «Синтаксической ошибки» (Parse Error) на MediaTek Android 5.1 (API 22, DOOGEE X3):**
-  - Удален несовместимый с Android 5.1 атрибут `android:roundIcon` (появившийся только в API 25), вызывавший сбой синтаксического анализатора пакетов `PackageParser` в кастомных прошивках Alps/MTK.
-  - Удален каталог `mipmap-anydpi-v26` с XML-тегом `<adaptive-icon>` (API 26+). Иконка приложения переведена на чистые нативные растровые PNG-ресурсы во всех плотностях (`mdpi`..`xxxhdpi`), гарантирующие 100% совместимость с загрузчиком иконок установщика пакетов Android 5.
-  - Из `META-INF` исключены неподписанные файлы метаданных Gradle (`app-metadata.properties` и `version-control-info.textproto`), вызывавшие сбой строгой проверки сертификатов `StrictJarFile` в Android 5.1.
-  - Явно зафиксированы флаги подписи `enableV1Signing = true` (JAR Signing Scheme v1) и `enableV2Signing = true`.
-  - `targetSdk` стабилизирован на значении `33` (Android 13) для безупречной работы на Android 5.0–15+.
-- **Фирменная кнопка версии обновлена до `v006`:** В нижней части настроек отображается статус `VladiMIR+AI ||| v006`.
+### Fixed
+- **Fixed Parse Error on MediaTek Android 5.1 (API 22, DOOGEE X3):**
+  - Removed `android:roundIcon` (API 25+) and `mipmap-anydpi-v26` `<adaptive-icon>` (API 26+), switching to pure raster PNG mipmap icons (`mdpi`–`xxxhdpi`).
+  - Stripped unsigned Gradle metadata (`app-metadata.properties`, `version-control-info.textproto`) from `META-INF` for `StrictJarFile` compatibility.
+  - Enabled `enableV1Signing = true` and `enableV2Signing = true`, stabilized `targetSdk` at `33`.
+- **UI:** Updated footer badge to `VladiMIR+AI ||| v006`.
 
 ---
 
 ## [v005] — 2026-11-28
-### Исправлено
-- **Устранение «Ошибки при синтаксическом анализе пакета» при автообновлении на Android 5.0 / 5.1 (API 21/22):** 
-  - Директория загрузки обновлений переведена во внешнее хранилище `activity.getExternalCacheDir()` (`/storage/emulated/0/Android/data/.../cache/updates/`) взамен приватного внутреннего кэша приложения (`/data/data/.../cache/`), доступ к которому блокировался системным установщиком `com.android.packageinstaller` с ошибкой `EACCES (Permission Denied)`.
-  - Добавлена принудительная установка прав на чтение файла обновления `apkFile.setReadable(true, false)` и исполнение родительской директории `updatesDir.setExecutable(true, false)`.
-  - Модуль `GenericFileProvider` оптимизирован для бесшовного поиска и раздачи APK как из внешнего, так и из внутреннего кэша приложения.
-- **Фирменная кнопка версии обновлена до `v005`:** В нижней части настроек отображается статус `VladiMIR+AI ||| v005`.
+### Fixed
+- **Fixed Auto-Update Parse Error on Android 5.0 / 5.1 (API 21/22):**
+  - Moved update downloads from private `/data/data/.../cache/` to `activity.getExternalCacheDir()`.
+  - Applied `apkFile.setReadable(true, false)` and `updatesDir.setExecutable(true, false)`.
+  - Updated `GenericFileProvider` to serve from both external and internal caches.
+- **UI:** Updated footer badge to `VladiMIR+AI ||| v005`.
 
 ---
 
 ## [v004] — 2026-11-28
-### Добавлено
-- **Защита Bot Token от случайного удаления:** Ключ Telegram Bot API перенесен из верхней части экрана вниз в защищенный блок. Отображается в замаскированном виде (начало и конец открыты, середина скрыта: `544457417:••••••••••••3kTg`).
-- **Модальный диалог изменения токена:** Редактирование, вставка или изменение токена возможны исключительно по нажатию кнопки «✏️ Изменить», что полностью исключает случайное стирание ключа при открытии приложения.
-- **Увеличенные шрифты интерфейса:** Все надписи, статусы, подсказки, поля ввода и кнопки масштабированы для максимальной читаемости на смартфонах (основные тексты 15–16sp, заголовки 16–24sp, увеличенные области касания).
-- **Фирменная иконка приложения:** Спроектирован и сгенерирован уникальный комплект иконок приложения во всех плотностях mipmap (от mdpi до xxxhdpi, включая adaptive icons `mipmap-anydpi-v26`) с узнаваемым символом Telegram на брендовом синем фоне взамен стандартной иконки Android.
-- **Фирменная кнопка обновления обновлена до `v004`:** В нижней части настроек отображается статус `VladiMIR+AI ||| v004`.
+### Added
+- **Protected Bot Token Input:** Moved Telegram Bot API token to a masked block (`544457417:••••••••••••3kTg`) with modal `✏️ Edit` dialog to prevent accidental deletion.
+- **Larger Accessible Fonts:** Scaled texts (15–16sp) and headers (16–24sp) for smartphone readability.
+- **Custom App Icon:** Generated branded Telegram-blue mipmap icon set.
+- **UI:** Updated footer badge to `VladiMIR+AI ||| v004`.
 
 ---
 
 ## [v003] — 2026-11-28
-### Добавлено
-- **Полноценная идентификация телефонных номеров SIM 1 и SIM 2:** В настройках приложения добавлены отдельные поля ввода для телефонных номеров первой и второй SIM-карт (`et_sim1_number`, `et_sim2_number`) с сохранением в `ConfigManager`.
-- **Строка получателя «На номер» в Telegram-оповещениях:** В исходящие HTML-сообщения `SmsReceiver` добавлена вторая строчка с моноширинным оформлением `<b>На номер:</b> <code>+7...</code>`. Теперь в Telegram сразу видно, на какой конкретно телефонный номер пришло входящее SMS.
-- **Информативное тестовое сообщение:** В кнопку «Проверить Telegram» добавлено подробное перечисление активной конфигурации SIM 1 и SIM 2 с их именами и номерами.
-- **Фирменная кнопка версии обновлена до `v003`:** В нижней части настроек отображается статус `VladiMIR+AI ||| v003`.
+### Added
+- **SIM 1 & SIM 2 Phone Number Fields:** Added `et_sim1_number` and `et_sim2_number` persisted via `ConfigManager`.
+- **Recipient Line in Telegram Alerts:** Added `<b>To:</b> <code>+7...</code>` in `SmsReceiver` HTML messages.
+- **Detailed Test Message:** "Test Telegram" now lists active SIM 1 and SIM 2 configurations.
+- **UI:** Updated footer badge to `VladiMIR+AI ||| v003`.
 
 ---
 
 ## [v002] — 2026-11-28
-### Добавлено
-- **Система ручного обновления по запросу:** Добавлен модуль `UpdateManager` и встроенный нативный `GenericFileProvider` (без сторонних библиотек AndroidX) для безопасной загрузки и запуска обновления APK на Android 5.0–15+.
-- **Фирменная кнопка `VladiMIR+AI ||| v002`:** В настройки в нижнюю часть экрана добавлена акцентная кнопка песочно-желтого цвета (`#E5A93C`) со статусом текущей версии приложения. При нажатии запускается проверка наличия новой версии, диалог с changelog и загрузка/установка APK.
-- **Отказоустойчивые веб-зеркала обновлений:** Развернуты манифесты `version.json` и прямая отдача релизных APK на высокоскоростных зеркалах `https://gincz.com/gin_telegram_bot_version.json` и `https://eco-seo.cz/apk/telegram_bot/version.json`.
+### Added
+- **Manual On-Demand OTA Updater:** Added `UpdateManager` and zero-dependency `GenericFileProvider` for Android 5.0–15+.
+- **Branded `VladiMIR+AI ||| v002` Button:** Accent button (`#E5A93C`) triggering update check, changelog dialog, and APK install.
+- **Redundant Update Mirrors:** Deployed `version.json` and APK releases to `https://gincz.com/gin_telegram_bot_version.json` and `https://eco-seo.cz/apk/telegram_bot/version.json`.
 
-### Исправлено и Улучшено
-- **Собственный `WakeLock` для `TelegramClient.sendAsync`:** Метод `sendAsync` теперь гарантированно удерживает процессор Android в бодрствующем состоянии на время выполнения сетевого запроса к `api.telegram.org` (таймаут 10 сек). Это исключает засыпание фонового потока после быстрого завершения синхронного `SmsReceiver.onReceive()`.
+### Fixed & Improved
+- **Dedicated `WakeLock` in `TelegramClient.sendAsync`:** Keeps CPU awake during `api.telegram.org` HTTP requests (10s timeout) after synchronous `SmsReceiver.onReceive()`.
 
 ---
 
 ## [v001] — 2026-11-28
-### Добавлено
-- Полноценная реализация ультралегкого (30 КБ) нативного шлюза `GIN-Telegram-Bot` для замены `Remote Bot Pro`.
-- Каркас Gradle-проекта на чистом Android SDK без сторонних фреймворков (`minSdk 21`, `targetSdk 35`, `compileSdk 35`) с оптимизацией Google R8.
-- Модуль `SmsReceiver`: перехват SMS с приоритетом 2147483647, автоопределение слота SIM 1/SIM 2 (`SubscriptionManager` + MediaTek extras) и HTML-форматирование.
-- Модуль `NotificationListener`: фоновый системный сервис с белым списком банковских и государственных приложений (`ru.tinkoff.activities`, `ru.sberbankmobile`, `ru.gosuslugi.eskiapp` и др.), фильтрацией системного шума и дедупликацией (30 сек).
-- Модуль `KumaPinger` и `HeartbeatManager`: периодический пинг сервера Uptime Kuma раз в 15 минут через точный `AlarmManager` с передачей телеметрии (уровень заряда, статус зарядки, SSID и RSSI Wi-Fi, размер офлайн-очереди).
-- Модуль `OfflineQueue`: отказоустойчивая локальная база данных SQLite для буферизации сообщений при сбое Wi-Fi и их автоматического сброса в Telegram при восстановлении связи.
-- Модуль `TelegramClient`: нативный легковесный транспорт через `HttpURLConnection` для прямой отправки в Telegram Bot API.
-- Пользовательский интерфейс `MainActivity`: ввод параметров Bot Token, Chat ID, префикса устройства, названий SIM, Uptime Kuma URL, кнопки проверки связи и диалог выбора приложений с чекбоксами.
-- Скрипт автоматизированной сборки и развертывания `build_deploy.sh` с выкладкой в Samba DE-222 (`/storage/user/APK/`) и MEGA Cloud (`MEGA/WIN-FLASH/ANDROID/GIN_APK/`).
+### Added
+- Full implementation of ultra-lightweight (30 KB) native `GIN-Telegram-Bot` gateway replacing `Remote Bot Pro`.
+- Pure Android SDK Gradle project (`minSdk 21`, `targetSdk 35`, `compileSdk 35`) with R8 optimization.
+- `SmsReceiver`: priority 2147483647 SMS interception, SIM 1/SIM 2 slot detection (`SubscriptionManager` + MediaTek extras), HTML formatting.
+- `NotificationListener`: background service with banking/government app whitelist, noise filtering, and 30s deduplication.
+- `KumaPinger` & `HeartbeatManager`: 15-minute `AlarmManager` Uptime Kuma pings with battery, charging, Wi-Fi SSID/RSSI, and offline queue telemetry.
+- `OfflineQueue`: resilient SQLite buffer with automatic flush on network recovery.
+- `TelegramClient`: native `HttpURLConnection` transport for Telegram Bot API.
+- `MainActivity` UI and automated `build_deploy.sh` publishing to DE-222 Samba and MEGA Cloud.
