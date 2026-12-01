@@ -15,37 +15,25 @@ Each application is distributed as a single standalone APK build without third-p
 
 | Application | Target Platform | Latest Release | Direct Download (.apk) | SHA-256 Checksum |
 | :--- | :--- | :---: | :--- | :--- |
-| 📱 **[GIN-Telegram-Bot ↗](GIN-Telegram-Bot/)** | All Android Devices (Phone/Tablet) | `v001` | [⬇️ **Download GIN-Telegram-Bot_v001.apk**](https://gincz.com/GIN-Telegram-Bot_v001.apk) | 30 KB |
-| ✉️ **[GIN-SMS-Backup ↗](GIN-SMS-Backup/)** | All Android Devices (Phone/Tablet) | `v002` | [⬇️ **Download GIN-SMS-Backup_v002.apk**](https://github.com/GinCz/Android/tree/main/GIN-SMS-Backup) | 73 KB |
-| 🚀 **[GIN-Launcher ↗](GIN-Launcher/)** | Android TV / Google TV / FireTV | `v054` | [⬇️ **Download GIN-TV-Launcher_v054.apk**](GIN-Launcher/GIN-TV-Launcher_v054.apk) | `c349fe913d86...` |
-| 🎬 **[GIN-Cinema ↗](GIN-Cinema/)** | Android TV / Tablets / Phones | `v114` | [⬇️ **Download GIN-Cinema.apk**](https://raw.githubusercontent.com/GinCz/Android/main/GIN-Cinema/GIN-Cinema.apk) | `40dad63dedc5...` |
-| 📺 **[GIN-TV ↗](GIN-TV/)** | Android TV / Smart TV / Mobile | `v077` | [⬇️ **Download GIN-TV.apk**](https://raw.githubusercontent.com/GinCz/Android/main/GIN-TV/GIN-TV.apk) | `ddd075718b01...` |
-| 🌐 **[GIN-IP ↗](GIN-IP/)** | All Android Devices (Phone/TV) | `v013` | [⬇️ **Download GIN-IP.apk**](https://raw.githubusercontent.com/GinCz/Android/main/GIN-IP/GIN-IP.apk) | `18b8f62b5789...` |
-| 📦 **[GIN-APP ↗](GIN-APP/)** | Android TV / Mobile Hub | `v006` | [⬇️ **Download GIN-APP.apk**](https://raw.githubusercontent.com/GinCz/Android/main/GIN-APP/GIN-APP.apk) | `55ae6d199abd...` |
-| 📊 **[Ultarix-Monitor ↗](Ultarix-Monitor/)** | Android TV / Telemetry Daemon | `v002` | [⬇️ **Download Ultarix-Monitor.apk**](https://raw.githubusercontent.com/GinCz/Android/main/Ultarix-Monitor/Ultarix-Monitor_v002.apk) | `687e10cdbebf...` |
+| 🚀 **[GIN-Launcher ↗](GIN-Launcher/)** | Android TV / Google TV / FireTV | `v034` | [⬇️ **Download GIN-TV-Launcher.apk**](https://raw.githubusercontent.com/GinCz/Android/main/GIN-Launcher/GIN-TV-Launcher.apk) | `36.5 MB` |
+| 🎬 **[GIN-Cinema ↗](GIN-Cinema/)** | Android TV / Tablets / Phones | `v114` | [⬇️ **Download GIN-Cinema.apk**](https://raw.githubusercontent.com/GinCz/Android/main/GIN-Cinema/GIN-Cinema.apk) | `5c6a3fe852e3...` |
+| 📺 **[GIN-TV ↗](GIN-TV/)** | Android TV / Smart TV / Mobile | `v077` | [⬇️ **Download GIN-TV.apk**](https://raw.githubusercontent.com/GinCz/Android/main/GIN-TV/GIN-TV.apk) | `da988b95ef5d...` |
+| 🌐 **[GIN-IP ↗](GIN-IP/)** | All Android Devices (Phone/TV) | `v013` | [⬇️ **Download GIN-IP.apk**](https://raw.githubusercontent.com/GinCz/Android/main/GIN-IP/GIN-IP.apk) | `bbee1deb4cd8...` |
+| 📊 **[Work Time Stat ↗](Work_Time_Stat/)** | Android 5.0+ (Workstation Monitor) | — | Description & Contact | — |
+| 📱 **[GIN-Remote-Android ↗](GIN-Remote-Android/)** | Android 7.0+ (Remote Control) | — | Description & Contact | — |
+| 💬 **[GIN-SMS-Backup ↗](GIN-SMS-Backup/)** | Android 7.0+ (SMS Archiving) | — | Description & Contact | — |
+| 🤖 **[GIN-Telegram-Bot ↗](GIN-Telegram-Bot/)** | Android 7.0+ (Telegram Automation) | — | Description & Contact | — |
 
 ---
 
 ## ⚡ Application Highlights
 
-### 📱 [GIN-Telegram-Bot](GIN-Telegram-Bot/) — Ultra-Lightweight SMS & Push Gateway
-- **Sub-300ms Telegram Dispatch:** Direct native HTTP POST forwarding for incoming SMS with Dual-SIM identification.
-- **Selective App Push Forwarding:** Intercepts push notifications from user-selected apps (banking, 2FA, logistics).
-- **Uptime Kuma Heartbeat:** Automatic periodic push pings (every 15 min) reporting battery, Wi-Fi RSSI, and queue health.
-- **Zero Google Play Overhead:** Operates independently of Google services, consuming under 5MB RAM and < 200KB disk.
-
-### ✉️ [GIN-SMS-Backup](GIN-SMS-Backup/) — Standalone Gmail IMAP Archiver
-- **Direct IMAP TLS Sync:** Archives SMS to Gmail folder SMS directly over imap.gmail.com:993 via Java SSL sockets.
-- **Pacing & Anti-Block Engine:** Enforces safe 3.0s delays between uploads and reuses open TLS sessions to prevent Google bans.
-- **Dual-SIM & Threading Support:** RFC 2822 compliant MIME headers preserve conversation threads and tag SIM slots.
-- **Never Sleeps:** Resilient Foreground Service architecture with offline SQLite queue.
-
 ### 🚀 [GIN-TV-Launcher](GIN-Launcher/) — Leanback Smart TV Home Interface
-- **Open-Source TV Interface:** Full Kotlin/Coroutines architecture with Leanback D-pad 60 FPS performance and sub-25MB RAM footprint.
-- **Adaptive Seconds Clock (v054):** Intelligent dynamic scaling (-10% font size, 50% left/right margins) ensuring zero button collision in top bar.
-- **Wallhaven 4K & Infinite Shaders:** Dynamic 4K wallpaper rotation every 5h and procedural mathematical dark ambient waves.
-- **OLED Living Ambient Screensaver:** Hardware-accelerated ambient ribbons on pitch-black canvas with burn-in proof drifting subdued clock.
-- **High-Speed IPv4-First Updater:** OkHttp stack with strict IPv4 DNS resolver and multi-mirror failover (`ru-tv.eu`, `cinema.gincz.com`).
+- **Ultra-Lightweight Footprint:** Sub-25MB RAM consumption, optimized for low-end MediaTek / Amlogic chipsets.
+- **D-Pad Native:** Smooth 60 FPS remote control navigation with customizable quick-launch shortcuts.
+- **Live Status Sentinels:** Integrated Windows 10 style LAN/Wi-Fi connection sentinels and real-time clock.
+- **Sleep Timer:** Auto-standby sleep timer designed for bedtime streaming.
+- **Dynamic Theming:** 12 curated high-definition wallpapers with ambient transitions.
 
 ### 🎬 [GIN-Cinema](GIN-Cinema/) — Online Cinema Streaming Client
 - **ExoPlayer Engine:** Native hardware-accelerated HEVC/H.264/AV1 4K HDR video decoding.
@@ -63,9 +51,18 @@ Each application is distributed as a single standalone APK build without third-p
 - **DNS Latency Benchmark:** Real-time round-trip latency checks to major DNS resolvers.
 - **Clean Clipboard Export:** Copy network metrics with a single tap.
 
-### 📦 [GIN-APP](GIN-APP/) — Ecosystem Hub & Auto-Updater
-- **Unified Portal:** Explore, install, and update all GinCz suite applications in one place.
-- **Silent Self-Updater:** Automatically checks for and installs updated APK releases.
+### 📊 [Work Time Stat](Work_Time_Stat/) — Workstation Activity & Productivity Monitor
+- **Real-Time Status:** Monitor active workstations, application usage, and AFK/idle pauses remotely.
+- **Multilingual:** English, Russian, and Ukrainian interface.
+
+### 📱 [GIN-Remote-Android](GIN-Remote-Android/) — Remote Device Control
+- **Low-Latency Control:** Execute navigation, media, and system commands remotely over local networks or VPN.
+
+### 💬 [GIN-SMS-Backup](GIN-SMS-Backup/) — Automated SMS Archiving
+- **Privacy-First:** Local background archiving and structured export of SMS messages with zero trackers.
+
+### 🤖 [GIN-Telegram-Bot](GIN-Telegram-Bot/) — Telegram Companion & Automation
+- **Event Forwarding:** Real-time notification forwarding and remote command execution via Telegram Bot API.
 
 ---
 
@@ -83,29 +80,10 @@ Get-FileHash -Algorithm SHA256 .\GIN-TV-Launcher.apk
 
 | Package Name | File | SHA-256 Hash |
 | :--- | :--- | :--- |
-| `GIN-TV-Launcher` | `GIN-TV-Launcher.apk` | `d7da9113005098c1871428ce1f9f59a77edad98e98840e55ff27ae514dfb61ab` |
-| `GIN-Cinema` | `GIN-Cinema.apk` | `40dad63dedc5ae93c0ca1066004000dc32451ed6ded0558eed34a917c0659563` |
-| `GIN-TV` | `GIN-TV.apk` | `ddd075718b01dbfe64766ad9a3dd7640982acf012b6a398da1c3faf7ca5e2c0c` |
-| `GIN-IP` | `GIN-IP.apk` | `18b8f62b57899370cc55895e0acb788e380d01e82397b00aaf80c62defe41d64` |
-| `GIN-APP` | `GIN-APP.apk` | `55ae6d199abd1dd4c9dd11ba5927eb7248e70dca78e4fe29b62d36ac03432df8` |
-| `Ultarix-Monitor` | `Ultarix-Monitor_v002.apk` | `687e10cdbebf4d9822aa71faf1d69e5cd36515b2669bc1ed8ae129d659fedba8` |
-
----
-
-## 📋 Version History & Changelog
-
-<details>
-<summary><b>Click to expand full suite version history</b></summary>
-
-### v2026-11 (Latest)
-* **GIN-Launcher v054:** Full open-source public repository release, adaptive seconds clock layout (-10% font size, halved margins), 3-tier dimming presets (20%, 30%, 50%).
-* **GIN-Launcher v053:** Leanback TV home interface with real-time network sentinels, 60fps D-pad performance.
-* **GIN-Cinema v114:** Hardware-accelerated 4K HDR playback and cross-device family sync.
-* **GIN-TV v077:** Ultra-fast sub-300ms live IPTV channel switching and EPG guide.
-* **Ultarix-Monitor v002:** Android TV hardware telemetry and background thermal monitoring.
-* **Integrity Audit:** Re-verified and published cryptographic SHA-256 hashes for all production APK files.
-
-</details>
+| `GIN-TV-Launcher` | `GIN-TV-Launcher.apk` | `67d04ad62959efbf22ffa2ae800b2bd43ac2160cfbdea75dcc117a0eb98fcb84` |
+| `GIN-Cinema` | `GIN-Cinema.apk` | `5c6a3fe852e3baad0409806856c6c8ed415b9c8362b7c89d9b6452149c4bc0af` |
+| `GIN-TV` | `GIN-TV.apk` | `da988b95ef5dea5d81af8ca0ab6d71e06e49aca1c4492227ec6a404cd0c2fb29` |
+| `GIN-IP` | `GIN-IP.apk` | `bbee1deb4cd896ffa60367bfac670f7745803f2a8d1435373121230da22951ea` |
 
 ---
 
@@ -113,12 +91,6 @@ Get-FileHash -Algorithm SHA256 .\GIN-TV-Launcher.apk
 
 - **Single Active Release Standard:** Each directory maintains strictly **one active production APK file** with a stable filename for seamless self-updating.
 - **Proprietary Source Repositories:** Full Kotlin, Java, and Gradle build pipelines are securely maintained in private vaults ([Secret_Privat ↗](https://github.com/GinCz/Secret_Privat)).
-
----
-
-## 🏷️ Keywords, Topics & Search Metadata
-
-`#android-tv` `#google-tv` `#firetv` `#leanback-launcher` `#smart-tv-apps` `#exoplayer-4k` `#iptv-player` `#ad-free-streaming` `#android-telemetry` `#ultarix-monitor` `#kotlin-android` `#clean-architecture`
 
 ---
 

@@ -1,58 +1,21 @@
-# 📱 GIN-Telegram-Bot (Android SMS & Notification Gateway)
+# 🤖 GIN-Telegram-Bot (Android)
 
-> **Автономный ультралёгкий шлюз для мгновенной пересылки SMS и банковских Push-уведомлений в Telegram с мониторингом доступности через Uptime Kuma.**  
-> *Репозиторий:* `GinCz/Secret_Privat` | *Владелец:* Владимир Буланцев (@GinCz) | *Платформа:* Android 5.0+ (API 21..35)
-
----
-
-## 🎯 Назначение проекта
-Проект разработан для полной замены тяжелого комбайна `Remote Bot Pro` (весившего 45.5 МБ и потреблявшего 30+ МБ RAM с рекламой и аналитикой).  
-**GIN-Telegram-Bot** решает исключительно критические задачи автономного шлюза и дуплексного удаленного управления:
-1. **Мгновенная пересылка входящих SMS** со всех установленных SIM-карт (поддержка Dual-SIM с идентификацией слотов: МТС, Билайн, Мегафон и др.) прямо в Telegram владельца.
-2. **Пересылка Push-уведомлений выбранных приложений** (банковские приложения, Госуслуги, 2FA и сервисы доставки) через системную службу `NotificationListenerService`.
-3. **Удаленное управление мультимедиа и громкостью (Duplex Remote Control):** прямое управление YouTube, системными плеерами и видео (Play, Pause, Next, Prev, Громче, Тише, Mute) через Telegram-команды и интерактивную Inline-панель.
-4. **Многопользовательский защищенный доступ (Access Manager):** безопасное сопряжение новых Telegram-аккаунтов по 4-значному PIN-коду (`/pair КОД`), тумблер запрета добавления чужих пользователей и мгновенный отзыв доступа в приложении.
-5. **Мониторинг событий питания и батареи:** алерты при подключении/отключении ЗУ (Сеть AC / USB) и критическом разряде батареи (< 15%).
-6. **Непрерывный мониторинг жизнеспособности (Heartbeat)** через **Uptime Kuma** (на сервере DE-222): телефон каждые 5–15 минут отправляет push-сигнал. При выключении, зависании или обрыве Wi-Fi Kuma мгновенно оповещает в Telegram об аварии.
-7. **Гарантированная доставка (Offline Queue):** при временном отсутствии интернета входящие сообщения накапливаются в локальном буфере и автоматически сбрасываются в Telegram сразу при появлении связи.
+> **Platform:** Android 7.0+  
+> **Author:** Vladimir Bulantsev ([GitHub](https://github.com/GinCz) | [LinkedIn](https://www.linkedin.com/in/gincz/))  
 
 ---
 
-## 💎 Сравнение с Remote Bot Pro
+## 🎯 Overview
+**GIN-Telegram-Bot** is an Android companion and automation client that bridges mobile device events, notifications, and remote commands with Telegram bots.
 
-| Характеристика | Старый `Remote Bot Pro` | Наш `GIN-Telegram-Bot` |
-|---|---|---|
-| **Размер APK** | **45.5 МБ** (байткод 31 МБ, нативные либы 65 МБ) | **< 200 КБ** (чистый native code) |
-| **Потребление RAM** | ~26–35 МБ (163 потока) | **~3–5 МБ** (1–2 фоновых потока) |
-| **Сторонний мусор** | Google Billing, Firebase Analytics, Crashlytics, Реклама | **0% стороннего мусора** (Zero Bloat) |
-| **Архитектура сети** | Long Polling `getUpdates` (постоянно греет радиомодуль) | **Event-driven Push** (отправка только по факту события) |
-| **Мониторинг сети** | Отсутствует | **Интеграция с Uptime Kuma (Push Monitor)** |
-| **Dual-SIM статус** | Частично, без форматирования слотов | **Четкое разделение: `[SIM 1 • МТС]`, `[SIM 2]`** |
-| **Скорость доставки** | 2–8 секунд (из-за очередей и троттлинга) | **< 300 мс** (мгновенный прямой HTTP POST) |
+## ✨ Key Features
+- **Event Forwarding:** Real-time forwarding of selected device notifications and status updates to Telegram.
+- **Remote Command Execution:** Trigger predefined actions on the Android device via authorized Telegram bot commands.
+- **Zero Trackers:** Direct communication with the Telegram Bot API without intermediary servers.
 
 ---
 
-## 📁 Структура репозитория
-
-```
-GIN-Telegram-Bot/
-├── README.md                          # Главный обзор проекта и документация
-├── CHANGELOG.md                       # История версий и релизов
-├── WORKLOG.md                         # Журнал выполненных работ и изменений
-├── docs/
-│   ├── ARCHITECTURE.md                # Детальная архитектура модулей и потоки данных
-│   ├── DEVELOPMENT_PLAN.md            # Пошаговый план разработки по этапам
-│   ├── UPTIME_KUMA_INTEGRATION.md     # Интеграция с Uptime Kuma (Push Heartbeat)
-│   └── TELEGRAM_SPEC.md               # Спецификация сообщений, шаблоны и парсинг
-└── app/                               # (Этап разработки) Исходный код Android Studio
-```
-
----
-
-## 🧭 Документация проекта
-
-- 🏗 **[Архитектура системы и компонентов](docs/ARCHITECTURE.md)** — описание работы `SmsReceiver`, `NotificationListenerService`, `HeartbeatWorker` и HTTP-клиента.
-- 📋 **[Пошаговый план разработки](docs/DEVELOPMENT_PLAN.md)** — дорожная карта от прототипа до продакшн-установки на телефон DOOGEE X3.
-- 💓 **[Интеграция с Uptime Kuma](docs/UPTIME_KUMA_INTEGRATION.md)** — параметры push-монитора, форматы телеметрии (заряд, Wi-Fi RSSI) и сценарии алертов.
-- 💬 **[Спецификация сообщений Telegram](docs/TELEGRAM_SPEC.md)** — шаблоны HTML-разметки для SMS и банковских пушей, фильтрация системного шума.
-- 📊 **[Ретроспектива ошибок обновления на Android 5.1](docs/ANDROID_5_UPDATE_ISSUES_RETROSPECTIVE.md)** — глубокий технический анализ сбоев PackageParser, сжатия ресурсов и прав доступа на DOOGEE X3.
+## 📬 Contact
+For inquiries or custom integration, please reach out:
+- **GitHub:** [https://github.com/GinCz](https://github.com/GinCz)
+- **LinkedIn:** [https://www.linkedin.com/in/gincz/](https://www.linkedin.com/in/gincz/)
