@@ -41,3 +41,10 @@
 
 ## [2026-11-28] Release v012 — Duplex Remote Control Engine
 - Implemented full Duplex Remote Control Engine (media, audio, PIN pairing, and remote device commands via Telegram).
+
+## [2026-12-06] Release v016 — Expanded Bot Menu, SMS/Calls Query & PLAN.md
+- Added `READ_CALL_LOG` permission to `AndroidManifest.xml` and `MainActivity.java` runtime permission list.
+- Added `playFindPhoneBeep()` in `MediaControlManager.java` using `ToneGenerator`.
+- Expanded `TelegramPollingService.java` with `/sms`, `/calls`, `/ring`, `/stop`, quick volume preset callbacks (`cmd:vol:0/25/50/75/100`), mobile operator & RAM info in `/status`, and updated `/help`.
+- Created `PLAN.md` listing excluded remote mic/camera/stealth features and legitimate home-monitoring alternatives.
+- Incremented `versionCode = 16`, `versionName = "v016"` in `app/build.gradle.kts` and `gin_telegram_bot_version.json`.

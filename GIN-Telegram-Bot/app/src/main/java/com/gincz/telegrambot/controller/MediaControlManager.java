@@ -2,6 +2,7 @@ package com.gincz.telegrambot.controller;
 
 import android.content.Context;
 import android.media.AudioManager;
+import android.media.ToneGenerator;
 import android.os.SystemClock;
 import android.view.KeyEvent;
 
@@ -97,5 +98,31 @@ public class MediaControlManager {
         int max = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
         int pct = getCurrentVolumePercent();
         return pct + "% (" + cur + "/" + max + ")";
+    }
+
+    /**
+     * Plays a short audible alarm tone so the owner can locate the device nearby.
+     */
+    public void playFindPhoneBeep() {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                ToneGenerator tg = null;
+                try {
+                    tg = new ToneGenerator(AudioManager.STREAM_ALARM, 100);
+                    for (int i = 0; i < 4; i++) {
+                        tg.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 400);
+                        SystemClock.sleep(550);
+                    }
+                } catch (Exception ignored) {
+                } finally {
+                    if (tg != null) {
+                        try {
+                            tg.release();
+                        } catch (Exception ignored) {}
+                    }
+                }
+            }
+        }).start();
     }
 }

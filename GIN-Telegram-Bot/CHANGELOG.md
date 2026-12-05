@@ -4,6 +4,22 @@ All notable changes to this project are documented in this file.
 
 ---
 
+## [v016] — 2026-12-06
+### Expanded Bot Control Menu, Recent SMS & Call Log
+- **Expanded Inline Menu (`/menu`, `/start`):**
+  - Added quick volume presets (`🔇 0%`, `25%`, `50%`, `75%`, `🔊 100%`) alongside `🔉 -` and `🔊 +`.
+  - Added `⏹ Стоп` (`/stop`) media control button and `🔔 Найти телефон` (`/ring`) audible `ToneGenerator` alert.
+  - Added `📩 Последние SMS` (`/sms`) to query the last 5 SMS messages via `Telephony.Sms.CONTENT_URI`.
+  - Added `📞 Последние звонки` (`/calls`) to query the last 8 call log entries via `CallLog.Calls.CONTENT_URI`.
+- **Permissions & Compatibility (Android 5.0+ / minSdk 21):**
+  - Added `android.permission.READ_CALL_LOG` to `AndroidManifest.xml` and `MainActivity.requestSmsPermissions()`.
+- **Enhanced `/status`:**
+  - Added mobile network operator name (`TelephonyManager`) and free/total RAM (`ActivityManager.MemoryInfo`).
+- **Documentation:**
+  - Added `PLAN.md` documenting implemented `v016` scope and excluded surveillance/stealth features.
+
+---
+
 ## [v015] — 2026-11-29
 ### Event Forwarding & Security
 - **Added Event Forwarding Card:**

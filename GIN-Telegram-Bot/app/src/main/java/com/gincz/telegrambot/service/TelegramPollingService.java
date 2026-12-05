@@ -1,15 +1,21 @@
 package com.gincz.telegrambot.service;
 
+import android.app.ActivityManager;
 import android.app.Service;
+import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.database.Cursor;
 import android.media.AudioManager;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.BatteryManager;
 import android.os.IBinder;
 import android.os.SystemClock;
+import android.provider.CallLog;
+import android.provider.Telephony;
+import android.telephony.TelephonyManager;
 import android.util.Log;
 import com.gincz.telegrambot.controller.MediaControlManager;
 import com.gincz.telegrambot.data.AccessManager;
@@ -17,7 +23,10 @@ import com.gincz.telegrambot.data.ConfigManager;
 import com.gincz.telegrambot.transport.TelegramClient;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Background duplex polling service for receiving Telegram commands and inline callbacks.
@@ -216,6 +225,16 @@ public class TelegramPollingService extends Service {
                 } catch (Exception e) {
                     TelegramClient.sendMessageToChat(this, String.valueOf(chatId), "Использование: <code>/vol 0..100</code>", null, false);
                 }
+            } else if (text.equalsIgnoreCase("/stop")) {
+                media.stop();
+                TelegramClient.sendMessageToChat(this, String.valueOf(chatId), "⏹️ Воспроизведение остановлено", null, false);
+            } else if (text.equalsIgnoreCase("/sms")) {
+                TelegramClient.sendMessageToChat(this, String.valueOf(chatId), buildRecentSmsHtml(5), getKeyboardJson(), false);
+            } else if (text.equalsIgnoreCase("/calls")) {
+                TelegramClient.sendMessageToChat(this, String.valueOf(chatId), buildRecentCallsHtml(8), getKeyboardJson(), false);
+            } else if (text.equalsIgnoreCase("/ring")) {
+                media.playFindPhoneBeep();
+                TelegramClient.sendMessageToChat(this, String.valueOf(chatId), "🔔 Звуковой сигнал поиска отправлен на устройство", null, false);
             } else if (text.equalsIgnoreCase("/mute")) {
                 media.setVolumePercent(0);
                 TelegramClient.sendMessageToChat(this, String.valueOf(chatId), "🔇 Звук выключен (Mute)", null, false);
@@ -235,13 +254,17 @@ public class TelegramPollingService extends Service {
                 String help = "📖 <b>Доступные команды:</b>\n\n" +
                         "🎮 <b>Мультимедиа:</b>\n" +
                         "/playpause — Воспроизведение / Пауза\n" +
+                        "/stop — Стоп\n" +
                         "/next — Следующий трек\n" +
                         "/prev — Предыдущий трек\n" +
                         "/vol_up — Громче\n" +
                         "/vol_down — Тише\n" +
                         "/vol 50 — Установить громкость в %\n" +
                         "/mute — Выключить звук\n\n" +
-                        "📱 <b>Система:</b>\n" +
+                        "📱 <b>Устройство и журнал:</b>\n" +
+                        "/sms — Последние 5 SMS\n" +
+                        "/calls — Последние 8 звонков\n" +
+                        "/ring — Подать звуковой сигнал (поиск телефона)\n" +
                         "/status — Текущий статус устройства\n" +
                         "/menu — Панель интерактивных кнопок\n" +
                         "/users — Список пользователей (админ)";
@@ -315,6 +338,9 @@ public class TelegramPollingService extends Service {
             if ("cmd:playpause".equals(data)) {
                 media.togglePlayPause();
                 TelegramClient.answerCallbackQuery(this, callbackId, "⏯️ Play / Pause переключен");
+            } else if ("cmd:stop".equals(data)) {
+                media.stop();
+                TelegramClient.answerCallbackQuery(this, callbackId, "⏹️ Стоп");
             } else if ("cmd:volup".equals(data)) {
                 int pct = media.volumeUp();
                 TelegramClient.answerCallbackQuery(this, callbackId, "🔊 Громкость: " + pct + "%");
@@ -327,12 +353,32 @@ public class TelegramPollingService extends Service {
                 if (messageId > 0) {
                     TelegramClient.editMessageText(this, String.valueOf(chatId), messageId, buildStatusHtml(), getKeyboardJson());
                 }
+            } else if (data.startsWith("cmd:vol:")) {
+                try {
+                    int targetPct = Integer.parseInt(data.substring("cmd:vol:".length()));
+                    int applied = media.setVolumePercent(targetPct);
+                    TelegramClient.answerCallbackQuery(this, callbackId, "🔊 Громкость: " + applied + "%");
+                    if (messageId > 0) {
+                        TelegramClient.editMessageText(this, String.valueOf(chatId), messageId, buildStatusHtml(), getKeyboardJson());
+                    }
+                } catch (Exception ignored) {
+                    TelegramClient.answerCallbackQuery(this, callbackId, "Ошибка громкости");
+                }
             } else if ("cmd:next".equals(data)) {
                 media.next();
                 TelegramClient.answerCallbackQuery(this, callbackId, "⏭️ Следующий трек");
             } else if ("cmd:prev".equals(data)) {
                 media.previous();
                 TelegramClient.answerCallbackQuery(this, callbackId, "⏮️ Предыдущий трек");
+            } else if ("cmd:sms".equals(data)) {
+                TelegramClient.answerCallbackQuery(this, callbackId, "📩 Загружаю SMS...");
+                TelegramClient.sendMessageToChat(this, String.valueOf(chatId), buildRecentSmsHtml(5), getKeyboardJson(), false);
+            } else if ("cmd:calls".equals(data)) {
+                TelegramClient.answerCallbackQuery(this, callbackId, "📞 Загружаю звонки...");
+                TelegramClient.sendMessageToChat(this, String.valueOf(chatId), buildRecentCallsHtml(8), getKeyboardJson(), false);
+            } else if ("cmd:ring".equals(data)) {
+                media.playFindPhoneBeep();
+                TelegramClient.answerCallbackQuery(this, callbackId, "🔔 Звуковой сигнал запущен");
             } else if ("cmd:status".equals(data)) {
                 TelegramClient.answerCallbackQuery(this, callbackId, "Статус обновлен");
                 if (messageId > 0) {
@@ -350,10 +396,12 @@ public class TelegramPollingService extends Service {
 
     private String getKeyboardJson() {
         return "{\"inline_keyboard\":[" +
-                "[{\"text\":\"⏯ Play / Pause\",\"callback_data\":\"cmd:playpause\"}]," +
-                "[{\"text\":\"🔉 Тише\",\"callback_data\":\"cmd:voldown\"},{\"text\":\"🔊 Громче\",\"callback_data\":\"cmd:volup\"}]," +
-                "[{\"text\":\"⏮ Предыдущий\",\"callback_data\":\"cmd:prev\"},{\"text\":\"⏭ Следующий\",\"callback_data\":\"cmd:next\"}]," +
-                "[{\"text\":\"🔄 Обновить статус\",\"callback_data\":\"cmd:status\"}]" +
+                "[{\"text\":\"⏯ Play / Pause\",\"callback_data\":\"cmd:playpause\"},{\"text\":\"⏹ Стоп\",\"callback_data\":\"cmd:stop\"}]," +
+                "[{\"text\":\"⏮ Пред.\",\"callback_data\":\"cmd:prev\"},{\"text\":\"⏭ След.\",\"callback_data\":\"cmd:next\"}]," +
+                "[{\"text\":\"🔇 0%\",\"callback_data\":\"cmd:vol:0\"},{\"text\":\"🔉 -\",\"callback_data\":\"cmd:voldown\"},{\"text\":\"🔊 +\",\"callback_data\":\"cmd:volup\"},{\"text\":\"🔊 100%\",\"callback_data\":\"cmd:vol:100\"}]," +
+                "[{\"text\":\"25%\",\"callback_data\":\"cmd:vol:25\"},{\"text\":\"50%\",\"callback_data\":\"cmd:vol:50\"},{\"text\":\"75%\",\"callback_data\":\"cmd:vol:75\"}]," +
+                "[{\"text\":\"📩 Последние SMS\",\"callback_data\":\"cmd:sms\"},{\"text\":\"📞 Последние звонки\",\"callback_data\":\"cmd:calls\"}]," +
+                "[{\"text\":\"🔔 Найти телефон\",\"callback_data\":\"cmd:ring\"},{\"text\":\"🔄 Статус\",\"callback_data\":\"cmd:status\"}]" +
                 "]}";
     }
 
@@ -366,12 +414,135 @@ public class TelegramPollingService extends Service {
         String chargingLabel = isCharging ? "Заряжается 🔌" : "Разряжается 🔋";
         String volumeStatus = media.getVolumeStatus();
         String wifi = getWifiDetails();
+        String operator = getMobileOperatorName();
+        String ram = getFreeRamInfo();
 
         return "📱 <b>[" + TelegramClient.escapeHtml(config.getDeviceName()) + " • Статус устройства]</b>\n\n" +
                 "🔋 <b>Батарея:</b> " + batteryPct + "% (" + chargingLabel + ")\n" +
                 "🔊 <b>Громкость медиа:</b> " + TelegramClient.escapeHtml(volumeStatus) + "\n" +
                 "📶 <b>Сеть Wi-Fi:</b> " + TelegramClient.escapeHtml(wifi) + "\n" +
+                "📡 <b>Оператор:</b> " + TelegramClient.escapeHtml(operator) + "\n" +
+                "🧠 <b>Свободно RAM:</b> " + TelegramClient.escapeHtml(ram) + "\n" +
                 "⏱ <b>Время работы:</b> " + getFormattedUptime();
+    }
+
+    private String buildRecentSmsHtml(int limit) {
+        ConfigManager config = ConfigManager.getInstance(this);
+        StringBuilder sb = new StringBuilder("📩 <b>[" + TelegramClient.escapeHtml(config.getDeviceName()) + " • Последние SMS]</b>\n\n");
+        Cursor cursor = null;
+        try {
+            ContentResolver cr = getContentResolver();
+            String[] projection = new String[]{"address", "body", "date", "type"};
+            cursor = cr.query(Telephony.Sms.CONTENT_URI, projection, null, null, "date DESC");
+            if (cursor == null || cursor.getCount() == 0) {
+                return sb.append("Сообщений не найдено.").toString();
+            }
+            SimpleDateFormat sdf = new SimpleDateFormat("dd.MM HH:mm", Locale.getDefault());
+            int count = 0;
+            while (cursor.moveToNext() && count < limit) {
+                String address = cursor.getString(0);
+                String body = cursor.getString(1);
+                long dateMs = cursor.getLong(2);
+                int type = cursor.getInt(3);
+
+                String dir = (type == Telephony.Sms.MESSAGE_TYPE_SENT) ? "📤 Исходящее" : "📥 Входящее";
+                if (address == null || address.isEmpty()) address = "Неизвестный";
+                if (body == null) body = "";
+                if (body.length() > 160) body = body.substring(0, 157) + "...";
+
+                sb.append(dir).append(" • <b>").append(TelegramClient.escapeHtml(address)).append("</b> (")
+                  .append(sdf.format(new Date(dateMs))).append(")\n")
+                  .append("<code>").append(TelegramClient.escapeHtml(body)).append("</code>\n\n");
+                count++;
+            }
+        } catch (SecurityException se) {
+            sb.append("⛔ Нет разрешения на чтение SMS (READ_SMS).");
+        } catch (Exception e) {
+            sb.append("⚠️ Ошибка чтения SMS: ").append(TelegramClient.escapeHtml(String.valueOf(e.getMessage())));
+        } finally {
+            if (cursor != null) {
+                try { cursor.close(); } catch (Exception ignored) {}
+            }
+        }
+        return sb.toString().trim();
+    }
+
+    private String buildRecentCallsHtml(int limit) {
+        ConfigManager config = ConfigManager.getInstance(this);
+        StringBuilder sb = new StringBuilder("📞 <b>[" + TelegramClient.escapeHtml(config.getDeviceName()) + " • Последние звонки]</b>\n\n");
+        Cursor cursor = null;
+        try {
+            ContentResolver cr = getContentResolver();
+            String[] projection = new String[]{
+                    CallLog.Calls.NUMBER,
+                    CallLog.Calls.CACHED_NAME,
+                    CallLog.Calls.TYPE,
+                    CallLog.Calls.DATE,
+                    CallLog.Calls.DURATION
+            };
+            cursor = cr.query(CallLog.Calls.CONTENT_URI, projection, null, null, CallLog.Calls.DATE + " DESC");
+            if (cursor == null || cursor.getCount() == 0) {
+                return sb.append("Журнал звонков пуст.").toString();
+            }
+            SimpleDateFormat sdf = new SimpleDateFormat("dd.MM HH:mm", Locale.getDefault());
+            int count = 0;
+            while (cursor.moveToNext() && count < limit) {
+                String number = cursor.getString(0);
+                String name = cursor.getString(1);
+                int type = cursor.getInt(2);
+                long dateMs = cursor.getLong(3);
+                long durationSec = cursor.getLong(4);
+
+                String icon;
+                if (type == CallLog.Calls.INCOMING_TYPE) icon = "📥 Входящий";
+                else if (type == CallLog.Calls.OUTGOING_TYPE) icon = "📤 Исходящий";
+                else if (type == CallLog.Calls.MISSED_TYPE) icon = "❌ Пропущенный";
+                else icon = "📞 Вызов";
+
+                String caller = (name != null && !name.trim().isEmpty())
+                        ? name.trim() + " (" + (number != null ? number : "?") + ")"
+                        : (number != null && !number.isEmpty() ? number : "Скрытый номер");
+
+                sb.append(icon).append(" • <b>").append(TelegramClient.escapeHtml(caller)).append("</b>\n")
+                  .append("🕒 ").append(sdf.format(new Date(dateMs)))
+                  .append(" | ⏱ ").append(durationSec).append(" сек.\n\n");
+                count++;
+            }
+        } catch (SecurityException se) {
+            sb.append("⛔ Нет разрешения на чтение журнала звонков (READ_CALL_LOG).");
+        } catch (Exception e) {
+            sb.append("⚠️ Ошибка чтения звонков: ").append(TelegramClient.escapeHtml(String.valueOf(e.getMessage())));
+        } finally {
+            if (cursor != null) {
+                try { cursor.close(); } catch (Exception ignored) {}
+            }
+        }
+        return sb.toString().trim();
+    }
+
+    private String getMobileOperatorName() {
+        try {
+            TelephonyManager tm = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
+            if (tm != null) {
+                String op = tm.getNetworkOperatorName();
+                if (op != null && !op.trim().isEmpty()) return op.trim();
+            }
+        } catch (Exception ignored) {}
+        return "Нет сети / SIM";
+    }
+
+    private String getFreeRamInfo() {
+        try {
+            ActivityManager am = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+            if (am != null) {
+                ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
+                am.getMemoryInfo(mi);
+                long availMb = mi.availMem / (1024 * 1024);
+                long totalMb = mi.totalMem / (1024 * 1024);
+                return availMb + " МБ / " + totalMb + " МБ";
+            }
+        } catch (Exception ignored) {}
+        return "Недоступно";
     }
 
     private int getBatteryPercentage() {

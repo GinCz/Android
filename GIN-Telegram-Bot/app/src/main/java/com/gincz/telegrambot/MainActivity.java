@@ -570,7 +570,8 @@ public class MainActivity extends Activity {
             String[] perms = {
                     "android.permission.RECEIVE_SMS",
                     "android.permission.READ_SMS",
-                    "android.permission.READ_PHONE_STATE"
+                    "android.permission.READ_PHONE_STATE",
+                    "android.permission.READ_CALL_LOG"
             };
             List<String> needed = new ArrayList<>();
             for (String p : perms) {
