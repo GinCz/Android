@@ -28,6 +28,65 @@ public class RemoteCamera {
 
     private static Camera torchCamera;
     private static boolean torchEnabled;
+    private static boolean captureInProgress;
+
+    private static synchronized boolean beginCapture() {
+        if (captureInProgress) return false;
+        captureInProgress = true;
+        return true;
+    }
+
+    private static synchronized void endCapture() {
+        captureInProgress = false;
+    }
+
+    /**
+     * Opens a camera with retries. "Fail to connect to camera service" is common on
+     * older MediaTek devices when the camera was just released (torch, previous clip)
+     * or when another process still holds it, so we free our own handle first and
+     * retry a few times with a growing delay.
+     */
+    private static Camera openCameraWithRetry(int preferredId) {
+        Exception last = null;
+        int[] order = buildCameraOrder(preferredId);
+        for (int attempt = 0; attempt < 4; attempt++) {
+            for (int cameraId : order) {
+                try {
+                    Camera camera = Camera.open(cameraId);
+                    if (camera != null) return camera;
+                } catch (Exception e) {
+                    last = e;
+                    Log.w(TAG, "Camera.open(" + cameraId + ") attempt " + (attempt + 1)
+                            + " failed: " + e.getMessage());
+                }
+            }
+            releaseAll();
+            SystemClock.sleep(400L * (attempt + 1));
+        }
+        String reason = last != null ? last.getMessage() : "неизвестная ошибка";
+        throw new RuntimeException(reason + ". Камера занята другим приложением " +
+                "или не отвечает — закройте приложения с камерой и повторите");
+    }
+
+    private static int[] buildCameraOrder(int preferredId) {
+        int count = 0;
+        try {
+            count = Camera.getNumberOfCameras();
+        } catch (Exception ignored) {}
+        if (count <= 0) {
+            return preferredId >= 0 ? new int[]{preferredId} : new int[0];
+        }
+        int[] order = new int[count];
+        int index = 0;
+        if (preferredId >= 0 && preferredId < count) {
+            order[index++] = preferredId;
+        }
+        for (int id = 0; id < count; id++) {
+            if (id == preferredId) continue;
+            order[index++] = id;
+        }
+        return order;
+    }
 
     public interface PhotoCallback {
         void onPhoto(File file, String error);
@@ -87,6 +146,11 @@ public class RemoteCamera {
     /** Captures a single JPEG frame. */
     public static void capturePhoto(final Context context, final boolean front,
                                     final PhotoCallback callback) {
+        if (!beginCapture()) {
+            callback.onPhoto(null, "Уже выполняется съёмка — дождитесь её завершения");
+            return;
+        }
+        releaseAll();
         final HandlerThread thread = new HandlerThread("GIN-PhotoThread");
         thread.start();
         new Handler(thread.getLooper()).post(new Runnable() {
@@ -94,11 +158,26 @@ public class RemoteCamera {
             public void run() {
                 Camera camera = null;
                 SurfaceTexture dummy = null;
+                final java.util.concurrent.atomic.AtomicBoolean finished =
+                        new java.util.concurrent.atomic.AtomicBoolean(false);
+                final Handler handler = new Handler(thread.getLooper());
+                final Runnable watchdog = new Runnable() {
+                    @Override
+                    public void run() {
+                        if (finished.compareAndSet(false, true)) {
+                            releaseAll();
+                            endCapture();
+                            callback.onPhoto(null, "Камера не ответила за 12 секунд. " +
+                                    "Закройте другие приложения, использующие камеру, и повторите");
+                            thread.quitSafely();
+                        }
+                    }
+                };
                 try {
                     int cameraId = findCameraId(front);
                     if (cameraId < 0) throw new RuntimeException("Камера не найдена на устройстве");
 
-                    camera = Camera.open(cameraId);
+                    camera = openCameraWithRetry(cameraId);
                     Camera.Parameters params = camera.getParameters();
                     params.setPictureFormat(ImageFormat.JPEG);
                     Camera.Size size = choosePhotoSize(params.getSupportedPictureSizes());
@@ -121,9 +200,12 @@ public class RemoteCamera {
                     final SurfaceTexture activeDummy = dummy;
                     final HandlerThread activeThread = thread;
 
+                    handler.postDelayed(watchdog, 12000L);
                     camera.takePicture(null, null, new Camera.PictureCallback() {
                         @Override
                         public void onPictureTaken(byte[] data, Camera cam) {
+                            if (!finished.compareAndSet(false, true)) return;
+                            handler.removeCallbacks(watchdog);
                             File file = null;
                             String error = null;
                             try {
@@ -139,12 +221,15 @@ public class RemoteCamera {
                             try { activeCamera.stopPreview(); } catch (Exception ignored) {}
                             try { activeCamera.release(); } catch (Exception ignored) {}
                             try { activeDummy.release(); } catch (Exception ignored) {}
+                            endCapture();
                             callback.onPhoto(error == null ? file : null, error);
                             activeThread.quitSafely();
                         }
                     });
                 } catch (final Exception e) {
                     Log.e(TAG, "capturePhoto failed: " + e.getMessage());
+                    if (!finished.compareAndSet(false, true)) return;
+                    handler.removeCallbacks(watchdog);
                     if (camera != null) {
                         try { camera.stopPreview(); } catch (Exception ignored) {}
                         try { camera.release(); } catch (Exception ignored) {}
@@ -152,6 +237,7 @@ public class RemoteCamera {
                     if (dummy != null) {
                         try { dummy.release(); } catch (Exception ignored) {}
                     }
+                    endCapture();
                     callback.onPhoto(null, "Не удалось сделать снимок: " + e.getMessage());
                     thread.quitSafely();
                 }
@@ -162,6 +248,11 @@ public class RemoteCamera {
     /** Records a short MP4 clip with audio track. */
     public static void recordVideo(final Context context, final boolean front,
                                    final int seconds, final VideoCallback callback) {
+        if (!beginCapture()) {
+            callback.onVideo(null, "Уже выполняется съёмка — дождитесь её завершения");
+            return;
+        }
+        releaseAll();
         final HandlerThread thread = new HandlerThread("GIN-VideoThread");
         thread.start();
         new Handler(thread.getLooper()).post(new Runnable() {
@@ -177,7 +268,7 @@ public class RemoteCamera {
                     if (cameraId < 0) throw new RuntimeException("Камера не найдена на устройстве");
 
                     output = outputFile(context, "video_", ".mp4");
-                    camera = Camera.open(cameraId);
+                    camera = openCameraWithRetry(cameraId);
 
                     Camera.Parameters params = camera.getParameters();
                     try {
@@ -258,6 +349,7 @@ public class RemoteCamera {
                     if (dummy != null) {
                         try { dummy.release(); } catch (Exception ignored) {}
                     }
+                    endCapture();
                     callback.onVideo(error == null ? output : null, error);
                     thread.quitSafely();
                 }
@@ -269,13 +361,14 @@ public class RemoteCamera {
     public static synchronized boolean setTorch(boolean enabled) {
         try {
             if (enabled) {
+                if (captureInProgress) return false;
                 if (torchCamera != null) {
                     torchEnabled = true;
                     return true;
                 }
                 int cameraId = findCameraId(false);
                 if (cameraId < 0) return false;
-                Camera camera = Camera.open(cameraId);
+                Camera camera = openCameraWithRetry(cameraId);
                 Camera.Parameters params = camera.getParameters();
                 params.setFlashMode(Camera.Parameters.FLASH_MODE_TORCH);
                 camera.setParameters(params);

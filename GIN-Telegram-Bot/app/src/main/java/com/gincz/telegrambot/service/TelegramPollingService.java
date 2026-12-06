@@ -317,11 +317,13 @@ public class TelegramPollingService extends Service {
                 media.stop();
                 TelegramClient.sendMessageToChat(this, String.valueOf(chatId), "⏹️ Воспроизведение остановлено", null, false);
             } else if (text.equalsIgnoreCase("/sms")) {
-                TelegramClient.sendMessageToChat(this, String.valueOf(chatId), buildRecentSmsHtml(5), getKeyboardJson(), false);
-            } else if (text.toLowerCase(Locale.ROOT).startsWith("/calls")) {
-                int limit = text.length() > "/calls".length()
-                        ? parseSeconds(text, 8, 30) : 8;
-                TelegramClient.sendMessageToChat(this, String.valueOf(chatId), buildRecentCallsHtml(limit), getKeyboardJson(), false);
+                sendSmsPage(chatId, 0, 5);
+            } else if (text.toLowerCase(Locale.ROOT).startsWith("/sms ")) {
+                sendSmsPage(chatId, 0, parseSeconds(text, 5, 30));
+            } else if (text.equalsIgnoreCase("/calls")
+                    || text.toLowerCase(Locale.ROOT).startsWith("/calls ")) {
+                int step = text.length() > "/calls".length() ? parseSeconds(text, 5, 30) : 5;
+                sendCallsPage(chatId, 0, step);
             } else if (text.equalsIgnoreCase("/ring")) {
                 media.playFindPhoneBeep();
                 TelegramClient.sendMessageToChat(this, String.valueOf(chatId), "🔔 Звуковой сигнал поиска отправлен на устройство", null, false);
@@ -380,8 +382,8 @@ public class TelegramPollingService extends Service {
                         "/vol 50 — Установить громкость в %\n" +
                         "/mute — Выключить звук\n\n" +
                         "📱 <b>Устройство и журнал:</b>\n" +
-                        "/sms — Последние 5 SMS\n" +
-                        "/calls — Последние 8 звонков (<code>/calls 20</code> — до 30)\n" +
+                        "/sms — Последние 5 SMS (листание кнопками ⬅️ / ➡️)\n" +
+                        "/calls — Последние 5 звонков (листание кнопками, <code>/calls 20</code> — до 30)\n" +
                         "/ring — Подать звуковой сигнал (поиск телефона)\n" +
                         "/status — Текущий статус устройства\n" +
                         "/menu — Панель интерактивных кнопок\n" +
@@ -400,12 +402,10 @@ public class TelegramPollingService extends Service {
             } else {
                 // Any plain letter or digit (and any unknown command) opens the full menu,
                 // so the buttons are always one keystroke away.
-                String menuText = "🎮 <b>Панель управления устройством</b>\n" +
-                        "Устройство: <b>" + TelegramClient.escapeHtml(config.getDeviceName()) + "</b>\n\n" +
-                        "Все функции доступны кнопками ниже. Отправьте любую букву или цифру, " +
-                        "чтобы открыть это меню снова.";
+                String menuText = buildMenuText();
                 if (text.startsWith("/")) {
-                    menuText = "❓ Неизвестная команда: <code>" + TelegramClient.escapeHtml(text) + "</code>\n\n" + menuText;
+                    menuText = "❓ Неизвестная команда: <code>" + TelegramClient.escapeHtml(text)
+                            + "</code>\n\n" + menuText;
                 }
                 sendControlMenu(chatId, menuText);
             }
@@ -516,10 +516,21 @@ public class TelegramPollingService extends Service {
                 TelegramClient.answerCallbackQuery(this, callbackId, "⏮️ Предыдущий трек");
             } else if ("cmd:sms".equals(data)) {
                 TelegramClient.answerCallbackQuery(this, callbackId, "📩 Загружаю SMS...");
-                TelegramClient.sendMessageToChat(this, String.valueOf(chatId), buildRecentSmsHtml(5), getKeyboardJson(), false);
+                sendSmsPage(chatId, 0, 5);
+            } else if (data.startsWith("cmd:sms:")) {
+                int[] page = parsePageData(data, "cmd:sms:");
+                TelegramClient.answerCallbackQuery(this, callbackId, "📩 Страница SMS...");
+                sendSmsPage(chatId, page[0], page[1]);
             } else if ("cmd:calls".equals(data)) {
                 TelegramClient.answerCallbackQuery(this, callbackId, "📞 Загружаю звонки...");
-                TelegramClient.sendMessageToChat(this, String.valueOf(chatId), buildRecentCallsHtml(8), getKeyboardJson(), false);
+                sendCallsPage(chatId, 0, 5);
+            } else if (data.startsWith("cmd:calls:")) {
+                int[] page = parsePageData(data, "cmd:calls:");
+                TelegramClient.answerCallbackQuery(this, callbackId, "📞 Страница звонков...");
+                sendCallsPage(chatId, page[0], page[1]);
+            } else if ("cmd:menu".equals(data)) {
+                TelegramClient.answerCallbackQuery(this, callbackId, "🎮 Меню");
+                sendControlMenu(chatId, buildMenuText());
             } else if ("cmd:ring".equals(data)) {
                 media.playFindPhoneBeep();
                 TelegramClient.answerCallbackQuery(this, callbackId, "🔔 Звуковой сигнал запущен");
@@ -571,7 +582,8 @@ public class TelegramPollingService extends Service {
                 "[{\"text\":\"🎥 Видео 10с\",\"callback_data\":\"cmd:video\"},{\"text\":\"🎤 Запись 10с\",\"callback_data\":\"cmd:record\"}]," +
                 "[{\"text\":\"📍 Геолокация\",\"callback_data\":\"cmd:location\"},{\"text\":\"📇 Контакты\",\"callback_data\":\"cmd:contacts\"},{\"text\":\"🔦 Фонарь\",\"callback_data\":\"cmd:torch\"}]," +
                 "[{\"text\":\"📩 Последние SMS\",\"callback_data\":\"cmd:sms\"},{\"text\":\"📞 Последние звонки\",\"callback_data\":\"cmd:calls\"}]," +
-                "[{\"text\":\"🔔 Найти телефон\",\"callback_data\":\"cmd:ring\"},{\"text\":\"🔄 Статус\",\"callback_data\":\"cmd:status\"}]" +
+                "[{\"text\":\"🔔 Найти телефон\",\"callback_data\":\"cmd:ring\"},{\"text\":\"🔄 Статус\",\"callback_data\":\"cmd:status\"}]," +
+                "[{\"text\":\"🏠 Главное меню\",\"callback_data\":\"cmd:menu\"}]" +
                 "]}";
     }
 
@@ -712,14 +724,23 @@ public class TelegramPollingService extends Service {
         new Thread(new Runnable() {
             @Override
             public void run() {
-                LocationHelper.Fix fix = LocationHelper.getLocation(getApplicationContext(), 25000);
+                LocationHelper.Result result = LocationHelper.getLocation(getApplicationContext(), 30000);
                 String message;
-                if (fix == null) {
-                    message = "📍 <b>[" + TelegramClient.escapeHtml(deviceName) + " • Геолокация]</b>\n\n" +
-                            "Не удалось получить координаты.\n" +
-                            "Проверьте, что включён GPS и выдано разрешение «Местоположение».";
+                if (result != null && result.fix != null) {
+                    message = result.fix.toHtml(deviceName);
                 } else {
-                    message = fix.toHtml(deviceName);
+                    String reason = result != null && result.error != null
+                            ? result.error : "Не удалось получить координаты";
+                    StringBuilder sb = new StringBuilder();
+                    sb.append("📍 <b>[").append(TelegramClient.escapeHtml(deviceName))
+                            .append(" • Геолокация]</b>\n\n");
+                    sb.append(TelegramClient.escapeHtml(reason)).append("\n\n");
+                    if (result != null) {
+                        sb.append("GPS: ").append(result.gpsEnabled ? "включён" : "выключен")
+                                .append("\n");
+                        sb.append("Сеть: ").append(result.networkEnabled ? "включена" : "выключена");
+                    }
+                    message = sb.toString();
                 }
                 TelegramClient.sendMessageToChat(TelegramPollingService.this, String.valueOf(chatId),
                         message, getKeyboardJson(), false);
@@ -782,20 +803,101 @@ public class TelegramPollingService extends Service {
                 "⏱ <b>Время работы:</b> " + getFormattedUptime();
     }
 
-    private String buildRecentSmsHtml(int limit) {
+    private static final class Page {
+        final String html;
+        final boolean hasMore;
+
+        Page(String html, boolean hasMore) {
+            this.html = html;
+            this.hasMore = hasMore;
+        }
+    }
+
+    private String buildMenuText() {
+        String deviceName = ConfigManager.getInstance(this).getDeviceName();
+        return "🎮 <b>Панель управления устройством</b>\n" +
+                "Устройство: <b>" + TelegramClient.escapeHtml(deviceName) + "</b>\n\n" +
+                "Все функции доступны кнопками ниже. Отправьте любую букву или цифру, " +
+                "чтобы открыть это меню снова.";
+    }
+
+    private int[] parsePageData(String data, String prefix) {
+        int offset = 0;
+        int step = 5;
+        try {
+            String tail = data.substring(prefix.length());
+            String[] parts = tail.split(":");
+            if (parts.length > 0) offset = Math.max(0, Integer.parseInt(parts[0]));
+            if (parts.length > 1) step = Math.max(1, Math.min(30, Integer.parseInt(parts[1])));
+        } catch (Exception ignored) {}
+        return new int[]{offset, step};
+    }
+
+    private String buildPagerKeyboard(String kind, int offset, int step, boolean hasMore) {
+        StringBuilder row = new StringBuilder("[");
+        boolean first = true;
+        if (offset > 0) {
+            int prev = Math.max(0, offset - step);
+            row.append("{\"text\":\"⬅️ Назад\",\"callback_data\":\"cmd:")
+                    .append(kind).append(":").append(prev).append(":").append(step).append("\"}");
+            first = false;
+        }
+        if (hasMore) {
+            if (!first) row.append(",");
+            row.append("{\"text\":\"➡️ Следующие ").append(step)
+                    .append("\",\"callback_data\":\"cmd:").append(kind).append(":")
+                    .append(offset + step).append(":").append(step).append("\"}");
+            first = false;
+        }
+        if (!first) row.append(",");
+        row.append("{\"text\":\"🎮 В меню\",\"callback_data\":\"cmd:menu\"}]");
+        return "{\"inline_keyboard\":[" + row + "]}";
+    }
+
+    private void sendSmsPage(long chatId, int offset, int step) {
+        if (step < 1) step = 5;
+        if (step > 30) step = 30;
+        if (offset < 0) offset = 0;
+        Page page = buildRecentSmsHtml(step, offset);
+        TelegramClient.sendMessageToChat(this, String.valueOf(chatId), page.html,
+                buildPagerKeyboard("sms", offset, step, page.hasMore), false);
+    }
+
+    private void sendCallsPage(long chatId, int offset, int step) {
+        if (step < 1) step = 5;
+        if (step > 30) step = 30;
+        if (offset < 0) offset = 0;
+        Page page = buildRecentCallsHtml(step, offset);
+        TelegramClient.sendMessageToChat(this, String.valueOf(chatId), page.html,
+                buildPagerKeyboard("calls", offset, step, page.hasMore), false);
+    }
+
+    private Page buildRecentSmsHtml(int limit, int offset) {
         ConfigManager config = ConfigManager.getInstance(this);
-        StringBuilder sb = new StringBuilder("📩 <b>[" + TelegramClient.escapeHtml(config.getDeviceName()) + " • Последние SMS]</b>\n\n");
+        String range = offset > 0 ? " • с " + (offset + 1) : "";
+        StringBuilder sb = new StringBuilder("📩 <b>[" + TelegramClient.escapeHtml(config.getDeviceName())
+                + " • Последние SMS" + range + "]</b>\n\n");
         Cursor cursor = null;
+        boolean hasMore = false;
         try {
             ContentResolver cr = getContentResolver();
             String[] projection = new String[]{"address", "body", "date", "type"};
             cursor = cr.query(Telephony.Sms.CONTENT_URI, projection, null, null, "date DESC");
             if (cursor == null || cursor.getCount() == 0) {
-                return sb.append("Сообщений не найдено.").toString();
+                return new Page(sb.append(offset > 0 ? "Больше сообщений нет." : "Сообщений не найдено.").toString(), false);
             }
             SimpleDateFormat sdf = new SimpleDateFormat("dd.MM HH:mm", Locale.getDefault());
             int count = 0;
-            while (cursor.moveToNext() && count < limit) {
+            int skipped = 0;
+            while (cursor.moveToNext()) {
+                if (skipped < offset) {
+                    skipped++;
+                    continue;
+                }
+                if (count >= limit) {
+                    hasMore = true;
+                    break;
+                }
                 String address = cursor.getString(0);
                 String body = cursor.getString(1);
                 long dateMs = cursor.getLong(2);
@@ -820,13 +922,16 @@ public class TelegramPollingService extends Service {
                 try { cursor.close(); } catch (Exception ignored) {}
             }
         }
-        return sb.toString().trim();
+        return new Page(sb.toString().trim(), hasMore);
     }
 
-    private String buildRecentCallsHtml(int limit) {
+    private Page buildRecentCallsHtml(int limit, int offset) {
         ConfigManager config = ConfigManager.getInstance(this);
-        StringBuilder sb = new StringBuilder("📞 <b>[" + TelegramClient.escapeHtml(config.getDeviceName()) + " • Последние звонки]</b>\n\n");
+        String range = offset > 0 ? " • с " + (offset + 1) : "";
+        StringBuilder sb = new StringBuilder("📞 <b>[" + TelegramClient.escapeHtml(config.getDeviceName())
+                + " • Последние звонки" + range + "]</b>\n\n");
         Cursor cursor = null;
+        boolean hasMore = false;
         try {
             ContentResolver cr = getContentResolver();
             String[] projection = new String[]{
@@ -836,13 +941,23 @@ public class TelegramPollingService extends Service {
                     CallLog.Calls.DATE,
                     CallLog.Calls.DURATION
             };
-            cursor = cr.query(CallLog.Calls.CONTENT_URI, projection, null, null, CallLog.Calls.DATE + " DESC");
+            cursor = cr.query(CallLog.Calls.CONTENT_URI, projection, null, null,
+                    CallLog.Calls.DATE + " DESC");
             if (cursor == null || cursor.getCount() == 0) {
-                return sb.append("Журнал звонков пуст.").toString();
+                return new Page(sb.append(offset > 0 ? "Больше записей нет." : "Журнал звонков пуст.").toString(), false);
             }
             SimpleDateFormat sdf = new SimpleDateFormat("dd.MM HH:mm", Locale.getDefault());
             int count = 0;
-            while (cursor.moveToNext() && count < limit) {
+            int skipped = 0;
+            while (cursor.moveToNext()) {
+                if (skipped < offset) {
+                    skipped++;
+                    continue;
+                }
+                if (count >= limit) {
+                    hasMore = true;
+                    break;
+                }
                 String number = cursor.getString(0);
                 String name = cursor.getString(1);
                 int type = cursor.getInt(2);
@@ -873,7 +988,7 @@ public class TelegramPollingService extends Service {
                 try { cursor.close(); } catch (Exception ignored) {}
             }
         }
-        return sb.toString().trim();
+        return new Page(sb.toString().trim(), hasMore);
     }
 
     private String getMobileOperatorName() {

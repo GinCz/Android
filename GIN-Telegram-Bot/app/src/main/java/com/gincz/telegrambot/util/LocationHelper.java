@@ -14,11 +14,15 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 /**
- * One-shot location resolver: returns the freshest fix it can get without
- * keeping a background location subscription alive.
+ * One-shot location resolver. It reads the freshest last-known fix from every
+ * provider first, then waits for a live fix from GPS and NETWORK simultaneously.
+ * No background subscription is left behind.
  */
 public class LocationHelper {
     private static final String TAG = "GIN-LocationHelper";
+
+    /** A fix younger than this is returned without waiting for the GPS. */
+    private static final long FRESH_MS = 10 * 60 * 1000L;
 
     public static final class Fix {
         public final double latitude;
@@ -35,13 +39,22 @@ public class LocationHelper {
             this.time = time;
         }
 
+        public boolean hasCoordinates() {
+            return !Double.isNaN(latitude) && !Double.isNaN(longitude);
+        }
+
         public String toHtml(String deviceName) {
             String maps = "https://maps.google.com/?q=" + latitude + "," + longitude;
+            long ageSec = Math.max(0, (System.currentTimeMillis() - time) / 1000);
+            String age = ageSec < 90 ? (ageSec + " сек назад")
+                    : ageSec < 3600 ? (ageSec / 60 + " мин назад")
+                    : (ageSec / 3600 + " ч назад");
             return "📍 <b>[" + escape(deviceName) + " • Геолокация]</b>\n\n" +
                     "Широта: <code>" + latitude + "</code>\n" +
                     "Долгота: <code>" + longitude + "</code>\n" +
                     "Точность: ±" + Math.round(accuracy) + " м\n" +
                     "Источник: " + escape(provider) + "\n" +
+                    "Обновлено: " + age + "\n" +
                     "<a href=\"" + maps + "\">Открыть на карте</a>";
         }
 
@@ -51,10 +64,43 @@ public class LocationHelper {
         }
     }
 
-    public static Fix getLocation(Context context, long timeoutMs) {
-        LocationManager lm = (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
-        if (lm == null) return null;
+    /** Outcome of one location attempt: either a fix, or a reason why there is none. */
+    public static final class Result {
+        public final Fix fix;
+        public final String error;
+        public final boolean gpsEnabled;
+        public final boolean networkEnabled;
 
+        Result(Fix fix, String error, boolean gpsEnabled, boolean networkEnabled) {
+            this.fix = fix;
+            this.error = error;
+            this.gpsEnabled = gpsEnabled;
+            this.networkEnabled = networkEnabled;
+        }
+    }
+
+    public static Result getLocation(Context context, long timeoutMs) {
+        LocationManager lm = (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
+        if (lm == null) {
+            return new Result(null, "Служба геолокации недоступна на этом устройстве", false, false);
+        }
+
+        boolean gpsEnabled = false;
+        boolean networkEnabled = false;
+        try {
+            gpsEnabled = lm.isProviderEnabled(LocationManager.GPS_PROVIDER);
+        } catch (Exception ignored) {}
+        try {
+            networkEnabled = lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
+        } catch (Exception ignored) {}
+
+        if (!gpsEnabled && !networkEnabled) {
+            return new Result(null,
+                    "Геолокация выключена в системе. Включите GPS / «Местоположение» и повторите команду",
+                    false, false);
+        }
+
+        // 1. Freshest last-known fix from any provider (works instantly indoors).
         Location best = null;
         try {
             List<String> providers = lm.getProviders(true);
@@ -65,26 +111,16 @@ public class LocationHelper {
             }
         } catch (SecurityException se) {
             Log.w(TAG, "No location permission: " + se.getMessage());
-            return null;
+            return new Result(null, "Нет разрешения «Местоположение» — выдайте его в приложении", gpsEnabled, networkEnabled);
         } catch (Exception e) {
             Log.w(TAG, "lastKnown failed: " + e.getMessage());
         }
 
-        // A fix younger than 2 minutes is good enough.
-        if (best != null && System.currentTimeMillis() - best.getTime() < 2 * 60 * 1000L) {
-            return toFix(best);
+        if (best != null && System.currentTimeMillis() - best.getTime() < FRESH_MS) {
+            return new Result(toFix(best), null, gpsEnabled, networkEnabled);
         }
 
-        final String provider;
-        try {
-            if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) provider = LocationManager.GPS_PROVIDER;
-            else if (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) provider = LocationManager.NETWORK_PROVIDER;
-            else provider = null;
-        } catch (Exception e) {
-            return best != null ? toFix(best) : null;
-        }
-        if (provider == null) return best != null ? toFix(best) : null;
-
+        // 2. Wait for a live fix from every enabled provider at once.
         final CountDownLatch latch = new CountDownLatch(1);
         final Location[] holder = new Location[1];
         HandlerThread thread = new HandlerThread("GIN-Location");
@@ -94,7 +130,11 @@ public class LocationHelper {
         LocationListener listener = new LocationListener() {
             @Override
             public void onLocationChanged(Location location) {
-                holder[0] = location;
+                if (location == null) return;
+                Location current = holder[0];
+                if (current == null || location.getAccuracy() <= current.getAccuracy()) {
+                    holder[0] = location;
+                }
                 latch.countDown();
             }
 
@@ -109,19 +149,25 @@ public class LocationHelper {
         };
 
         try {
-            lm.requestSingleUpdate(provider, listener, looper);
-            latch.await(timeoutMs, TimeUnit.MILLISECONDS);
+            if (gpsEnabled) lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, listener, looper);
+            if (networkEnabled) lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 1000L, 0f, listener, looper);
+            latch.await(Math.max(5000L, timeoutMs), TimeUnit.MILLISECONDS);
         } catch (SecurityException se) {
-            Log.w(TAG, "requestSingleUpdate denied: " + se.getMessage());
+            Log.w(TAG, "Location update denied: " + se.getMessage());
         } catch (Exception e) {
-            Log.w(TAG, "requestSingleUpdate failed: " + e.getMessage());
+            Log.w(TAG, "Location update failed: " + e.getMessage());
         } finally {
             try { lm.removeUpdates(listener); } catch (Exception ignored) {}
-            thread.quitSafely();
+            try { thread.quitSafely(); } catch (Exception ignored) {}
         }
 
-        if (holder[0] != null) return toFix(holder[0]);
-        return best != null ? toFix(best) : null;
+        if (holder[0] != null) return new Result(toFix(holder[0]), null, gpsEnabled, networkEnabled);
+        if (best != null) return new Result(toFix(best), null, gpsEnabled, networkEnabled);
+
+        return new Result(null,
+                "GPS не дал координат за " + Math.round(Math.max(5000L, timeoutMs) / 1000)
+                        + " с. В помещении сигнал часто отсутствует — попробуйте у окна или повторите позже",
+                gpsEnabled, networkEnabled);
     }
 
     private static Fix toFix(Location l) {

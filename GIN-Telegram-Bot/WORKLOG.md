@@ -42,6 +42,14 @@
 ## [2026-11-28] Release v012 — Duplex Remote Control Engine
 - Implemented full Duplex Remote Control Engine (media, audio, PIN pairing, and remote device commands via Telegram).
 
+## [2026-12-06] Release v021 - Paged Logs, Camera Recovery, Location Diagnostics
+- **Feedback from the device:** SMS/call panels were a dead end (only 5 rows + full menu), photo/selfie failed with `Fail to connect to camera service`, `/location` printed coordinates and then "GPS недоступен".
+- **Paging:** `buildRecentSmsHtml` / `buildRecentCallsHtml` return a `Page` (html + hasMore) and accept an offset; `buildPagerKeyboard()` renders `⬅️ Назад` / `➡️ Следующие N` / `🏠 В меню`. Offset is applied in the cursor loop (not via `LIMIT ... OFFSET` in sortOrder) because the SMS provider on Android 5.1 is not guaranteed to accept it.
+- **Camera:** `RemoteCamera.openCameraWithRetry()` frees the app's own handle, retries 4 times with growing delay and falls back to any camera; `beginCapture()/endCapture()` guard against overlapping sessions; a 12 s watchdog reports a timeout; `recordVideo()` also ends the capture state.
+- **Location:** `LocationHelper` now returns a `Result` with the fix, error text and provider states; last-known fix is preferred when younger than 10 minutes; GPS+NETWORK are requested simultaneously.
+- **Files:** `service/TelegramPollingService.java`, `controller/RemoteCamera.java`, `util/LocationHelper.java`, `app/build.gradle.kts` (v021 / versionCode 21), `gin_telegram_bot_version.json`, `CHANGELOG.md`.
+- **Verification:** rebuilt on DE-222 (`BUILD SUCCESSFUL`), `versionCode='21' versionName='v021'` via `aapt2`, signature unchanged (`CN=Vladimir Bulantsev`), published to gincz.com + `/storage/user/APK` + desktop with SHA-256 parity.
+
 ## [2026-12-06] Release v020 - Any Letter or Digit Opens the Menu
 - **Request:** after installing, there was no obvious way to summon the inline button panel.
 - **Change:** `TelegramPollingService` falls through to `sendControlMenu()` for any text that is not a command, and for unknown `/commands` (with a note). `/help` now includes the keyboard too.

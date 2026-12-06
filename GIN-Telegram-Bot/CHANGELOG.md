@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file.
 
 ---
 
+## [v021] — 2026-12-06
+### Paged SMS / Call Logs, Camera Reliability, Honest Location Errors
+- **SMS and calls are now paged:** each page shows 5 entries plus `⬅️ Назад`, `➡️ Следующие 5` and `🏠 В меню` buttons, so the log can be scrolled instead of showing a dead end.
+- **`🏠 Главное меню`** button is appended to every control panel.
+- **`/sms N`** and **`/calls N`** accept a page size up to 30.
+- **Camera:** `Camera.open()` is retried up to four times after the app releases its own handle, so a previously used torch/preview no longer causes `Fail to connect to camera service`; a 12-second watchdog turns a hung capture into a readable message instead of silence; missing front camera falls back to camera 0.
+- **Location:** the newest last-known fix from any provider is used first, then GPS and network are queried in parallel for 30 s; a failure now reports the real reason plus the GPS/network state instead of only "GPS недоступен".
+- No new permissions.
+
+---
+
 ## [v020] — 2026-12-06
 ### Any Letter or Digit Opens the Control Menu
 - Sending any plain character (`1`, `a`, `.`, a word) that is not a command replies with the full inline control panel.
