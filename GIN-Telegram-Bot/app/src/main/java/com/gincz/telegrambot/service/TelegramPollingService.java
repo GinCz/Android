@@ -422,6 +422,11 @@ public class TelegramPollingService extends Service {
         String code = parts[1].trim();
         boolean authorized = access.authorizeNewUser(userId, username, fullName, code);
         if (authorized) {
+            // First successful pairing also becomes the notification target, so
+            // SMS / call / battery forwarding works on a freshly installed phone.
+            if (config.getChatId() == null || config.getChatId().isEmpty()) {
+                config.setChatId(String.valueOf(chatId));
+            }
             String successMsg = "✅ <b>Успешно авторизован!</b>\n\n" +
                     "Устройство: <b>" + TelegramClient.escapeHtml(config.getDeviceName()) + "</b>\n" +
                     "Вам открыт доступ к удаленному управлению плеером, громкостью и статусом.";

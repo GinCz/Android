@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file.
 
 ---
 
+## [v019] — 2026-12-06
+### First Pairing Sets the Notification Target
+- After a successful `/pair КОД` on a fresh install, the paired chat is stored as the primary `chat_id` automatically.
+- Without this, SMS / call / battery / app notification forwarding had no destination on a newly installed phone until the chat ID was typed in manually.
+- Setup on a new phone is now three steps: paste the bot token → `/pair КОД` → everything is forwarded.
+
+---
+
 ## [v018] — 2026-12-06
 ### New Bot Onboarding, Pairing Screen, Real-Time Incoming Calls
 - **Bot token change is now safe and immediate:**

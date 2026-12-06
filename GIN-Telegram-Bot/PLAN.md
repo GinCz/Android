@@ -1,12 +1,12 @@
 # 📋 Project Plan — GIN-Telegram-Bot
 
 > **Project:** GIN-Telegram-Bot (Android 5.0+ / minSdk 21)  
-> **Current Version:** `v018`  
+> **Current Version:** `v019`  
 > **Updated:** 2026-12-06
 
 ---
 
-## ✅ Implemented in `v018`
+## ✅ Implemented in `v019`
 
 ### Setup on a new phone / with a new bot
 - **Bot token in the app:** masked field + “✏️ Изменить”, clipboard paste, `getMe` validation showing `@username`, automatic service restart. Changing the bot resets the `update_id` offset, so the new bot works immediately.

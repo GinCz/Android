@@ -42,6 +42,12 @@
 ## [2026-11-28] Release v012 — Duplex Remote Control Engine
 - Implemented full Duplex Remote Control Engine (media, audio, PIN pairing, and remote device commands via Telegram).
 
+## [2026-12-06] Release v019 - First Pairing Sets Notification Target
+- **Gap found while reviewing the new-phone flow:** `TelegramClient.sendAsync()` sends to `ConfigManager.getChatId()`, which is empty on a fresh install. After pairing, forwarded SMS/calls/battery events were only queued offline and never delivered.
+- **Fix:** `TelegramPollingService.handlePairCommand()` now stores the paired chat as `chat_id` when none is configured. Setup on a new phone = token → `/pair КОД` → forwarding works.
+- **Files:** `service/TelegramPollingService.java`, `app/build.gradle.kts` (v019 / versionCode 19), `gin_telegram_bot_version.json`, `CHANGELOG.md`.
+- **Verification:** rebuilt on DE-222, versionCode 19 confirmed via `aapt2`, signature unchanged, published with SHA-256 parity.
+
 ## [2026-12-06] Release v018 - New Bot Onboarding, Pairing Screen, Incoming Calls
 - **Reported need:** install the bot on another phone with a freshly created Telegram bot and configure everything from the app; keep two-SIM SMS forwarding, incoming/missed calls, power and app notifications.
 - **Fixed (real bug):** `ConfigManager.setBotToken()` now resets `key_last_update_offset` when the token changes. Previously a new bot inherited the old bot's `update_id`, so all of its updates were skipped and the bot appeared silent.
