@@ -7,6 +7,8 @@ import android.util.Log;
 import com.gincz.telegrambot.data.ConfigManager;
 import com.gincz.telegrambot.data.OfflineQueue;
 import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -316,6 +318,134 @@ public class TelegramClient {
                 Thread.sleep(300); // Prevent hitting Telegram rate limits
             } catch (InterruptedException ignored) {}
         }
+    }
+
+    public static void sendPhotoAsync(final Context context, final String chatId, final File file,
+                                      final String caption, final SendCallback callback) {
+        uploadAsync(context, "sendPhoto", "photo", chatId, file, caption, callback);
+    }
+
+    public static void sendDocumentAsync(final Context context, final String chatId, final File file,
+                                         final String caption, final SendCallback callback) {
+        uploadAsync(context, "sendDocument", "document", chatId, file, caption, callback);
+    }
+
+    private static void uploadAsync(final Context context, final String method, final String field,
+                                    final String chatId, final File file, final String caption,
+                                    final SendCallback callback) {
+        EXECUTOR.execute(new Runnable() {
+            @Override
+            public void run() {
+                String error = uploadSync(context, method, field, chatId, file, caption);
+                if (callback != null) {
+                    callback.onResult(error == null, error);
+                }
+            }
+        });
+    }
+
+    /**
+     * Multipart upload for photos, videos and audio clips.
+     * Returns null on success, otherwise a human-readable error string.
+     */
+    public static String uploadSync(Context context, String method, String field, String chatId,
+                                    File file, String caption) {
+        ConfigManager config = ConfigManager.getInstance(context);
+        String botToken = config.getBotToken();
+        if (botToken.isEmpty() || chatId == null || chatId.isEmpty()) {
+            return "Не задан токен бота или chat_id";
+        }
+        if (file == null || !file.exists() || file.length() == 0) {
+            return "Файл не создан";
+        }
+        if (!isNetworkAvailable(context)) {
+            return "Нет соединения с интернетом";
+        }
+
+        String boundary = "GINBoundary" + System.currentTimeMillis();
+        HttpURLConnection conn = null;
+        try {
+            URL url = new URL("https://api.telegram.org/bot" + botToken + "/" + method);
+            conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("POST");
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(90000);
+            conn.setDoOutput(true);
+            conn.setChunkedStreamingMode(65536);
+            conn.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + boundary);
+            conn.setRequestProperty("Connection", "Keep-Alive");
+
+            OutputStream os = conn.getOutputStream();
+            writeFormField(os, boundary, "chat_id", chatId);
+            if (caption != null && !caption.isEmpty()) {
+                writeFormField(os, boundary, "caption", caption);
+                writeFormField(os, boundary, "parse_mode", "HTML");
+            }
+
+            os.write(("--" + boundary + "\r\n").getBytes(StandardCharsets.UTF_8));
+            os.write(("Content-Disposition: form-data; name=\"" + field + "\"; filename=\""
+                    + file.getName() + "\"\r\n").getBytes(StandardCharsets.UTF_8));
+            os.write(("Content-Type: " + mimeType(file.getName()) + "\r\n\r\n").getBytes(StandardCharsets.UTF_8));
+
+            FileInputStream fis = new FileInputStream(file);
+            byte[] buffer = new byte[65536];
+            int read;
+            while ((read = fis.read(buffer)) != -1) {
+                os.write(buffer, 0, read);
+            }
+            fis.close();
+
+            os.write("\r\n".getBytes(StandardCharsets.UTF_8));
+            os.write(("--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
+            os.flush();
+            os.close();
+
+            int code = conn.getResponseCode();
+            if (code == 200) {
+                try {
+                    java.io.InputStream is = conn.getInputStream();
+                    byte[] buf = new byte[512];
+                    while (is.read(buf) > 0) {}
+                    is.close();
+                } catch (Exception ignored) {}
+                Log.i(TAG, method + " uploaded: " + file.getName() + " (" + file.length() + " bytes)");
+                return null;
+            }
+
+            StringBuilder sb = new StringBuilder();
+            if (conn.getErrorStream() != null) {
+                BufferedReader br = new BufferedReader(new InputStreamReader(conn.getErrorStream()));
+                String line;
+                while ((line = br.readLine()) != null) sb.append(line);
+                br.close();
+            }
+            Log.e(TAG, method + " failed (" + code + "): " + sb);
+            return "Telegram API " + code + ": " + sb.toString();
+        } catch (Exception e) {
+            Log.e(TAG, method + " exception: " + e.getMessage());
+            return "Ошибка отправки: " + e.getMessage();
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+    }
+
+    private static void writeFormField(OutputStream os, String boundary, String name, String value)
+            throws java.io.IOException {
+        os.write(("--" + boundary + "\r\n").getBytes(StandardCharsets.UTF_8));
+        os.write(("Content-Disposition: form-data; name=\"" + name + "\"\r\n\r\n")
+                .getBytes(StandardCharsets.UTF_8));
+        os.write(value.getBytes(StandardCharsets.UTF_8));
+        os.write("\r\n".getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static String mimeType(String fileName) {
+        String lower = fileName.toLowerCase();
+        if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
+        if (lower.endsWith(".mp4")) return "video/mp4";
+        if (lower.endsWith(".m4a")) return "audio/mp4";
+        if (lower.endsWith(".3gp")) return "video/3gpp";
+        if (lower.endsWith(".amr")) return "audio/amr";
+        return "application/octet-stream";
     }
 
     public static String escapeHtml(String input) {

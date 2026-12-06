@@ -248,7 +248,17 @@ public class MainActivity extends Activity {
         });
 
         loadSettings();
-        requestSmsPermissions();
+        ensurePermissionsOnboarding();
+
+        Button btnAllPermissions = findViewById(R.id.btn_all_permissions);
+        if (btnAllPermissions != null) {
+            btnAllPermissions.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    startActivity(new Intent(MainActivity.this, PermissionsActivity.class));
+                }
+            });
+        }
 
         btnSave.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -583,6 +593,34 @@ public class MainActivity extends Activity {
                 requestPermissions(needed.toArray(new String[0]), 101);
             }
         }
+    }
+
+    private boolean hasAllCriticalPermissions() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true;
+        String[] perms = {
+                "android.permission.READ_SMS",
+                "android.permission.RECEIVE_SMS",
+                "android.permission.READ_PHONE_STATE",
+                "android.permission.READ_CALL_LOG",
+                "android.permission.READ_CONTACTS",
+                "android.permission.CAMERA",
+                "android.permission.RECORD_AUDIO",
+                "android.permission.ACCESS_FINE_LOCATION"
+        };
+        for (String p : perms) {
+            if (checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) return false;
+        }
+        return true;
+    }
+
+    private void ensurePermissionsOnboarding() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return;
+        if (hasAllCriticalPermissions()) return;
+        ConfigManager config = ConfigManager.getInstance(this);
+        Intent intent = new Intent(this, PermissionsActivity.class);
+        intent.putExtra("auto_request", !config.isPermissionPromptShown());
+        config.setPermissionPromptShown(true);
+        startActivity(intent);
     }
 
     private void sendTestTelegramMessage() {

@@ -42,7 +42,27 @@
 ## [2026-11-28] Release v012 — Duplex Remote Control Engine
 - Implemented full Duplex Remote Control Engine (media, audio, PIN pairing, and remote device commands via Telegram).
 
-## [2026-12-06] Release v016 — Expanded Bot Menu, SMS/Calls Query & PLAN.md
+## [2026-12-06] Release v017 - Visible Home Monitoring (Permissions, Camera, Mic, Location)
+- **Motivation / policy:** covert features (hidden notification, device-admin anti-uninstall, silent background capture) remain intentionally NOT implemented. This release delivers the same practical goal — knowing what happens at home — with an OS-visible foreground service and command-driven capture.
+- **New files:**
+  - `controller/RemoteCamera.java` — Camera1 + MediaRecorder: JPEG photo, MP4 video (with audio), LED torch; own Looper thread per session.
+  - `controller/AudioRecorder.java` — AAC/MP4 microphone clip.
+  - `util/LocationHelper.java` — last-known fix or single-shot GPS request, map link.
+  - `util/ContactsHelper.java` — deduplicated contact list with optional name filter.
+  - `PermissionsActivity.java` — programmatic onboarding UI (no new layout XML).
+- **Changed files:**
+  - `AndroidManifest.xml` — CAMERA, RECORD_AUDIO, READ_CONTACTS, FINE/COARSE_LOCATION, POST_NOTIFICATIONS, FOREGROUND_SERVICE, REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, FLASHLIGHT, VIBRATE, MODIFY_AUDIO_SETTINGS; `uses-feature required=false`; service `foregroundServiceType="dataSync"`.
+  - `service/TelegramPollingService.java` — foreground notification (channel IMPORTANCE_MIN, PRIORITY_MIN below Android 8), `/photo`, `/selfie`, `/video N [front]`, `/record N`, `/torch [on|off]`, `/location`, `/contacts [query]`, `/say`, inline buttons, capture wake-locks, TTS.
+  - `transport/TelegramClient.java` — chunked multipart upload (`sendPhoto`, `sendDocument`), MIME detection.
+  - `MainActivity.java` — first-launch onboarding + “Все разрешения и фоновый режим” button.
+  - `component/HeartbeatManager.java` — watchdog re-arm of the polling service on Android < 12.
+  - `data/ConfigManager.java` — `permission_prompt_shown` flag.
+  - `res/layout/activity_main.xml` — new permissions button.
+  - `app/build.gradle.kts`, `gin_telegram_bot_version.json` — versionCode 17 / v017.
+- **Verification:** Gradle `assembleRelease` on DE-222 (safe_build), APK signature and manifest permission dump via `aapt`, install smoke-test on the DOOGEE X3 (Android 5.1) pending user confirmation.
+- **Rollback:** previous APK `GIN-Telegram-Bot_v016.apk` kept in the repository; all source changes are additive.
+
+## [2026-12-06] Release v016 - Expanded Bot Menu, SMS/Calls Query & PLAN.md
 - Added `READ_CALL_LOG` permission to `AndroidManifest.xml` and `MainActivity.java` runtime permission list.
 - Added `playFindPhoneBeep()` in `MediaControlManager.java` using `ToneGenerator`.
 - Expanded `TelegramPollingService.java` with `/sms`, `/calls`, `/ring`, `/stop`, quick volume preset callbacks (`cmd:vol:0/25/50/75/100`), mobile operator & RAM info in `/status`, and updated `/help`.

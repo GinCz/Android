@@ -31,6 +31,7 @@ public class ConfigManager {
     private static final String KEY_MISSED_CALLS_ALERTS = "key_missed_calls_alerts";
     private static final String KEY_USSD_ALERTS = "key_ussd_alerts";
     private static final String KEY_LAST_UPDATE_OFFSET = "key_last_update_offset";
+    private static final String KEY_PERMISSION_PROMPT_SHOWN = "key_permission_prompt_shown";
 
     private ConfigManager(Context context) {
         prefs = context.getApplicationContext().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
@@ -220,5 +221,13 @@ public class ConfigManager {
 
     public void setLastUpdateOffset(long offset) {
         prefs.edit().putLong(KEY_LAST_UPDATE_OFFSET, offset).apply();
+    }
+
+    public boolean isPermissionPromptShown() {
+        return prefs.getBoolean(KEY_PERMISSION_PROMPT_SHOWN, false);
+    }
+
+    public void setPermissionPromptShown(boolean shown) {
+        prefs.edit().putBoolean(KEY_PERMISSION_PROMPT_SHOWN, shown).apply();
     }
 }

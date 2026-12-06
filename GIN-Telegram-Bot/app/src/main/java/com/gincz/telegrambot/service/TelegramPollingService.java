@@ -1,6 +1,10 @@
 package com.gincz.telegrambot.service;
 
 import android.app.ActivityManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.app.Service;
 import android.content.ContentResolver;
 import android.content.Context;
@@ -11,18 +15,28 @@ import android.media.AudioManager;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.BatteryManager;
+import android.os.Build;
 import android.os.IBinder;
+import android.os.PowerManager;
 import android.os.SystemClock;
 import android.provider.CallLog;
 import android.provider.Telephony;
+import android.speech.tts.TextToSpeech;
 import android.telephony.TelephonyManager;
 import android.util.Log;
+import com.gincz.telegrambot.MainActivity;
+import com.gincz.telegrambot.R;
+import com.gincz.telegrambot.controller.AudioRecorder;
 import com.gincz.telegrambot.controller.MediaControlManager;
+import com.gincz.telegrambot.controller.RemoteCamera;
 import com.gincz.telegrambot.data.AccessManager;
 import com.gincz.telegrambot.data.ConfigManager;
 import com.gincz.telegrambot.transport.TelegramClient;
+import com.gincz.telegrambot.util.ContactsHelper;
+import com.gincz.telegrambot.util.LocationHelper;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -34,15 +48,26 @@ import java.util.Locale;
  */
 public class TelegramPollingService extends Service {
     private static final String TAG = "GIN-PollingService";
+    private static final String CHANNEL_ID = "gin_tg_bot_service";
+    private static final int NOTIFICATION_ID = 4210;
     private static volatile boolean isRunning = false;
     private Thread pollingThread;
+    private String serviceStatus = "Служба активна • ожидание команд";
+    private TextToSpeech tts;
 
     public static void start(Context context) {
         try {
             Intent intent = new Intent(context, TelegramPollingService.class);
-            context.startService(intent);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(intent);
+            } else {
+                context.startService(intent);
+            }
         } catch (Exception e) {
             Log.e(TAG, "Failed to start service: " + e.getMessage());
+            try {
+                context.startService(new Intent(context, TelegramPollingService.class));
+            } catch (Exception ignored) {}
         }
     }
 
@@ -63,6 +88,7 @@ public class TelegramPollingService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        ensureForeground();
         if (!isRunning) {
             isRunning = true;
             startPollingThread();
@@ -78,7 +104,69 @@ public class TelegramPollingService extends Service {
             pollingThread.interrupt();
             pollingThread = null;
         }
+        RemoteCamera.releaseAll();
+        if (tts != null) {
+            try { tts.stop(); tts.shutdown(); } catch (Exception ignored) {}
+            tts = null;
+        }
+        try { stopForeground(true); } catch (Exception ignored) {}
         Log.i(TAG, "TelegramPollingService destroyed");
+    }
+
+    private void ensureForeground() {
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && nm != null) {
+                if (nm.getNotificationChannel(CHANNEL_ID) == null) {
+                    NotificationChannel channel = new NotificationChannel(
+                            CHANNEL_ID, "Служба GIN (фоновый режим)", NotificationManager.IMPORTANCE_MIN);
+                    channel.setDescription("Постоянное уведомление фоновой службы Telegram-бота");
+                    channel.setShowBadge(false);
+                    channel.setLockscreenVisibility(Notification.VISIBILITY_SECRET);
+                    channel.enableLights(false);
+                    channel.enableVibration(false);
+                    channel.setSound(null, null);
+                    nm.createNotificationChannel(channel);
+                }
+            }
+            startForeground(NOTIFICATION_ID, buildServiceNotification(serviceStatus));
+        } catch (Exception e) {
+            Log.e(TAG, "startForeground failed: " + e.getMessage());
+        }
+    }
+
+    private Notification buildServiceNotification(String text) {
+        Intent openIntent = new Intent(this, MainActivity.class);
+        openIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        int pFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            pFlags |= PendingIntent.FLAG_IMMUTABLE;
+        }
+        PendingIntent pendingIntent = PendingIntent.getActivity(this, 0, openIntent, pFlags);
+
+        Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                ? new Notification.Builder(this, CHANNEL_ID)
+                : new Notification.Builder(this);
+        builder.setSmallIcon(R.mipmap.ic_launcher)
+                .setContentTitle("GIN-Telegram-Bot")
+                .setContentText(text)
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setShowWhen(false)
+                .setContentIntent(pendingIntent);
+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            builder.setPriority(Notification.PRIORITY_MIN);
+        }
+        return builder.build();
+    }
+
+    private void setServiceStatus(String text) {
+        serviceStatus = text;
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) nm.notify(NOTIFICATION_ID, buildServiceNotification(text));
+        } catch (Exception ignored) {}
     }
 
     @Override
@@ -238,6 +326,34 @@ public class TelegramPollingService extends Service {
             } else if (text.equalsIgnoreCase("/mute")) {
                 media.setVolumePercent(0);
                 TelegramClient.sendMessageToChat(this, String.valueOf(chatId), "🔇 Звук выключен (Mute)", null, false);
+            } else if (text.equalsIgnoreCase("/photo") || text.equalsIgnoreCase("/снимок")) {
+                capturePhoto(chatId, false);
+            } else if (text.equalsIgnoreCase("/selfie") || text.equalsIgnoreCase("/селфи")) {
+                capturePhoto(chatId, true);
+            } else if (text.toLowerCase(Locale.ROOT).startsWith("/video")) {
+                boolean front = text.toLowerCase(Locale.ROOT).contains("front");
+                captureVideo(chatId, front, parseSeconds(text, 10, 60));
+            } else if (text.toLowerCase(Locale.ROOT).startsWith("/record") || text.equalsIgnoreCase("/запись")) {
+                recordAudio(chatId, parseSeconds(text, 10, 120));
+            } else if (text.equalsIgnoreCase("/location") || text.equalsIgnoreCase("/где")) {
+                sendLocation(chatId);
+            } else if (text.equalsIgnoreCase("/contacts") || text.toLowerCase(Locale.ROOT).startsWith("/contacts ")) {
+                String query = text.length() > 9 ? text.substring(9).trim() : "";
+                sendContacts(chatId, query);
+            } else if (text.toLowerCase(Locale.ROOT).startsWith("/torch")) {
+                String arg = text.length() > 6 ? text.substring(6).trim() : "";
+                boolean wantOn = !arg.equalsIgnoreCase("off");
+                if (arg.isEmpty()) wantOn = !RemoteCamera.isTorchEnabled();
+                boolean ok = RemoteCamera.setTorch(wantOn);
+                TelegramClient.sendMessageToChat(this, String.valueOf(chatId),
+                        ok ? (wantOn ? "🔦 Фонарь включён" : "🔦 Фонарь выключен")
+                           : "⚠️ Не удалось переключить фонарь (нет камеры или она занята)",
+                        null, false);
+            } else if (text.toLowerCase(Locale.ROOT).startsWith("/say ")) {
+                String phrase = text.substring(5).trim();
+                speak(phrase);
+                TelegramClient.sendMessageToChat(this, String.valueOf(chatId),
+                        "🔊 Фраза воспроизводится на устройстве", null, false);
             } else if (text.equalsIgnoreCase("/users")) {
                 if (access.isPrimaryAdmin(userId)) {
                     List<AccessManager.AuthorizedUser> users = access.getAuthorizedUsers();
@@ -267,7 +383,16 @@ public class TelegramPollingService extends Service {
                         "/ring — Подать звуковой сигнал (поиск телефона)\n" +
                         "/status — Текущий статус устройства\n" +
                         "/menu — Панель интерактивных кнопок\n" +
-                        "/users — Список пользователей (админ)";
+                        "/users — Список пользователей (админ)\n\n" +
+                        "📷 <b>Камера, микрофон, датчики (видимая сессия):</b>\n" +
+                        "/photo — Снимок основной камерой\n" +
+                        "/selfie — Снимок фронтальной камерой\n" +
+                        "/video 10 — Видео 10 сек (до 60), добавьте <code>front</code> для фронтальной\n" +
+                        "/record 10 — Запись звука 10 сек (до 120)\n" +
+                        "/torch — Фонарь вкл/выкл (<code>/torch on|off</code>)\n" +
+                        "/location — Геолокация устройства\n" +
+                        "/contacts [имя] — Список контактов (до 25)\n" +
+                        "/say текст — Озвучить фразу вслух";
                 TelegramClient.sendMessageToChat(this, String.valueOf(chatId), help, null, false);
             }
         } catch (Exception e) {
@@ -379,6 +504,29 @@ public class TelegramPollingService extends Service {
             } else if ("cmd:ring".equals(data)) {
                 media.playFindPhoneBeep();
                 TelegramClient.answerCallbackQuery(this, callbackId, "🔔 Звуковой сигнал запущен");
+            } else if ("cmd:photo".equals(data)) {
+                TelegramClient.answerCallbackQuery(this, callbackId, "📷 Снимаю...");
+                capturePhoto(chatId, false);
+            } else if ("cmd:selfie".equals(data)) {
+                TelegramClient.answerCallbackQuery(this, callbackId, "🤳 Селфи...");
+                capturePhoto(chatId, true);
+            } else if ("cmd:video".equals(data)) {
+                TelegramClient.answerCallbackQuery(this, callbackId, "🎥 Записываю 10 сек...");
+                captureVideo(chatId, false, 10);
+            } else if ("cmd:record".equals(data)) {
+                TelegramClient.answerCallbackQuery(this, callbackId, "🎤 Записываю 10 сек...");
+                recordAudio(chatId, 10);
+            } else if ("cmd:location".equals(data)) {
+                TelegramClient.answerCallbackQuery(this, callbackId, "📍 Определяю координаты...");
+                sendLocation(chatId);
+            } else if ("cmd:contacts".equals(data)) {
+                TelegramClient.answerCallbackQuery(this, callbackId, "📇 Загружаю контакты...");
+                sendContacts(chatId, "");
+            } else if ("cmd:torch".equals(data)) {
+                boolean ok = RemoteCamera.setTorch(!RemoteCamera.isTorchEnabled());
+                TelegramClient.answerCallbackQuery(this, callbackId,
+                        ok ? (RemoteCamera.isTorchEnabled() ? "🔦 Фонарь включён" : "🔦 Фонарь выключен")
+                           : "⚠️ Фонарь недоступен");
             } else if ("cmd:status".equals(data)) {
                 TelegramClient.answerCallbackQuery(this, callbackId, "Статус обновлен");
                 if (messageId > 0) {
@@ -400,9 +548,198 @@ public class TelegramPollingService extends Service {
                 "[{\"text\":\"⏮ Пред.\",\"callback_data\":\"cmd:prev\"},{\"text\":\"⏭ След.\",\"callback_data\":\"cmd:next\"}]," +
                 "[{\"text\":\"🔇 0%\",\"callback_data\":\"cmd:vol:0\"},{\"text\":\"🔉 -\",\"callback_data\":\"cmd:voldown\"},{\"text\":\"🔊 +\",\"callback_data\":\"cmd:volup\"},{\"text\":\"🔊 100%\",\"callback_data\":\"cmd:vol:100\"}]," +
                 "[{\"text\":\"25%\",\"callback_data\":\"cmd:vol:25\"},{\"text\":\"50%\",\"callback_data\":\"cmd:vol:50\"},{\"text\":\"75%\",\"callback_data\":\"cmd:vol:75\"}]," +
+                "[{\"text\":\"📷 Фото\",\"callback_data\":\"cmd:photo\"},{\"text\":\"🤳 Селфи\",\"callback_data\":\"cmd:selfie\"}]," +
+                "[{\"text\":\"🎥 Видео 10с\",\"callback_data\":\"cmd:video\"},{\"text\":\"🎤 Запись 10с\",\"callback_data\":\"cmd:record\"}]," +
+                "[{\"text\":\"📍 Геолокация\",\"callback_data\":\"cmd:location\"},{\"text\":\"📇 Контакты\",\"callback_data\":\"cmd:contacts\"},{\"text\":\"🔦 Фонарь\",\"callback_data\":\"cmd:torch\"}]," +
                 "[{\"text\":\"📩 Последние SMS\",\"callback_data\":\"cmd:sms\"},{\"text\":\"📞 Последние звонки\",\"callback_data\":\"cmd:calls\"}]," +
                 "[{\"text\":\"🔔 Найти телефон\",\"callback_data\":\"cmd:ring\"},{\"text\":\"🔄 Статус\",\"callback_data\":\"cmd:status\"}]" +
                 "]}";
+    }
+
+    // ---------------------------------------------------------------------
+    // On-demand camera / microphone / sensors (explicit authorized commands)
+    // ---------------------------------------------------------------------
+
+    private int parseSeconds(String text, int defaultValue, int maxSeconds) {
+        try {
+            String[] parts = text.trim().split("\\s+");
+            for (int i = 1; i < parts.length; i++) {
+                try {
+                    int value = Integer.parseInt(parts[i]);
+                    return Math.max(1, Math.min(maxSeconds, value));
+                } catch (NumberFormatException ignored) {}
+            }
+        } catch (Exception ignored) {}
+        return defaultValue;
+    }
+
+    private PowerManager.WakeLock acquireWakeLock() {
+        try {
+            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+            if (pm == null) return null;
+            PowerManager.WakeLock wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "GIN-TelegramBot:Capture");
+            wl.acquire(180000);
+            return wl;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void releaseWakeLock(PowerManager.WakeLock wl) {
+        if (wl != null && wl.isHeld()) {
+            try { wl.release(); } catch (Exception ignored) {}
+        }
+    }
+
+    private String now() {
+        return new SimpleDateFormat("dd.MM HH:mm:ss", Locale.getDefault()).format(new Date());
+    }
+
+    private void capturePhoto(final long chatId, final boolean front) {
+        final PowerManager.WakeLock wakeLock = acquireWakeLock();
+        setServiceStatus(front ? "🤳 Съёмка фронтальной камерой" : "📷 Съёмка основной камерой");
+        final String deviceName = ConfigManager.getInstance(this).getDeviceName();
+
+        RemoteCamera.capturePhoto(getApplicationContext(), front, new RemoteCamera.PhotoCallback() {
+            @Override
+            public void onPhoto(File file, String error) {
+                setServiceStatus("Служба активна • ожидание команд");
+                releaseWakeLock(wakeLock);
+                if (file == null) {
+                    TelegramClient.sendMessageToChat(TelegramPollingService.this, String.valueOf(chatId),
+                            "⚠️ " + TelegramClient.escapeHtml(error), null, false);
+                    return;
+                }
+                String caption = (front ? "🤳 " : "📷 ") +
+                        "<b>" + TelegramClient.escapeHtml(deviceName) + " • Снимок</b>\n🕒 " + now();
+                sendFile(chatId, file, caption, true);
+            }
+        });
+    }
+
+    private void captureVideo(final long chatId, final boolean front, final int seconds) {
+        final PowerManager.WakeLock wakeLock = acquireWakeLock();
+        setServiceStatus("🎥 Запись видео " + seconds + " с");
+        final String deviceName = ConfigManager.getInstance(this).getDeviceName();
+
+        TelegramClient.sendMessageToChat(this, String.valueOf(chatId),
+                "🎥 Записываю видео " + seconds + " сек (" + (front ? "фронтальная" : "основная") + " камера)...",
+                null, false);
+
+        RemoteCamera.recordVideo(getApplicationContext(), front, seconds, new RemoteCamera.VideoCallback() {
+            @Override
+            public void onVideo(File file, String error) {
+                setServiceStatus("Служба активна • ожидание команд");
+                releaseWakeLock(wakeLock);
+                if (file == null) {
+                    TelegramClient.sendMessageToChat(TelegramPollingService.this, String.valueOf(chatId),
+                            "⚠️ " + TelegramClient.escapeHtml(error), null, false);
+                    return;
+                }
+                String caption = "🎥 <b>" + TelegramClient.escapeHtml(deviceName) + " • Видео "
+                        + seconds + " сек</b>\n🕒 " + now();
+                sendFile(chatId, file, caption, false);
+            }
+        });
+    }
+
+    private void recordAudio(final long chatId, final int seconds) {
+        final PowerManager.WakeLock wakeLock = acquireWakeLock();
+        setServiceStatus("🎤 Запись звука " + seconds + " с");
+        final String deviceName = ConfigManager.getInstance(this).getDeviceName();
+
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    File file = AudioRecorder.record(getApplicationContext(), seconds);
+                    setServiceStatus("Служба активна • ожидание команд");
+                    releaseWakeLock(wakeLock);
+                    String caption = "🎤 <b>" + TelegramClient.escapeHtml(deviceName)
+                            + " • Аудиозапись " + seconds + " сек</b>\n🕒 " + now();
+                    sendFile(chatId, file, caption, false);
+                } catch (Exception e) {
+                    setServiceStatus("Служба активна • ожидание команд");
+                    releaseWakeLock(wakeLock);
+                    TelegramClient.sendMessageToChat(TelegramPollingService.this, String.valueOf(chatId),
+                            "⚠️ Не удалось записать звук: " + TelegramClient.escapeHtml(String.valueOf(e.getMessage())),
+                            null, false);
+                }
+            }
+        }).start();
+    }
+
+    private void sendFile(final long chatId, final File file, final String caption, final boolean asPhoto) {
+        TelegramClient.SendCallback callback = new TelegramClient.SendCallback() {
+            @Override
+            public void onResult(boolean success, String error) {
+                if (!success) {
+                    TelegramClient.sendMessageToChat(TelegramPollingService.this, String.valueOf(chatId),
+                            "⚠️ Не удалось отправить файл: " + TelegramClient.escapeHtml(String.valueOf(error)),
+                            null, false);
+                }
+                try { file.delete(); } catch (Exception ignored) {}
+            }
+        };
+        if (asPhoto) {
+            TelegramClient.sendPhotoAsync(this, String.valueOf(chatId), file, caption, callback);
+        } else {
+            TelegramClient.sendDocumentAsync(this, String.valueOf(chatId), file, caption, callback);
+        }
+    }
+
+    private void sendLocation(final long chatId) {
+        final String deviceName = ConfigManager.getInstance(this).getDeviceName();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                LocationHelper.Fix fix = LocationHelper.getLocation(getApplicationContext(), 25000);
+                String message;
+                if (fix == null) {
+                    message = "📍 <b>[" + TelegramClient.escapeHtml(deviceName) + " • Геолокация]</b>\n\n" +
+                            "Не удалось получить координаты.\n" +
+                            "Проверьте, что включён GPS и выдано разрешение «Местоположение».";
+                } else {
+                    message = fix.toHtml(deviceName);
+                }
+                TelegramClient.sendMessageToChat(TelegramPollingService.this, String.valueOf(chatId),
+                        message, getKeyboardJson(), false);
+            }
+        }).start();
+    }
+
+    private void sendContacts(long chatId, String query) {
+        String deviceName = ConfigManager.getInstance(this).getDeviceName();
+        String header = "📇 <b>[" + TelegramClient.escapeHtml(deviceName) + " • Контакты"
+                + (query != null && !query.isEmpty() ? " • " + TelegramClient.escapeHtml(query) : "")
+                + "]</b>\n\n";
+        String list = ContactsHelper.buildList(this, query, 25);
+        TelegramClient.sendMessageToChat(this, String.valueOf(chatId), header + list, getKeyboardJson(), false);
+    }
+
+    private void speak(final String phrase) {
+        if (phrase == null || phrase.trim().isEmpty()) return;
+        try {
+            if (tts != null) {
+                try { tts.stop(); tts.shutdown(); } catch (Exception ignored) {}
+                tts = null;
+            }
+            tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
+                @Override
+                public void onInit(int status) {
+                    if (status != TextToSpeech.SUCCESS || tts == null) return;
+                    try {
+                        Locale ru = new Locale("ru", "RU");
+                        if (tts.isLanguageAvailable(ru) >= TextToSpeech.LANG_AVAILABLE) {
+                            tts.setLanguage(ru);
+                        }
+                    } catch (Exception ignored) {}
+                    tts.speak(phrase, TextToSpeech.QUEUE_FLUSH, null);
+                }
+            });
+        } catch (Exception e) {
+            Log.e(TAG, "TTS failed: " + e.getMessage());
+        }
     }
 
     private String buildStatusHtml() {

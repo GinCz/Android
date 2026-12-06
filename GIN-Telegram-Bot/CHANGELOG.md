@@ -4,6 +4,31 @@ All notable changes to this project are documented in this file.
 
 ---
 
+## [v017] — 2026-12-06
+### Visible Home Monitoring: Permissions Onboarding, Camera, Microphone, Location
+- **Foreground Service with low-importance notification:**
+  - `TelegramPollingService` now runs as a foreground service (`startForeground`), keeping the polling loop alive under Doze and OEM task killers.
+  - Notification channel `gin_tg_bot_service` uses `IMPORTANCE_MIN` / `PRIORITY_MIN`: no sound, no heads-up banner, single collapsed line. The text updates while a capture is active.
+  - `startForegroundService()` on Android 8+, `START_STICKY` restart, watchdog re-arm from `HeartbeatManager` on Android < 12.
+- **Permissions onboarding screen (`PermissionsActivity`):**
+  - Sequential request of SMS, phone state, call log, contacts, camera, microphone, GPS/network location, storage and (Android 13+) notifications.
+  - Built-in shortcuts: notification-listener access, battery-optimization exemption, OEM autostart settings (Xiaomi, Huawei, Samsung, OPPO, vivo, OnePlus, Letv), app settings.
+  - Auto-opens once on first launch when critical permissions are missing; available later via the new “🔐 Все разрешения и фоновый режим” button.
+- **Remote camera (`RemoteCamera`, Camera1 API + MediaRecorder):**
+  - `/photo` — JPEG from the rear camera, `/selfie` — front camera.
+  - `/video 10` — MP4 clip with audio, up to 60 s, add `front` for the front camera.
+  - `/torch on|off` — LED flashlight; releases the camera when disabled.
+- **Remote microphone (`AudioRecorder`):**
+  - `/record 10` — AAC audio clip, up to 120 s, delivered to Telegram.
+- **Sensors & utilities:**
+  - `/location` — `LocationHelper`: last known fix or a single-shot GPS request (25 s timeout) with a map link.
+  - `/contacts [имя]` — `ContactsHelper`: up to 25 contacts.
+  - `/say текст` — Russian TTS playback on the device.
+- **Transport:** `TelegramClient` gained chunked multipart upload (`sendPhoto` / `sendDocument`) with MIME detection.
+- **Compatibility:** minSdk 21 unchanged; all new permissions are declared with `uses-feature required="false"`.
+
+---
+
 ## [v016] — 2026-12-06
 ### Expanded Bot Control Menu, Recent SMS & Call Log
 - **Expanded Inline Menu (`/menu`, `/start`):**

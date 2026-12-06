@@ -23,6 +23,18 @@ public class HeartbeatManager extends BroadcastReceiver {
         KumaPinger.pingAsync(context, null);
         TelegramClient.flushQueueAsync(context);
 
+        // Watchdog: revive the polling service if the system killed it.
+        // Foreground-service starts from background are restricted on Android 12+,
+        // so only do this on older releases where it is still permitted.
+        try {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+                    && ConfigManager.getInstance(context).isServiceActive()) {
+                TelegramPollingService.start(context);
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Service watchdog start skipped: " + e.getMessage());
+        }
+
         // Reschedule next exact alarm if needed on newer Android or maintain cycle
         scheduleNext(context);
     }

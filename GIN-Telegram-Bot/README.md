@@ -1,6 +1,6 @@
 # 🤖 GIN-Telegram-Bot (Android)
 
-> **Platform:** Android 7.0+  
+> **Platform:** Android 5.0+ (minSdk 21, targetSdk 33)  
 > **Author:** Vladimir Bulantsev ([GitHub](https://github.com/GinCz) | [LinkedIn](https://www.linkedin.com/in/gincz/))  
 
 ---
@@ -12,6 +12,14 @@
 - **Event Forwarding:** Real-time forwarding of selected device notifications and status updates to Telegram.
 - **Remote Command Execution:** Trigger predefined actions on the Android device via authorized Telegram bot commands.
 - **Zero Trackers:** Direct communication with the Telegram Bot API without intermediary servers.
+
+## 📦 Latest Release — `v017`
+- **Visible home monitoring:** foreground service with a silent, collapsed `IMPORTANCE_MIN` notification that shows when a capture is running.
+- **Permissions onboarding:** one screen for SMS, calls, contacts, camera, microphone, location, notifications, notification-listener access, battery-optimization exemption and OEM autostart.
+- **On-demand capture (explicit commands only):** `/photo`, `/selfie`, `/video N [front]`, `/record N`, `/torch on|off`, `/location`, `/contacts [имя]`, `/say текст`.
+- **Reliability:** `START_STICKY`, wake-locks during capture, heartbeat watchdog, battery whitelist shortcut.
+- **Download:** [GIN-Telegram-Bot_v017.apk](https://gincz.com/GIN-Telegram-Bot_v017.apk) · **Update manifest:** [gin_telegram_bot_version.json](https://gincz.com/gin_telegram_bot_version.json)
+- **Not included by design:** hidden service notification, device-admin anti-uninstall, silent background mic/camera capture (see `PLAN.md`).
 
 ---
 

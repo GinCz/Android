@@ -1,6 +1,6 @@
 {
-  "versionCode": 16,
-  "versionName": "v016",
-  "apkUrl": "https://gincz.com/GIN-Telegram-Bot_v016.apk",
-  "changelog": "v016: Расширено интерактивное меню Telegram-бота (/menu): быстрые пресеты громкости (0%/25%/50%/75%/100%), кнопка Стоп (/stop), чтение последних 5 SMS (/sms), чтение последних 8 звонков (/calls, добавлено разрешение READ_CALL_LOG), звуковой сигнал поиска телефона (/ring), расширенный /status (оператор связи и свободная RAM)."
+  "versionCode": 17,
+  "versionName": "v017",
+  "apkUrl": "https://gincz.com/GIN-Telegram-Bot_v017.apk",
+  "changelog": "v017: видимый мониторинг дома. Foreground-служба с уведомлением минимального приоритета (без звука и баннера), экран онбординга разрешений (SMS, звонки, контакты, камера, микрофон, GPS, уведомления, автозапуск, whitelist батареи), команды /photo, /selfie, /video N, /record N, /torch, /location, /contacts, /say. Все съёмки запускаются только по команде из Telegram и сопровождаются уведомлением службы."
 }
