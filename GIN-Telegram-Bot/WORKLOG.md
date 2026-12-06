@@ -42,6 +42,20 @@
 ## [2026-11-28] Release v012 — Duplex Remote Control Engine
 - Implemented full Duplex Remote Control Engine (media, audio, PIN pairing, and remote device commands via Telegram).
 
+## [2026-12-06] Release v018 - New Bot Onboarding, Pairing Screen, Incoming Calls
+- **Reported need:** install the bot on another phone with a freshly created Telegram bot and configure everything from the app; keep two-SIM SMS forwarding, incoming/missed calls, power and app notifications.
+- **Fixed (real bug):** `ConfigManager.setBotToken()` now resets `key_last_update_offset` when the token changes. Previously a new bot inherited the old bot's `update_id`, so all of its updates were skipped and the bot appeared silent.
+- **Changed files:**
+  - `data/ConfigManager.java` — offset reset on token change; `incoming_calls` alerts preference.
+  - `MainActivity.java` — `getMe` token validation + service restart, fresh-install pairing auto-enable, pairing code dialog with clipboard copy, new checkbox wiring.
+  - `receiver/CallReceiver.java` — real-time incoming call alert (SIM slot label), missed-call alert now independent of that toggle.
+  - `service/TelegramPollingService.java` — `/calls N` (max 30), help text.
+  - `transport/TelegramClient.java` — `getMeAsync()`.
+  - `res/layout/activity_main.xml` — access/pairing block, incoming-call checkbox.
+  - `app/build.gradle.kts`, `gin_telegram_bot_version.json` — v018 / versionCode 18.
+- **Verification:** Gradle `assembleRelease` on DE-222 (`safe_build`); APK signing and manifest checked; `aapt2 dump badging` = versionCode 18; published to gincz.com with HTTP 200 and SHA-256 parity across local/desktop/webroot/storage copies.
+- **Rollback:** `GIN-Telegram-Bot_v017.apk` remains in the repository.
+
 ## [2026-12-06] Release v017 - Visible Home Monitoring (Permissions, Camera, Mic, Location)
 - **Motivation / policy:** covert features (hidden notification, device-admin anti-uninstall, silent background capture) remain intentionally NOT implemented. This release delivers the same practical goal — knowing what happens at home — with an OS-visible foreground service and command-driven capture.
 - **New files:**

@@ -34,7 +34,7 @@ public class CallReceiver extends BroadcastReceiver {
         }
 
         ConfigManager config = ConfigManager.getInstance(context);
-        if (!config.isServiceActive() || !config.isMissedCallsAlertsEnabled()) {
+        if (!config.isServiceActive()) {
             return;
         }
 
@@ -58,6 +58,21 @@ public class CallReceiver extends BroadcastReceiver {
             }
             Log.d(TAG, "Incoming call ringing from: " + lastIncomingNumber + " on SIM slot: " + detectedSlot);
 
+            if (config.isIncomingCallsAlertsEnabled()) {
+                String caller = (lastIncomingNumber != null && !lastIncomingNumber.isEmpty())
+                        ? lastIncomingNumber : "Номер скрыт / Неизвестно";
+                String timeStr = new SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(new Date());
+
+                StringBuilder html = new StringBuilder();
+                html.append("📲 <b>[").append(TelegramClient.escapeHtml(config.getDeviceName()))
+                        .append(" • Входящий вызов]</b>\n");
+                html.append("<b>Слот:</b> [").append(TelegramClient.escapeHtml(buildSimLabel(config, detectedSlot))).append("]\n");
+                html.append("<b>От кого:</b> <code>").append(TelegramClient.escapeHtml(caller)).append("</code>\n");
+                html.append("<b>Время:</b> ").append(timeStr);
+
+                TelegramClient.sendAsync(context, html.toString(), true, null);
+            }
+
         } else if (TelephonyManager.EXTRA_STATE_OFFHOOK.equals(stateStr)) {
             if (isIncomingRinging) {
                 callAnswered = true; // Call was answered, not a missed call
@@ -65,30 +80,17 @@ public class CallReceiver extends BroadcastReceiver {
             }
 
         } else if (TelephonyManager.EXTRA_STATE_IDLE.equals(stateStr)) {
-            if (isIncomingRinging && !callAnswered) {
+            if (isIncomingRinging && !callAnswered && config.isMissedCallsAlertsEnabled()) {
                 // MISSED CALL DETECTED!
                 long duration = (System.currentTimeMillis() - ringStartTime) / 1000;
                 Log.i(TAG, "Missed call detected from: " + lastIncomingNumber + ", ring duration: " + duration + "s");
-
-                String deviceName = config.getDeviceName();
-                String simTag = (detectedSlot == 1) ? "SIM 2" : "SIM 1";
-                String simName = (detectedSlot == 1) ? config.getSim2Name() : config.getSim1Name();
-                String simNumber = (detectedSlot == 1) ? config.getSim2Number() : config.getSim1Number();
-
-                StringBuilder simLabel = new StringBuilder(simTag);
-                if (simName != null && !simName.trim().isEmpty()) {
-                    simLabel.append(" • ").append(simName.trim());
-                }
-                if (simNumber != null && !simNumber.trim().isEmpty()) {
-                    simLabel.append(" | ").append(simNumber.trim());
-                }
 
                 String caller = (lastIncomingNumber != null && !lastIncomingNumber.isEmpty()) ? lastIncomingNumber : "Номер скрыт / Неизвестно";
                 String timeStr = new SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(new Date());
 
                 StringBuilder html = new StringBuilder();
-                html.append("📞 <b>[").append(TelegramClient.escapeHtml(deviceName)).append(" • Пропущенный вызов]</b>\n");
-                html.append("<b>Слот:</b> [").append(TelegramClient.escapeHtml(simLabel.toString())).append("]\n");
+                html.append("📞 <b>[").append(TelegramClient.escapeHtml(config.getDeviceName())).append(" • Пропущенный вызов]</b>\n");
+                html.append("<b>Слот:</b> [").append(TelegramClient.escapeHtml(buildSimLabel(config, detectedSlot))).append("]\n");
                 html.append("<b>От кого:</b> <code>").append(TelegramClient.escapeHtml(caller)).append("</code>\n");
                 html.append("<b>Время:</b> ").append(timeStr);
 
@@ -100,6 +102,21 @@ public class CallReceiver extends BroadcastReceiver {
             callAnswered = false;
             lastIncomingNumber = null;
         }
+    }
+
+    private String buildSimLabel(ConfigManager config, int slot) {
+        String simTag = (slot == 1) ? "SIM 2" : "SIM 1";
+        String simName = (slot == 1) ? config.getSim2Name() : config.getSim1Name();
+        String simNumber = (slot == 1) ? config.getSim2Number() : config.getSim1Number();
+
+        StringBuilder simLabel = new StringBuilder(simTag);
+        if (simName != null && !simName.trim().isEmpty()) {
+            simLabel.append(" • ").append(simName.trim());
+        }
+        if (simNumber != null && !simNumber.trim().isEmpty()) {
+            simLabel.append(" | ").append(simNumber.trim());
+        }
+        return simLabel.toString();
     }
 
     private int detectSimSlot(Context context, Bundle bundle) {

@@ -29,6 +29,7 @@ public class ConfigManager {
     private static final String KEY_CHARGING_ALERTS = "key_charging_alerts";
     private static final String KEY_BATTERY_LOW_ALERTS = "key_battery_low_alerts";
     private static final String KEY_MISSED_CALLS_ALERTS = "key_missed_calls_alerts";
+    private static final String KEY_INCOMING_CALLS_ALERTS = "key_incoming_calls_alerts";
     private static final String KEY_USSD_ALERTS = "key_ussd_alerts";
     private static final String KEY_LAST_UPDATE_OFFSET = "key_last_update_offset";
     private static final String KEY_PERMISSION_PROMPT_SHOWN = "key_permission_prompt_shown";
@@ -49,7 +50,15 @@ public class ConfigManager {
     }
 
     public void setBotToken(String token) {
-        prefs.edit().putString(KEY_BOT_TOKEN, token != null ? token.trim() : "").apply();
+        String normalized = token != null ? token.trim() : "";
+        String previous = getBotToken();
+        SharedPreferences.Editor editor = prefs.edit().putString(KEY_BOT_TOKEN, normalized);
+        if (!normalized.equals(previous)) {
+            // A different bot means different update_id sequence: reset the polling
+            // offset, otherwise every update of the new bot would be filtered out.
+            editor.putLong(KEY_LAST_UPDATE_OFFSET, 0L);
+        }
+        editor.apply();
     }
 
     public String getChatId() {
@@ -205,6 +214,14 @@ public class ConfigManager {
 
     public void setMissedCallsAlertsEnabled(boolean enabled) {
         prefs.edit().putBoolean(KEY_MISSED_CALLS_ALERTS, enabled).apply();
+    }
+
+    public boolean isIncomingCallsAlertsEnabled() {
+        return prefs.getBoolean(KEY_INCOMING_CALLS_ALERTS, true);
+    }
+
+    public void setIncomingCallsAlertsEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_INCOMING_CALLS_ALERTS, enabled).apply();
     }
 
     public boolean isUssdAlertsEnabled() {

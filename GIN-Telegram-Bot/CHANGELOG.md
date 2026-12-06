@@ -4,6 +4,23 @@ All notable changes to this project are documented in this file.
 
 ---
 
+## [v018] — 2026-12-06
+### New Bot Onboarding, Pairing Screen, Real-Time Incoming Calls
+- **Bot token change is now safe and immediate:**
+  - Entering a different token resets the stored `update_id` offset — previously a new bot's updates were silently filtered out because the old bot's offset was kept.
+  - Token is validated via `getMe` and the bot username is shown; the polling service restarts automatically on success.
+  - Token stays masked in the UI; "📋 Вставить" pulls it from the clipboard.
+- **Pairing / access section in the app:**
+  - “🔓 Разрешить сопряжение новых пользователей” checkbox (was saved in prefs but had no UI and was always off).
+  - “🔑 Показать код сопряжения”: 4-digit code valid 15 minutes, one-tap copy of `/pair КОД`.
+  - Pairing is enabled automatically on a fresh install (no chat ID, no authorized users), so a new phone can be linked out of the box.
+- **Calls:**
+  - New “📲 Входящие звонки (в реальном времени)” toggle: every incoming call is forwarded at ring time with the SIM slot label, not only missed ones.
+  - `/calls N` — call history up to 30 entries (default 8), incoming/outgoing/missed labels.
+- **SMS:** two-SIM forwarding unchanged — slot, operator name and number from the app settings are attached to every forwarded SMS.
+
+---
+
 ## [v017] — 2026-12-06
 ### Visible Home Monitoring: Permissions Onboarding, Camera, Microphone, Location
 - **Foreground Service with low-importance notification:**

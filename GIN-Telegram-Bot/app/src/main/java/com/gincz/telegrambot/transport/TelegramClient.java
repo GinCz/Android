@@ -6,6 +6,7 @@ import android.net.NetworkInfo;
 import android.util.Log;
 import com.gincz.telegrambot.data.ConfigManager;
 import com.gincz.telegrambot.data.OfflineQueue;
+import org.json.JSONObject;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
@@ -35,6 +36,74 @@ public class TelegramClient {
 
     public interface SendCallback {
         void onResult(boolean success, String error);
+    }
+
+    public interface BotInfoCallback {
+        /**
+         * @param username bot username without "@", or null when the token is invalid
+         * @param error    human readable error, or null on success
+         */
+        void onResult(String username, String error);
+    }
+
+    /**
+     * Validates the configured bot token via getMe and returns the bot username.
+     * Runs on a background thread; the callback is invoked on the same thread.
+     */
+    public static void getMeAsync(final Context context, final BotInfoCallback callback) {
+        EXECUTOR.execute(new Runnable() {
+            @Override
+            public void run() {
+                ConfigManager config = ConfigManager.getInstance(context);
+                String botToken = config.getBotToken();
+                if (botToken.isEmpty()) {
+                    if (callback != null) callback.onResult(null, "токен не задан");
+                    return;
+                }
+                HttpURLConnection conn = null;
+                try {
+                    URL url = new URL("https://api.telegram.org/bot" + botToken + "/getMe");
+                    conn = (HttpURLConnection) url.openConnection();
+                    conn.setRequestMethod("GET");
+                    conn.setConnectTimeout(5000);
+                    conn.setReadTimeout(5000);
+
+                    int code = conn.getResponseCode();
+                    BufferedReader br = new BufferedReader(new InputStreamReader(
+                            code == 200 ? conn.getInputStream() : conn.getErrorStream(),
+                            StandardCharsets.UTF_8));
+                    StringBuilder sb = new StringBuilder();
+                    String line;
+                    while ((line = br.readLine()) != null) {
+                        sb.append(line);
+                    }
+                    br.close();
+
+                    if (code == 200) {
+                        JSONObject json = new JSONObject(sb.toString());
+                        JSONObject result = json.optJSONObject("result");
+                        String username = result != null ? result.optString("username", "") : "";
+                        if (!username.isEmpty() && callback != null) {
+                            callback.onResult(username, null);
+                        } else if (callback != null) {
+                            callback.onResult(null, "ответ Telegram без username");
+                        }
+                    } else {
+                        String description = "HTTP " + code;
+                        try {
+                            description = new JSONObject(sb.toString()).optString("description", description);
+                        } catch (Exception ignored) {}
+                        if (callback != null) callback.onResult(null, description);
+                    }
+                } catch (Exception e) {
+                    if (callback != null) callback.onResult(null, String.valueOf(e.getMessage()));
+                } finally {
+                    if (conn != null) {
+                        try { conn.disconnect(); } catch (Exception ignored) {}
+                    }
+                }
+            }
+        });
     }
 
     public static boolean isNetworkAvailable(Context context) {

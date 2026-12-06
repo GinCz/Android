@@ -68,7 +68,10 @@ public class MainActivity extends Activity {
     private CheckBox cbChargingStatus;
     private CheckBox cbBatteryLow;
     private CheckBox cbMissedCalls;
+    private CheckBox cbIncomingCalls;
     private CheckBox cbUssdMessages;
+    private CheckBox cbPairingAllowed;
+    private Button btnPairingCode;
     private TextView tvQueueStatus;
 
     @Override
@@ -173,7 +176,10 @@ public class MainActivity extends Activity {
         cbChargingStatus = findViewById(R.id.cb_charging_status);
         cbBatteryLow = findViewById(R.id.cb_battery_low);
         cbMissedCalls = findViewById(R.id.cb_missed_calls);
+        cbIncomingCalls = findViewById(R.id.cb_incoming_calls);
         cbUssdMessages = findViewById(R.id.cb_ussd_messages);
+        cbPairingAllowed = findViewById(R.id.cb_pairing_allowed);
+        btnPairingCode = findViewById(R.id.btn_pairing_code);
         tvQueueStatus = findViewById(R.id.tv_queue_status);
 
         if (btnToggleService != null) {
@@ -223,6 +229,33 @@ public class MainActivity extends Activity {
             });
         }
 
+        if (cbIncomingCalls != null) {
+            cbIncomingCalls.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+                @Override
+                public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                    ConfigManager.getInstance(MainActivity.this).setIncomingCallsAlertsEnabled(isChecked);
+                }
+            });
+        }
+
+        if (cbPairingAllowed != null) {
+            cbPairingAllowed.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+                @Override
+                public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                    ConfigManager.getInstance(MainActivity.this).setPairingAllowed(isChecked);
+                }
+            });
+        }
+
+        if (btnPairingCode != null) {
+            btnPairingCode.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    showPairingCodeDialog();
+                }
+            });
+        }
+
         if (cbUssdMessages != null) {
             cbUssdMessages.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
                 @Override
@@ -248,6 +281,7 @@ public class MainActivity extends Activity {
         });
 
         loadSettings();
+        ensurePairingOnFreshInstall();
         ensurePermissionsOnboarding();
 
         Button btnAllPermissions = findViewById(R.id.btn_all_permissions);
@@ -345,7 +379,9 @@ public class MainActivity extends Activity {
         if (cbChargingStatus != null) cbChargingStatus.setChecked(config.isChargingAlertsEnabled());
         if (cbBatteryLow != null) cbBatteryLow.setChecked(config.isBatteryLowAlertsEnabled());
         if (cbMissedCalls != null) cbMissedCalls.setChecked(config.isMissedCallsAlertsEnabled());
+        if (cbIncomingCalls != null) cbIncomingCalls.setChecked(config.isIncomingCallsAlertsEnabled());
         if (cbUssdMessages != null) cbUssdMessages.setChecked(config.isUssdAlertsEnabled());
+        if (cbPairingAllowed != null) cbPairingAllowed.setChecked(config.isPairingAllowed());
         updateServiceStateUi(isActive);
     }
 
@@ -354,7 +390,9 @@ public class MainActivity extends Activity {
         if (cbChargingStatus != null) config.setChargingAlertsEnabled(cbChargingStatus.isChecked());
         if (cbBatteryLow != null) config.setBatteryLowAlertsEnabled(cbBatteryLow.isChecked());
         if (cbMissedCalls != null) config.setMissedCallsAlertsEnabled(cbMissedCalls.isChecked());
+        if (cbIncomingCalls != null) config.setIncomingCallsAlertsEnabled(cbIncomingCalls.isChecked());
         if (cbUssdMessages != null) config.setUssdAlertsEnabled(cbUssdMessages.isChecked());
+        if (cbPairingAllowed != null) config.setPairingAllowed(cbPairingAllowed.isChecked());
 
         if (config.isServiceActive()) {
             HeartbeatManager.scheduleNext(this);
@@ -546,11 +584,97 @@ public class MainActivity extends Activity {
                 new OnFieldSavedListener() {
                     @Override
                     public void onSaved(String value) {
+                        String previous = config.getBotToken();
                         config.setBotToken(value);
                         updateMaskedTokenDisplay();
-                        Toast.makeText(MainActivity.this, "Токен бота сохранен!", Toast.LENGTH_SHORT).show();
+                        if (!value.isEmpty() && !value.equals(previous)) {
+                            validateTokenAndRestart();
+                        } else if (value.isEmpty()) {
+                            Toast.makeText(MainActivity.this, "Токен очищен", Toast.LENGTH_SHORT).show();
+                            TelegramPollingService.stop(MainActivity.this);
+                        }
                     }
                 });
+    }
+
+    private void validateTokenAndRestart() {
+        final ConfigManager config = ConfigManager.getInstance(this);
+        if (config.getBotToken().isEmpty()) {
+            Toast.makeText(this, "Токен бота не задан", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Toast.makeText(this, "Проверяю токен бота...", Toast.LENGTH_SHORT).show();
+        TelegramClient.getMeAsync(this, new TelegramClient.BotInfoCallback() {
+            @Override
+            public void onResult(final String username, final String error) {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (username != null) {
+                            Toast.makeText(MainActivity.this,
+                                    "✅ Токен верный: @" + username, Toast.LENGTH_LONG).show();
+                            // Restart polling so the new bot starts receiving commands
+                            if (config.isServiceActive()) {
+                                TelegramPollingService.stop(MainActivity.this);
+                                TelegramPollingService.start(MainActivity.this);
+                            }
+                        } else {
+                            Toast.makeText(MainActivity.this,
+                                    "⚠️ Токен не принят Telegram: " + error, Toast.LENGTH_LONG).show();
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    private void ensurePairingOnFreshInstall() {
+        try {
+            ConfigManager config = ConfigManager.getInstance(this);
+            AccessManager access = AccessManager.getInstance(this);
+            boolean freshInstall = config.getChatId().isEmpty() && access.getAuthorizedUsers().isEmpty();
+            if (freshInstall && !config.isPairingAllowed()) {
+                config.setPairingAllowed(true);
+                if (cbPairingAllowed != null) cbPairingAllowed.setChecked(true);
+                Toast.makeText(this,
+                        "Первый запуск: сопряжение включено. Нажмите «Показать код сопряжения» и отправьте боту /pair КОД",
+                        Toast.LENGTH_LONG).show();
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void showPairingCodeDialog() {
+        final ConfigManager config = ConfigManager.getInstance(this);
+        config.setPairingAllowed(true);
+        if (cbPairingAllowed != null) cbPairingAllowed.setChecked(true);
+
+        AccessManager access = AccessManager.getInstance(this);
+        final String code = access.getActivePairingCode();
+
+        StringBuilder message = new StringBuilder();
+        message.append("Введите этот код в Telegram-боте:\n\n");
+        message.append("/pair ").append(code).append("\n\n");
+        message.append("Код действует 15 минут. Сопряжение новых пользователей включено.");
+
+        new AlertDialog.Builder(this)
+                .setTitle("🔑 Код сопряжения")
+                .setMessage(message.toString())
+                .setPositiveButton("📋 Скопировать", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        try {
+                            android.content.ClipboardManager cb =
+                                    (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                            if (cb != null) {
+                                cb.setPrimaryClip(android.content.ClipData.newPlainText("/pair " + code, "/pair " + code));
+                                Toast.makeText(MainActivity.this,
+                                        "Команда /pair скопирована — отправьте её боту", Toast.LENGTH_SHORT).show();
+                            }
+                        } catch (Exception ignored) {}
+                    }
+                })
+                .setNegativeButton("Закрыть", null)
+                .show();
     }
 
     private void updateServiceAndQueueStatus() {

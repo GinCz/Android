@@ -1,12 +1,20 @@
 # 📋 Project Plan — GIN-Telegram-Bot
 
 > **Project:** GIN-Telegram-Bot (Android 5.0+ / minSdk 21)  
-> **Current Version:** `v017`  
+> **Current Version:** `v018`  
 > **Updated:** 2026-12-06
 
 ---
 
-## ✅ Implemented in `v017`
+## ✅ Implemented in `v018`
+
+### Setup on a new phone / with a new bot
+- **Bot token in the app:** masked field + “✏️ Изменить”, clipboard paste, `getMe` validation showing `@username`, automatic service restart. Changing the bot resets the `update_id` offset, so the new bot works immediately.
+- **Pairing screen:** “🔓 Разрешить сопряжение” + “🔑 Показать код сопряжения” (4 digits, 15 minutes, one-tap copy of `/pair КОД`). Enabled automatically on a fresh install.
+- **Two-SIM SMS:** every forwarded SMS carries the slot (`SIM 1` / `SIM 2`) plus the operator name and number configured in the app.
+- **Incoming calls:** real-time alert for every incoming call (toggle) and a separate missed-call alert, both with the SIM slot label.
+- **Call history:** `/calls N` up to 30 entries with incoming/outgoing/missed labels.
+- **Power and app events:** charger connect/disconnect, low battery, USSD, notification forwarding from the selected apps — all toggles on the main screen.
 
 ### Visible home monitoring
 - **Foreground service** (`TelegramPollingService`): `startForeground` + channel `gin_tg_bot_service` with `IMPORTANCE_MIN`. No sound, no heads-up banner, one collapsed line. The text switches to “📷 Съёмка…”, “🎥 Запись видео…”, “🎤 Запись звука…” while a capture is running.

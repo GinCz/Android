@@ -318,8 +318,10 @@ public class TelegramPollingService extends Service {
                 TelegramClient.sendMessageToChat(this, String.valueOf(chatId), "⏹️ Воспроизведение остановлено", null, false);
             } else if (text.equalsIgnoreCase("/sms")) {
                 TelegramClient.sendMessageToChat(this, String.valueOf(chatId), buildRecentSmsHtml(5), getKeyboardJson(), false);
-            } else if (text.equalsIgnoreCase("/calls")) {
-                TelegramClient.sendMessageToChat(this, String.valueOf(chatId), buildRecentCallsHtml(8), getKeyboardJson(), false);
+            } else if (text.toLowerCase(Locale.ROOT).startsWith("/calls")) {
+                int limit = text.length() > "/calls".length()
+                        ? parseSeconds(text, 8, 30) : 8;
+                TelegramClient.sendMessageToChat(this, String.valueOf(chatId), buildRecentCallsHtml(limit), getKeyboardJson(), false);
             } else if (text.equalsIgnoreCase("/ring")) {
                 media.playFindPhoneBeep();
                 TelegramClient.sendMessageToChat(this, String.valueOf(chatId), "🔔 Звуковой сигнал поиска отправлен на устройство", null, false);
@@ -379,7 +381,7 @@ public class TelegramPollingService extends Service {
                         "/mute — Выключить звук\n\n" +
                         "📱 <b>Устройство и журнал:</b>\n" +
                         "/sms — Последние 5 SMS\n" +
-                        "/calls — Последние 8 звонков\n" +
+                        "/calls — Последние 8 звонков (<code>/calls 20</code> — до 30)\n" +
                         "/ring — Подать звуковой сигнал (поиск телефона)\n" +
                         "/status — Текущий статус устройства\n" +
                         "/menu — Панель интерактивных кнопок\n" +
