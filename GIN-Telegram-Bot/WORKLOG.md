@@ -42,6 +42,12 @@
 ## [2026-11-28] Release v012 — Duplex Remote Control Engine
 - Implemented full Duplex Remote Control Engine (media, audio, PIN pairing, and remote device commands via Telegram).
 
+## [2026-12-06] Release v020 - Any Letter or Digit Opens the Menu
+- **Request:** after installing, there was no obvious way to summon the inline button panel.
+- **Change:** `TelegramPollingService` falls through to `sendControlMenu()` for any text that is not a command, and for unknown `/commands` (with a note). `/help` now includes the keyboard too.
+- **Files:** `service/TelegramPollingService.java`, `app/build.gradle.kts` (v020 / versionCode 20), `gin_telegram_bot_version.json`, `CHANGELOG.md`, `PLAN.md`, `README.md`.
+- **Verification:** rebuilt on DE-222, versionCode 20 via `aapt2`, signature unchanged, published with SHA-256 parity.
+
 ## [2026-12-06] Release v019 - First Pairing Sets Notification Target
 - **Gap found while reviewing the new-phone flow:** `TelegramClient.sendAsync()` sends to `ConfigManager.getChatId()`, which is empty on a fresh install. After pairing, forwarded SMS/calls/battery events were only queued offline and never delivered.
 - **Fix:** `TelegramPollingService.handlePairCommand()` now stores the paired chat as `chat_id` when none is configured. Setup on a new phone = token → `/pair КОД` → forwarding works.

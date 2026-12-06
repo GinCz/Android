@@ -394,8 +394,20 @@ public class TelegramPollingService extends Service {
                         "/torch — Фонарь вкл/выкл (<code>/torch on|off</code>)\n" +
                         "/location — Геолокация устройства\n" +
                         "/contacts [имя] — Список контактов (до 25)\n" +
-                        "/say текст — Озвучить фразу вслух";
-                TelegramClient.sendMessageToChat(this, String.valueOf(chatId), help, null, false);
+                        "/say текст — Озвучить фразу вслух\n\n" +
+                        "💡 Любая буква или цифра без команды — снова открыть панель кнопок.";
+                TelegramClient.sendMessageToChat(this, String.valueOf(chatId), help, getKeyboardJson(), false);
+            } else {
+                // Any plain letter or digit (and any unknown command) opens the full menu,
+                // so the buttons are always one keystroke away.
+                String menuText = "🎮 <b>Панель управления устройством</b>\n" +
+                        "Устройство: <b>" + TelegramClient.escapeHtml(config.getDeviceName()) + "</b>\n\n" +
+                        "Все функции доступны кнопками ниже. Отправьте любую букву или цифру, " +
+                        "чтобы открыть это меню снова.";
+                if (text.startsWith("/")) {
+                    menuText = "❓ Неизвестная команда: <code>" + TelegramClient.escapeHtml(text) + "</code>\n\n" + menuText;
+                }
+                sendControlMenu(chatId, menuText);
             }
         } catch (Exception e) {
             Log.e(TAG, "Error handling incoming message: " + e.getMessage());

@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file.
 
 ---
 
+## [v020] — 2026-12-06
+### Any Letter or Digit Opens the Control Menu
+- Sending any plain character (`1`, `a`, `.`, a word) that is not a command replies with the full inline control panel.
+- Unknown slash commands also answer with the panel plus a “Неизвестная команда” note.
+- `/help` is now sent together with the button keyboard.
+- No new permissions, no behaviour change for existing commands.
+
+---
+
 ## [v019] — 2026-12-06
 ### First Pairing Sets the Notification Target
 - After a successful `/pair КОД` on a fresh install, the paired chat is stored as the primary `chat_id` automatically.
