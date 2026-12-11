@@ -7,6 +7,13 @@
 
 ---
 
+## Version v055 (Code 55) — Wallpaper categories and history
+* 2026-12-11. `WallpaperManager.kt` now cancels the previous request when the category changes and retains the selection across launches.
+* Live Wallhaven requests for all ten tags returned accessible 4K-or-higher images. The app uses shared image history across categories and only restores a cached image from the selected mode if a refresh fails.
+* No Android TV device was connected to the build server for UI verification.
+* Built on DE-222 with `safe_build`. `aapt` confirmed version code 55, and `apksigner` verified the same signing certificate as v054. There are no unit test sources.
+* Verified the OTA manifest and complete download from `cinema.gincz.com`, and checked the bytes in Samba and MEGA. v054 remains available for rollback.
+
 ## 📦 Version v054 (Code: 54) — Adaptive Seconds Mode for Header Clock (-10% Font Size, 2x Smaller Margins) & Updated Dimming Scale (20% Default, 30%, 50%)
 * **Release Date:** 2026-11-29 20:56 CET
 * **Build Node:** Server DE-222 (OpenJDK 17, Android SDK 35, Gradle 8.9)

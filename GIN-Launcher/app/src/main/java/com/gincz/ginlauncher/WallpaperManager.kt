@@ -1,9 +1,6 @@
 package com.gincz.ginlauncher
 
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
 import android.content.Context
-import android.content.SharedPreferences
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -14,20 +11,34 @@ import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.Shader
 import android.graphics.drawable.BitmapDrawable
+import android.util.AtomicFile
+import android.util.Log
 import android.widget.ImageView
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import okhttp3.Call
+import okhttp3.Callback
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.Response
+import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
-import java.net.HttpURLConnection
-import java.net.URL
-import java.net.URLEncoder
+import java.io.IOException
+import java.security.MessageDigest
 import java.util.Random
+import java.util.concurrent.TimeUnit
+import kotlin.coroutines.resume
 
 class WallpaperManager(
     private val wallpaperBack: ImageView,
@@ -35,10 +46,24 @@ class WallpaperManager(
 ) {
     private var cycleJob: Job? = null
     private val scope = CoroutineScope(Dispatchers.Main)
-    private var isApplying = false
+    private val prefs = wallpaperFront.context.getSharedPreferences("gin_launcher_prefs", Context.MODE_PRIVATE)
+    private val cacheDir = wallpaperFront.context.cacheDir
+    private var displayedCategory: String? = null
+
+    private data class Candidate(val id: String, val url: String, val width: Int)
+    private data class Photo(val bitmap: Bitmap, val bytes: ByteArray, val id: String, val hash: String)
 
     companion object {
-        const val FIVE_HOURS_MILLIS = 5 * 3600 * 1000L // 5 hours wallpaper rotation
+        private const val ROTATION_DELAY = 5 * 60 * 60 * 1000L
+        private const val RETRY_DELAY = 2 * 60 * 1000L
+        private const val MAX_IMAGE_BYTES = 24L * 1024 * 1024
+        private const val HISTORY_KEY = "wp_seen_photos"
+        private const val TAG = "LauncherWallpaper"
+        private val cacheLock = Any()
+        private val client = OkHttpClient.Builder()
+            .callTimeout(12, TimeUnit.SECONDS)
+            .followRedirects(false)
+            .build()
 
         val CATEGORIES = listOf(
             "nature" to "Природа",
@@ -55,73 +80,23 @@ class WallpaperManager(
             "procedural" to "Градиенты (Генеративные)"
         )
 
-        val CATEGORY_KEYWORDS = mapOf(
-            "nature" to "nature landscape mountains",
-            "flowers" to "flowers macro botanical",
-            "space" to "space cosmos nebula galaxy",
-            "earth" to "earth aerial satellite planet",
-            "abstract" to "abstract dark 4k minimal",
-            "naruto" to "naruto anime art",
-            "cities" to "city night architecture skyline",
-            "ocean" to "ocean sea underwater marine",
-            "cars" to "supercar automotive racing",
-            "animals" to "wildlife animals majestic",
-            "random" to "wallpaper 4k landscape"
+        private val categoryTags = mapOf(
+            "nature" to "landscape",
+            "flowers" to "flowers",
+            "space" to "space",
+            "earth" to "Earth",
+            "abstract" to "abstract",
+            "naruto" to "Naruto",
+            "cities" to "cityscape",
+            "ocean" to "ocean",
+            "cars" to "cars",
+            "animals" to "animals"
         )
-
-        // Fallback curated 4K Unsplash direct URLs (?w=3840&q=85)
-        val FALLBACK_4K_URLS = mapOf(
-            "nature" to listOf(
-                "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=3840&q=85",
-                "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=3840&q=85",
-                "https://images.unsplash.com/photo-1426604966848-d7adac402bff?w=3840&q=85",
-                "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=3840&q=85"
-            ),
-            "space" to listOf(
-                "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=3840&q=85",
-                "https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?w=3840&q=85",
-                "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=3840&q=85"
-            ),
-            "flowers" to listOf(
-                "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=3840&q=85",
-                "https://images.unsplash.com/photo-1508610048659-a06b669e3321?w=3840&q=85"
-            ),
-            "earth" to listOf(
-                "https://images.unsplash.com/photo-1614728894747-a83421e2b9c9?w=3840&q=85",
-                "https://images.unsplash.com/photo-1529963183134-61a90db47eaf?w=3840&q=85"
-            ),
-            "abstract" to listOf(
-                "https://images.unsplash.com/photo-1550684848-fac1c5b4e853?w=3840&q=85",
-                "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=3840&q=85"
-            ),
-            "naruto" to (1..10).map { i ->
-                String.format(java.util.Locale.US, "https://gincz.com/wallpapers/naruto/naruto_%02d.jpg", i)
-            },
-            "cities" to listOf(
-                "https://images.unsplash.com/photo-1514565131-fce0801e5785?w=3840&q=85",
-                "https://images.unsplash.com/photo-1477959858617-67f30bc75b82?w=3840&q=85"
-            ),
-            "ocean" to listOf(
-                "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=3840&q=85",
-                "https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=3840&q=85"
-            ),
-            "cars" to listOf(
-                "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?w=3840&q=85",
-                "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=3840&q=85"
-            ),
-            "animals" to listOf(
-                "https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?w=3840&q=85",
-                "https://images.unsplash.com/photo-1534188753412-3e26d0d618d6?w=3840&q=85"
-            )
-        )
-    }
-
-    private fun getPrefs(): SharedPreferences {
-        return wallpaperFront.context.getSharedPreferences("gin_launcher_prefs", Context.MODE_PRIVATE)
     }
 
     fun getCurrentCategory(): String {
-        return getPrefs().getString("wallpaper_category", "space") ?: "space"
+        val saved = prefs.getString("wallpaper_category", "space")
+        return CATEGORIES.firstOrNull { it.first == saved }?.first ?: "space"
     }
 
     fun getCategoryLabel(catKey: String): String {
@@ -129,204 +104,191 @@ class WallpaperManager(
     }
 
     fun setCategory(newCategory: String) {
-        val prefs = getPrefs()
-        prefs.edit()
-            .putString("wallpaper_category", newCategory)
-            .putLong("wp_last_change_time", System.currentTimeMillis())
-            .apply()
-        applyCurrentWallpaper(animate = true)
+        require(CATEGORIES.any { it.first == newCategory })
+        prefs.edit().putString("wallpaper_category", newCategory).apply()
+        startCycling()
     }
 
     fun startCycling() {
-        cycleJob?.cancel()
-        checkAndRotateIfNeeded(animate = false)
-
+        stopCycling()
+        val category = getCurrentCategory()
+        if (displayedCategory != category) clearWallpaper()
         cycleJob = scope.launch {
             while (isActive) {
-                delay(30 * 1000L) // check every 30 seconds
-                val prefs = getPrefs()
-                val lastTime = prefs.getLong("wp_last_change_time", 0L)
-                val now = System.currentTimeMillis()
-                if (now < lastTime || now - lastTime >= FIVE_HOURS_MILLIS) {
-                    advanceToNextWallpaper(animate = true)
-                }
+                delay(refreshWallpaper(category))
             }
         }
     }
 
     fun stopCycling() {
         cycleJob?.cancel()
+        wallpaperFront.animate().cancel()
+        wallpaperFront.alpha = 1f
+        wallpaperBack.setImageDrawable(null)
     }
 
-    private fun checkAndRotateIfNeeded(animate: Boolean) {
-        val prefs = getPrefs()
-        val lastTime = prefs.getLong("wp_last_change_time", 0L)
-        val now = System.currentTimeMillis()
-        if (lastTime == 0L || now < lastTime || now - lastTime >= FIVE_HOURS_MILLIS) {
-            advanceToNextWallpaper(animate = animate)
-        } else {
-            applyCurrentWallpaper(animate = animate)
+    private suspend fun refreshWallpaper(category: String): Long {
+        val width = wallpaperFront.width.takeIf { it > 0 } ?: 1920
+        val height = wallpaperFront.height.takeIf { it > 0 } ?: 1080
+        if (category == "procedural") {
+            val bitmap = withContext(Dispatchers.Default) {
+                generateInfiniteProceduralWallpaper(Random().nextLong(), width, height)
+            }
+            showWallpaper(category, bitmap)
+            return ROTATION_DELAY
+        }
+
+        val history = prefs.getStringSet(HISTORY_KEY, emptySet()).orEmpty()
+        val photo = withContext(Dispatchers.IO) { fetchPhoto(category, history, width, height) }
+        if (photo != null) {
+            val latestHistory = prefs.getStringSet(HISTORY_KEY, emptySet()).orEmpty()
+            if (photo.id in latestHistory || photo.hash in latestHistory) return RETRY_DELAY
+            prefs.edit().putStringSet(HISTORY_KEY, latestHistory + photo.id + photo.hash).apply()
+            showWallpaper(category, photo.bitmap)
+            withContext(Dispatchers.IO) { cachePhoto(category, photo.bytes) }
+            return ROTATION_DELAY
+        }
+
+        if (displayedCategory != category) {
+            val cached = withContext(Dispatchers.IO) {
+                try {
+                    val bytes = synchronized(cacheLock) { cacheFile(category).readFully() }
+                    decodePhoto(bytes, width, height)
+                } catch (_: IOException) {
+                    null
+                }
+            }
+            cached?.let { showWallpaper(category, it) }
+        }
+        return RETRY_DELAY
+    }
+
+    private fun clearWallpaper() {
+        wallpaperFront.setImageDrawable(null)
+        displayedCategory = null
+    }
+
+    private fun showWallpaper(category: String, bitmap: Bitmap) {
+        wallpaperFront.animate().cancel()
+        val previous = wallpaperFront.drawable
+        wallpaperBack.setImageDrawable(previous)
+        wallpaperFront.setImageDrawable(BitmapDrawable(wallpaperFront.resources, bitmap))
+        wallpaperFront.alpha = if (previous == null) 1f else 0f
+        if (previous != null) {
+            wallpaperFront.animate().alpha(1f).setDuration(2200L)
+                .withEndAction { wallpaperBack.setImageDrawable(null) }.start()
+        }
+        displayedCategory = category
+    }
+
+    private suspend fun fetchPhoto(category: String, history: Set<String>, width: Int, height: Int): Photo? {
+        val tags = if (category == "random") categoryTags.values.shuffled() else listOf(categoryTags.getValue(category))
+        var attempts = 0
+        for (tag in tags) {
+            val candidates = search(tag) ?: return null
+            for (candidate in candidates.sortedByDescending { it.width >= 3840 }) {
+                currentCoroutineContext().ensureActive()
+                if (candidate.id in history) continue
+                val url = candidate.url.toHttpUrlOrNull() ?: continue
+                if (!url.isHttps || url.host != "w.wallhaven.cc") continue
+                if (attempts++ >= 5) return null
+                val bytes = readResponse(Request.Builder().url(url).build(), MAX_IMAGE_BYTES) ?: continue
+                val hash = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+                if (hash in history) continue
+                val bitmap = decodePhoto(bytes, width, height) ?: continue
+                return Photo(bitmap, bytes, candidate.id, hash)
+            }
+        }
+        return null
+    }
+
+    private suspend fun search(tag: String): List<Candidate>? {
+        currentCoroutineContext().ensureActive()
+        val url = "https://wallhaven.cc/api/v1/search".toHttpUrl().newBuilder()
+            .addQueryParameter("q", "+$tag")
+            .addQueryParameter("sorting", "random")
+            .addQueryParameter("atleast", "2560x1440")
+            .addQueryParameter("ratios", "16x9")
+            .addQueryParameter("purity", "100")
+            .addQueryParameter("categories", "111")
+            .build()
+        val bytes = readResponse(Request.Builder().url(url).build(), 256 * 1024L) ?: return null
+        return try {
+            val data = JSONObject(bytes.toString(Charsets.UTF_8)).getJSONArray("data")
+            (0 until data.length()).mapNotNull { index ->
+                val item = data.getJSONObject(index)
+                val id = item.optString("id")
+                val path = item.optString("path")
+                if (id.isBlank() || path.isBlank() || item.optString("purity") != "sfw") null
+                else Candidate(id, path, item.optInt("dimension_x"))
+            }
+        } catch (error: JSONException) {
+            Log.w(TAG, "Invalid wallpaper search response", error)
+            null
         }
     }
 
-    private fun advanceToNextWallpaper(animate: Boolean) {
-        val prefs = getPrefs()
-        prefs.edit()
-            .putLong("wp_last_change_time", System.currentTimeMillis())
-            .apply()
-        applyCurrentWallpaper(animate = animate)
-    }
+    private suspend fun readResponse(request: Request, limit: Long): ByteArray? =
+        suspendCancellableCoroutine { continuation ->
+            val call = client.newCall(request)
+            continuation.invokeOnCancellation { call.cancel() }
+            call.enqueue(object : Callback {
+                override fun onFailure(call: Call, e: IOException) {
+                    if (!call.isCanceled()) Log.w(TAG, "Wallpaper request failed for ${request.url.host}", e)
+                    continuation.resume(null)
+                }
 
-    private fun applyCurrentWallpaper(animate: Boolean) {
-        if (isApplying) return
-        isApplying = true
+                override fun onResponse(call: Call, response: Response) {
+                    val bytes = try {
+                        response.use {
+                            val body = it.body
+                            if (!it.isSuccessful || body == null || body.contentLength() > limit) {
+                                null
+                            } else {
+                                val source = body.source()
+                                if (source.request(limit + 1)) null else source.readByteArray()
+                            }
+                        }
+                    } catch (error: IOException) {
+                        if (!call.isCanceled()) Log.w(TAG, "Wallpaper download interrupted", error)
+                        null
+                    }
+                    continuation.resume(bytes)
+                }
+            })
+        }
 
-        val category = getCurrentCategory()
+    private fun cacheFile(category: String) = AtomicFile(File(cacheDir, "wp_verified_$category"))
 
-        scope.launch {
+    private suspend fun cachePhoto(category: String, bytes: ByteArray) {
+        val context = currentCoroutineContext()
+        synchronized(cacheLock) {
+            context.ensureActive()
+            val file = cacheFile(category)
             try {
-                val width = if (wallpaperFront.width > 0) wallpaperFront.width else 1920
-                val height = if (wallpaperFront.height > 0) wallpaperFront.height else 1080
-
-                val bitmap = if (category == "procedural") {
-                    withContext(Dispatchers.Default) {
-                        val seed = System.currentTimeMillis() xor 0x5DEECE66DL
-                        generateInfiniteProceduralWallpaper(seed, width, height)
-                    }
-                } else {
-                    // Fetch dynamic fresh 4K wallpaper by keyword from Wallhaven API
-                    fetchDynamic4KWallpaper(category, width, height) ?: withContext(Dispatchers.Default) {
-                        val seed = System.currentTimeMillis()
-                        generateInfiniteProceduralWallpaper(seed, width, height)
-                    }
-                }
-
-                val drawable = BitmapDrawable(wallpaperFront.resources, bitmap)
-
-                if (!animate || wallpaperFront.drawable == null) {
-                    wallpaperFront.setImageDrawable(drawable)
-                    wallpaperFront.alpha = 1.0f
-                    wallpaperBack.setImageDrawable(null)
-                    return@launch
-                }
-
-                // Smooth 2.2-second cinematic crossfade
-                wallpaperBack.setImageDrawable(wallpaperFront.drawable)
-                wallpaperBack.alpha = 1.0f
-
-                wallpaperFront.setImageDrawable(drawable)
-                wallpaperFront.alpha = 0.0f
-                wallpaperFront.animate()
-                    .alpha(1.0f)
-                    .setDuration(2200L)
-                    .setListener(object : AnimatorListenerAdapter() {
-                        override fun onAnimationEnd(animation: Animator) {
-                            wallpaperBack.setImageDrawable(null)
-                        }
-                    })
-                    .start()
-            } finally {
-                isApplying = false
-            }
-        }
-    }
-
-    /**
-     * Dynamically queries the free Wallhaven API for random 4K Ultra HD (3840x2160) wallpapers
-     * by category keyword without repeating.
-     */
-    private suspend fun fetchDynamic4KWallpaper(category: String, reqW: Int, reqH: Int): Bitmap? {
-        return withContext(Dispatchers.IO) {
-            val keyword = CATEGORY_KEYWORDS[category] ?: "wallpaper 4k"
-            val queryUrl = try {
-                "https://wallhaven.cc/api/v1/search?q=" +
-                        URLEncoder.encode(keyword, "UTF-8") +
-                        "&sorting=random&resolutions=3840x2160,2560x1440&ratios=16x9&purity=100"
-            } catch (_: Exception) {
-                ""
-            }
-
-            var chosenImageUrl: String? = null
-
-            // 1. Query Wallhaven API for a fresh random list of 4K wallpapers
-            if (queryUrl.isNotEmpty()) {
+                val output = file.startWrite()
                 try {
-                    val conn = URL(queryUrl).openConnection() as HttpURLConnection
-                    conn.connectTimeout = 7000
-                    conn.readTimeout = 9000
-                    conn.setRequestProperty(
-                        "User-Agent",
-                        "Mozilla/5.0 (Linux; Android 11; GIN-Launcher) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 TV Safari/537.36"
-                    )
-
-                    if (conn.responseCode in 200..299) {
-                        val jsonStr = conn.inputStream.use { it.bufferedReader().readText() }
-                        val root = JSONObject(jsonStr)
-                        val dataArr = root.optJSONArray("data")
-                        if (dataArr != null && dataArr.length() > 0) {
-                            val randIdx = (Math.random() * dataArr.length()).toInt()
-                            val item = dataArr.optJSONObject(randIdx)
-                            chosenImageUrl = item?.optString("path")
-                        }
-                    }
-                } catch (_: Exception) {}
+                    output.write(bytes)
+                    file.finishWrite(output)
+                } catch (error: IOException) {
+                    file.failWrite(output)
+                    throw error
+                }
+            } catch (error: IOException) {
+                Log.w(TAG, "Could not cache wallpaper for $category", error)
             }
-
-            // 2. If Wallhaven API failed, pick from curated high-res 4K fallbacks
-            if (chosenImageUrl.isNullOrEmpty()) {
-                val pool = FALLBACK_4K_URLS[category] ?: FALLBACK_4K_URLS["nature"]!!
-                val randIdx = (Math.random() * pool.size).toInt()
-                chosenImageUrl = pool[randIdx]
-            }
-
-            // 3. Download the 4K image and decode with memory-safe inSampleSize
-            val downloadedBitmap = downloadAndDecodeBitmap(chosenImageUrl, category, reqW, reqH)
-            downloadedBitmap ?: loadFromCache(category)
         }
     }
 
-    private fun downloadAndDecodeBitmap(imageUrl: String, category: String, reqW: Int, reqH: Int): Bitmap? {
-        return try {
-            val conn = URL(imageUrl).openConnection() as HttpURLConnection
-            conn.connectTimeout = 8000
-            conn.readTimeout = 14000
-            conn.instanceFollowRedirects = true
-            conn.setRequestProperty(
-                "User-Agent",
-                "Mozilla/5.0 (Linux; Android 11; GIN-Launcher) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 TV Safari/537.36"
-            )
-
-            if (conn.responseCode in 200..299) {
-                val bytes = conn.inputStream.use { it.readBytes() }
-                try {
-                    val cacheFile = File(wallpaperFront.context.cacheDir, "wp_live_${category}.jpg")
-                    cacheFile.writeBytes(bytes)
-                } catch (_: Exception) {}
-
-                val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
-                options.inSampleSize = calculateInSampleSize(options, reqW, reqH)
-                options.inJustDecodeBounds = false
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
-            } else {
-                null
-            }
-        } catch (_: Exception) {
-            null
-        }
-    }
-
-    private fun loadFromCache(category: String): Bitmap? {
-        return try {
-            val specific = File(wallpaperFront.context.cacheDir, "wp_live_${category}.jpg")
-            if (specific.exists()) {
-                BitmapFactory.decodeFile(specific.absolutePath)
-            } else {
-                null
-            }
-        } catch (_: Exception) {
-            null
-        }
+    private fun decodePhoto(bytes: ByteArray, width: Int, height: Int): Bitmap? {
+        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+        if (options.outWidth < 2560 || options.outHeight < 1440 ||
+            options.outWidth.toLong() * 9 != options.outHeight.toLong() * 16
+        ) return null
+        options.inSampleSize = calculateInSampleSize(options, width.coerceAtMost(3840), height.coerceAtMost(2160))
+        options.inJustDecodeBounds = false
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
     }
 
     private fun calculateInSampleSize(options: BitmapFactory.Options, reqWidth: Int, reqHeight: Int): Int {

@@ -263,7 +263,7 @@ class MainActivity : AppCompatActivity() {
         btnInpClose.setOnClickListener { closeInputsSidePanel() }
         sidePanelDimmer.setOnClickListener { closeInputsSidePanel() }
 
-        // Procedural wallpapers (Linux Mint / Windows Vista Dark, rotates every 3h, 0 bytes disk cache)
+        // Category-based wallpapers and optional procedural gradients.
         wallpaperManager = WallpaperManager(
             wallpaperBack = findViewById(R.id.wallpaperBack),
             wallpaperFront = findViewById(R.id.wallpaperFront)

@@ -4,6 +4,11 @@ All notable updates, fixes, and architectural evolutions for **GIN-TV-Launcher**
 
 ---
 
+### [v055] - 2026-12-11
+* Wallpaper selection cancels the previous request and keeps the selected category after restart.
+* Wallhaven searches use exact tags and safe 16:9 images at 2560×1440 or higher, with 4K preferred.
+* Shown image IDs and SHA-256 hashes are saved across sessions. Failed refreshes retry after two minutes and can only restore the last verified wallpaper for that mode.
+
 ### [v054] - 2026-11-29
 * **fix(top-bar-clock-seconds-layout):** Resolved top bar button crowding when seconds clock format (`HH:mm:ss`) is selected:
   * Automatically reduced clock font size by 10% (from 32sp to 28.8sp) in seconds mode to maintain optimal character proportion and legibility.

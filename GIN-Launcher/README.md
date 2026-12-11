@@ -4,12 +4,12 @@
 
 ![Platform](https://img.shields.io/badge/Platform-Android%206.0+%20%7C%20Smart%20TV%20%7C%20Google%20TV-3DDC84?logo=android&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-Leanback%20D--Pad%20Optimized%2060%20FPS-00E5FF)
-![Release](https://img.shields.io/badge/Release-v054-brightgreen)
+![Release](https://img.shields.io/badge/Release-v055-brightgreen)
 ![Architecture](https://img.shields.io/badge/Architecture-Kotlin%20%7C%20Coroutines%20%7C%20OkHttp%20%7C%20Shaders-orange)
 
 **Ultra-fast, ad-free, and resource-efficient open-source launcher engineered specifically for Android TV boxes, Google TV, FireTV, and Smart TVs (MediaTek, Vestel, Xiaomi, TCL, Sony, Nvidia Shield). Sub-25MB RAM footprint, instant 60 FPS D-pad navigation, Wallhaven 4K dynamic wallpapers, infinite procedural ambient themes, OLED living screensaver, IPv4-first updater, adaptive seconds clock layout, and native hardware TV inputs.**
 
-[⬇️ **Download Latest Release (v054)**](#-quick-download--latest-release-v054) • [🖼️ Screenshots](#-screenshots--ui-showcase) • [✨ Key Features](#-key-features) • [📜 Changelog](docs/CHANGELOG.md) • [🪵 Worklog](docs/WORKLOG.md) • [🛠️ Build Instructions](#️-building-from-source)
+[⬇️ **Download Latest Release (v055)**](#-quick-download--latest-release-v055) • [🖼️ Screenshots](#-screenshots--ui-showcase) • [✨ Key Features](#-key-features) • [📜 Changelog](docs/CHANGELOG.md) • [🪵 Worklog](docs/WORKLOG.md) • [🛠️ Build Instructions](#️-building-from-source)
 
 </div>
 
@@ -49,21 +49,21 @@
 
 ---
 
-## 🚀 Quick Download & Latest Release (v054)
+## 🚀 Quick Download & Latest Release (v055)
 
 <div align="center">
 
-### 📺 [⬇️ Download GIN-TV-Launcher_v054.apk (Direct High-Speed CDN)](https://gincz.com/GIN-TV-Launcher_v054.apk)
+### 📺 [⬇️ Download GIN-TV-Launcher_v055.apk](GIN-TV-Launcher_v055.apk)
 *Production Signed APK (5.6 MB) • Standalone Release • Android 6.0+ (API 23–35)*
 
 | Release File | Version | Code | SHA-256 Cryptographic Checksum | Target Platform |
 | :--- | :---: | :---: | :--- | :---: |
-| **[GIN-TV-Launcher_v054.apk](GIN-TV-Launcher_v054.apk)** | `v054` | `54` | `c349fe913d86e0327c7989d19b464ed24cf03320be1f42da96bcc4104b37ad0c` | Android TV / Google TV (API 23–35) |
+| **[GIN-TV-Launcher_v055.apk](GIN-TV-Launcher_v055.apk)** | `v055` | `55` | `b6a12ed912ef96d03c7c152ae736a6c97b3ce463d7ef5013afc3c4947cd1194d` | Android TV / Google TV (API 23–35) |
 
 </div>
 
 > [!NOTE]
-> **Single Active Release Policy:** Only strictly the single latest production release (`GIN-TV-Launcher_v054.apk`) is retained in the repository to keep the repository lightweight, deterministic, and clean.
+> **Single Active Release Policy:** The repository retains the latest production APK. Previous releases are available in Git history.
 
 ---
 
@@ -88,9 +88,9 @@
 * **`[ ⚙ ]` Control Center Dialog:** Comprehensive settings dialog for wallpapers, screensaver timeouts, dimming levels, DNS ad-filtering, clock formats, and package visibility.
 
 ### 3. 🖼️ Wallhaven 4K Dynamic Wallpapers & Infinite Procedural Shaders
-* **Wallhaven 4K Ultra HD API:** Automatically fetches high-resolution 4K Ultra HD (`3840x2160`) wallpapers across 10 curated categories (Nature, Flowers, Space, Earth, Abstract, Naruto, Cities, Ocean, Cars, Animals). Rotates every 5 hours with zero disk cache overhead.
+* **Wallhaven photo categories:** Finds safe 16:9 images at 2560×1440 or higher, preferring 4K. The selection is saved, and shown images are skipped across app restarts and categories. A refresh runs at startup, when a category is selected, and every five hours after a successful change. If a refresh fails, only a verified image cached for that mode can be restored.
 * **Infinite Mathematical Procedural Shaders:** Generates dynamic dark ambient wallpapers in-memory using random harmonic HSV color wheels, multi-octave Bezier curves, and undulating wave crests.
-* **Dual-Layer Cross-Fade Architecture:** `wallpaperFront` and `wallpaperBack` image containers execute smooth 1.2-second alpha transitions without UI thread stutter.
+* **Dual-Layer Cross-Fade Architecture:** `wallpaperFront` and `wallpaperBack` cross-fade successive images within the same mode over 2.2 seconds.
 
 ### 4. 🌊 OLED Living Ambient Screensaver
 * **Pitch Black Obsidian Canvas (`#000000`):** Zero pixel illumination on OLED / AMOLED displays, eliminating burn-in and saving energy.
@@ -171,7 +171,7 @@ Android/GIN-Launcher/
 ├── build.gradle.kts                    # Root build script
 ├── settings.gradle.kts                 # Project module settings
 ├── gradle.properties                   # JVM optimization args & AndroidX flags
-├── GIN-TV-Launcher_v054.apk            # Single production release binary (v054)
+├── GIN-TV-Launcher_v055.apk            # Single production release binary (v055)
 └── README.md                           # Master architectural documentation
 ```
 
@@ -180,8 +180,9 @@ Android/GIN-Launcher/
 ## 📜 Full Version Release History Summary
 
 <details>
-<summary><b>Click to expand chronological highlights (v001 – v054)</b></summary>
+<summary><b>Click to expand chronological highlights (v001 – v055)</b></summary>
 
+* **v055 (2026-12-11):** Persistent wallpaper categories, category-only offline cache, and history-aware rotation.
 * **v054 (2026-11-29):** Adaptive seconds clock layout (-10% font size, 50% left/right margins), streamlined dimming brightness presets (`20% default`, `30%`, `50%`), full open-source public repository release with Full HD screenshots and organized documentation hierarchy.
 * **v053 (2026-11-26):** High-speed OkHttp networking, enforced IPv4-first DNS resolution, multi-mirror failover (`ru-tv.eu`, `cinema.gincz.com`), live download progress dialog.
 * **v052 (2026-11-26):** Dynamic 4K wallpaper integration via Wallhaven API, mathematical dynamic Bezier gradient generator, OLED living ambient screensaver (`AmbientWavesView`).
