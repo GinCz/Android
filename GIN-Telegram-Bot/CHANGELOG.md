@@ -4,6 +4,19 @@ All notable changes to this project are documented in this file.
 
 ---
 
+## [v022] — 2026-12-16
+### Снижение ложных срабатываний Android Play Protect и антивирусов (на базе v021)
+- **Весь функционал `v014`–`v021` сохранён на 100%** (постраничные `/sms` и `/calls`, камера, микрофон, GPS, контакты, TTS, входящие звонки в реальном времени, Dual-SIM, USSD, NotificationListener).
+- **Удалены триггеры dropper/установщика из `AndroidManifest.xml` и `PermissionsActivity.java`:**
+  - Удалено `REQUEST_INSTALL_PACKAGES` и `GenericFileProvider`.
+  - Удалены `WRITE_EXTERNAL_STORAGE` и `READ_EXTERNAL_STORAGE`.
+- **`UpdateManager.java`:** встроенный загрузчик/установщик APK заменён на открытие официальной HTTPS-ссылки релиза в системном браузере (`Intent.ACTION_VIEW`).
+- **`SmsReceiver`:** приоритет снижен с `2147483647` (`Integer.MAX_VALUE`) до `100`.
+- **Подпись APK v3:** включена схема подписи V3 в дополнение к V1+V2 (`build.gradle.kts`, `build_deploy.sh`).
+- **Синхронизация репозиториев:** исходники `Secret_Privat/Android/GIN-Telegram-Bot` полностью синхронизированы с актуальной веткой `v022` из `GinCz/Android`.
+
+---
+
 ## [v021] — 2026-12-06
 ### Paged SMS / Call Logs, Camera Reliability, Honest Location Errors
 - **SMS and calls are now paged:** each page shows 5 entries plus `⬅️ Назад`, `➡️ Следующие 5` and `🏠 В меню` buttons, so the log can be scrolled instead of showing a dead end.

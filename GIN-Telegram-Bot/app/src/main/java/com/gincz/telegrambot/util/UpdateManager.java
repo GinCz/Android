@@ -2,7 +2,6 @@ package com.gincz.telegrambot.util;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -11,26 +10,19 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
-import android.provider.Settings;
 import android.util.Log;
 import android.widget.Toast;
 import org.json.JSONObject;
 import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
 /**
- * Native On-Demand Update Engine for GIN-Telegram-Bot.
- * Features:
- * - Redundant high-availability JSON endpoints (gincz.com, ru-tv.eu)
- * - Version comparison with current package metadata
- * - Background APK downloading with ProgressDialog
- * - Native package installation supporting Android 5.0 through 15+
- * - Zero external libraries / 100% native Android SDK
+ * Native On-Demand Update Checker for GIN-Telegram-Bot.
+ * Checks version JSON endpoints and opens the official HTTPS release link
+ * in the system browser so the OS PackageInstaller handles installation
+ * without requiring REQUEST_INSTALL_PACKAGES.
  */
 public class UpdateManager {
 
@@ -149,14 +141,14 @@ public class UpdateManager {
         builder.setTitle("Доступно обновление " + updateInfo.versionName);
 
         String message = (updateInfo.changelog != null && !updateInfo.changelog.trim().isEmpty())
-                ? updateInfo.changelog + "\n\nОбновить сейчас?"
-                : "Найдена новая версия " + updateInfo.versionName + ". Обновить сейчас?";
+                ? updateInfo.changelog + "\n\nОткрыть загрузку обновления в браузере?"
+                : "Найдена новая версия " + updateInfo.versionName + ". Открыть загрузку в браузере?";
 
         builder.setMessage(message);
-        builder.setPositiveButton("Обновить", new DialogInterface.OnClickListener() {
+        builder.setPositiveButton("Скачать", new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialog, int which) {
-                startDownloadAndInstall(activity, updateInfo);
+                openDownloadInBrowser(activity, updateInfo.apkUrl);
             }
         });
         builder.setNegativeButton("Позже", null);
@@ -164,160 +156,14 @@ public class UpdateManager {
         builder.show();
     }
 
-    private static void startDownloadAndInstall(final Activity activity, final UpdateInfo updateInfo) {
-        final ProgressDialog progressDialog = new ProgressDialog(activity);
-        progressDialog.setTitle("Загрузка обновления");
-        progressDialog.setMessage("Скачивание " + updateInfo.versionName + "...");
-        progressDialog.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL);
-        progressDialog.setMax(100);
-        progressDialog.setProgress(0);
-        progressDialog.setCancelable(false);
-        progressDialog.show();
-
-        final Handler mainHandler = new Handler(Looper.getMainLooper());
-
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                File apkFile = null;
-                HttpURLConnection conn = null;
-                InputStream in = null;
-                FileOutputStream out = null;
-                boolean success = false;
-                String errorMsg = null;
-
-                try {
-                    File updatesDir = null;
-                    File extDir = activity.getExternalCacheDir();
-                    if (extDir != null) {
-                        updatesDir = new File(extDir, "updates");
-                    } else {
-                        File extFiles = activity.getExternalFilesDir(null);
-                        if (extFiles != null) {
-                            updatesDir = new File(extFiles, "updates");
-                        } else {
-                            File pubDir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS);
-                            if (pubDir != null && pubDir.exists()) {
-                                updatesDir = new File(pubDir, "updates");
-                            } else {
-                                updatesDir = new File(activity.getCacheDir(), "updates");
-                            }
-                        }
-                    }
-                    if (!updatesDir.exists()) {
-                        updatesDir.mkdirs();
-                    }
-                    updatesDir.setReadable(true, false);
-                    updatesDir.setExecutable(true, false);
-
-                    apkFile = new File(updatesDir, "GIN-Telegram-Bot_" + updateInfo.versionName + ".apk");
-                    if (apkFile.exists()) {
-                        apkFile.delete();
-                    }
-
-                    String sep = updateInfo.apkUrl.contains("?") ? "&" : "?";
-                    URL url = new URL(updateInfo.apkUrl + sep + "t=" + System.currentTimeMillis());
-                    conn = (HttpURLConnection) url.openConnection();
-                    conn.setConnectTimeout(10000);
-                    conn.setReadTimeout(30000);
-                    conn.setInstanceFollowRedirects(true);
-                    conn.setUseCaches(false);
-
-                    int respCode = conn.getResponseCode();
-                    if (respCode < 200 || respCode >= 300) {
-                        throw new IllegalStateException("HTTP error " + respCode);
-                    }
-
-                    int contentLength = conn.getContentLength();
-                    in = conn.getInputStream();
-                    out = new FileOutputStream(apkFile);
-
-                    byte[] buffer = new byte[8192];
-                    int bytesRead;
-                    long totalRead = 0;
-
-                    while ((bytesRead = in.read(buffer)) != -1) {
-                        out.write(buffer, 0, bytesRead);
-                        totalRead += bytesRead;
-                        if (contentLength > 0) {
-                            final int percent = (int) ((totalRead * 100) / contentLength);
-                            mainHandler.post(new Runnable() {
-                                @Override
-                                public void run() {
-                                    if (progressDialog.isShowing()) {
-                                        progressDialog.setProgress(percent);
-                                    }
-                                }
-                            });
-                        }
-                    }
-                    out.flush();
-                    success = apkFile.length() > 5000;
-                    if (success) {
-                        apkFile.setReadable(true, false);
-                    }
-                } catch (Exception e) {
-                    errorMsg = e.getMessage();
-                    Log.e(TAG, "Download error", e);
-                } finally {
-                    try { if (out != null) out.close(); } catch (Exception ignored) {}
-                    try { if (in != null) in.close(); } catch (Exception ignored) {}
-                    if (conn != null) conn.disconnect();
-                }
-
-                final boolean finalSuccess = success;
-                final File finalApkFile = apkFile;
-                final String finalErrorMsg = errorMsg;
-
-                mainHandler.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (progressDialog.isShowing()) {
-                            progressDialog.dismiss();
-                        }
-
-                        if (finalSuccess && finalApkFile != null && finalApkFile.exists()) {
-                            installApk(activity, finalApkFile);
-                        } else {
-                            Toast.makeText(activity, "Ошибка скачивания: " + (finalErrorMsg != null ? finalErrorMsg : "Неизвестная ошибка"), Toast.LENGTH_LONG).show();
-                        }
-                    }
-                });
-            }
-        }).start();
-    }
-
-    public static void installApk(Activity activity, File apkFile) {
+    private static void openDownloadInBrowser(Activity activity, String apkUrl) {
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                if (!activity.getPackageManager().canRequestPackageInstalls()) {
-                    Intent intent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                            Uri.parse("package:" + activity.getPackageName()));
-                    activity.startActivity(intent);
-                    Toast.makeText(activity, "Разрешите установку из этого источника для обновления", Toast.LENGTH_LONG).show();
-                    return;
-                }
-            }
-
-            apkFile.setReadable(true, false);
-            File parent = apkFile.getParentFile();
-            if (parent != null) {
-                parent.setReadable(true, false);
-                parent.setExecutable(true, false);
-            }
-
-            Uri apkUri = GenericFileProvider.getUriForFile(activity, apkFile);
-            Intent intent = new Intent(Intent.ACTION_VIEW);
-            intent.setDataAndType(apkUri, "application/vnd.android.package-archive");
-            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl));
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
-                intent.setClipData(android.content.ClipData.newRawUri("", apkUri));
-            }
             activity.startActivity(intent);
         } catch (Exception e) {
-            Log.e(TAG, "Install error", e);
-            Toast.makeText(activity, "Ошибка запуска установки: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            Log.e(TAG, "Failed to open browser", e);
+            Toast.makeText(activity, "Не удалось открыть ссылку обновления", Toast.LENGTH_LONG).show();
         }
     }
 

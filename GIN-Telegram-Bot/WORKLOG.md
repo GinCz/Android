@@ -102,3 +102,7 @@
 - Expanded `TelegramPollingService.java` with `/sms`, `/calls`, `/ring`, `/stop`, quick volume preset callbacks (`cmd:vol:0/25/50/75/100`), mobile operator & RAM info in `/status`, and updated `/help`.
 - Created `PLAN.md` listing excluded remote mic/camera/stealth features and legitimate home-monitoring alternatives.
 - Incremented `versionCode = 16`, `versionName = "v016"` in `app/build.gradle.kts` and `gin_telegram_bot_version.json`.
+
+## [2026-12-16 16:52] v022: снижение ложных срабатываний AV/Play Protect на базе v021
+- На базе актуальной `v021` (без потери каких-либо функций `v014`–`v021`) удалены `REQUEST_INSTALL_PACKAGES`, `READ/WRITE_EXTERNAL_STORAGE` и `GenericFileProvider`; `UpdateManager` переведён на открытие HTTPS-ссылки в браузере; приоритет `SmsReceiver` снижен с `2147483647` до `100`; включена подпись APK V3 (V1+V2+V3).
+- `GIN-Telegram-Bot_v022.apk` (194K) собран, верифицирован (`apksigner verify` 0 warnings) и развёрнут на Samba DE-222, `gincz.com`, `eco-seo.cz`, `ru-tv.eu`, `MEGA/WIN-FLASH/ANDROID/GIN_APK/` и `/MEGA/DOCS/desktop/`.

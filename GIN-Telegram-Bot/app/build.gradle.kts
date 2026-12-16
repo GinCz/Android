@@ -10,8 +10,8 @@ android {
         applicationId = "com.gincz.telegrambot"
         minSdk = 21
         targetSdk = 33
-        versionCode = 21
-        versionName = "v021"
+        versionCode = 22
+        versionName = "v022"
     }
 
     signingConfigs {
@@ -25,6 +25,7 @@ android {
                 keyPassword = "android"
                 enableV1Signing = true
                 enableV2Signing = true
+                enableV3Signing = true
             }
         }
     }

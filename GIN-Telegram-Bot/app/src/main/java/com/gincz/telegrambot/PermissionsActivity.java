@@ -187,11 +187,6 @@ public class PermissionsActivity extends Activity {
                 && !granted("android.permission.POST_NOTIFICATIONS")) {
             missing.add("android.permission.POST_NOTIFICATIONS");
         }
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
-                && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
-                && !granted("android.permission.READ_EXTERNAL_STORAGE")) {
-            missing.add("android.permission.READ_EXTERNAL_STORAGE");
-        }
         return missing;
     }
 
