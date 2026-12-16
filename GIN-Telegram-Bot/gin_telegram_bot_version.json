@@ -1,6 +1,6 @@
 {
-  "versionCode": 22,
-  "versionName": "v022",
-  "apkUrl": "https://gincz.com/GIN-Telegram-Bot_v022.apk",
-  "changelog": "v022: На базе v021 (весь функционал сохранён на 100%) — удалены REQUEST_INSTALL_PACKAGES, READ/WRITE_EXTERNAL_STORAGE и GenericFileProvider (обновление переведено на открытие HTTPS-ссылки в браузере), снижен приоритет SmsReceiver с 2147483647 до 100 и включена подпись APK v3 для снижения ложных срабатываний Android Play Protect и антивирусов."
+  "versionCode": 23,
+  "versionName": "v023",
+  "apkUrl": "https://gincz.com/GIN-Telegram-Bot_v023.apk",
+  "changelog": "v023: Исправлена функция «Найти телефон» (/ring, cmd:ring) — принудительное включение максимальной громкости (обход беззвучного режима и вибрации), непрерывный звонок + вибрация, полноэкранный экран тревоги с отключением по нажатию на экран или любой аппаратной кнопки (Громкость +/-, Домой, Питание, Назад), а также кнопка остановки в Telegram."
 }
