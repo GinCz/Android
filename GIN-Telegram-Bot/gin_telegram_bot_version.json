@@ -1,6 +1,6 @@
 {
-  "versionCode": 14,
-  "versionName": "v014",
-  "apkUrl": "https://gincz.com/GIN-Telegram-Bot_v014.apk",
-  "changelog": "v014: Удалены избыточные разрешения (REQUEST_INSTALL_PACKAGES, READ_SMS, READ/WRITE_EXTERNAL_STORAGE), снижен приоритет SMS_RECEIVED с 2147483647 до 100, обновление переведено на открытие HTTPS-ссылки в браузере и добавлена подпись APK v3 для устранения ложных срабатываний Android Play Protect и антивирусов."
+  "versionCode": 21,
+  "versionName": "v021",
+  "apkUrl": "https://gincz.com/GIN-Telegram-Bot_v021.apk",
+  "changelog": "v021: SMS и звонки листаются страницами по 5 (кнопки ⬅️ Назад / ➡️ Следующие 5 / 🏠 В меню), кнопка «Главное меню» добавлена на все панели; камера: повторные попытки подключения, освобождение камеры перед съёмкой, защита от зависания и понятная ошибка вместо «Fail to connect to camera service»; геолокация: сначала свежие координаты из кэша провайдеров, затем параллельно GPS и сеть, при неудаче — точная причина и состояние GPS/сети."
 }
