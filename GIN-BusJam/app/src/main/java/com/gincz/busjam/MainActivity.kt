@@ -275,13 +275,15 @@ private fun BusJam(initial: Session, badSave: Boolean, persist: (Save) -> Unit) 
                 TrafficBoard(level, round, { BoardMotion(journey, animation.value, blocked, roadFraction) },
                     busy || transferring, ::tap, { use(Booster.SLOT) }, Modifier.fillMaxSize())
                 TopBar(session.save.gold, level.number, round.delivered,
-                    Modifier.align(Alignment.TopCenter).padding(start = 12.dp, end = 12.dp, top = 14.dp))
+                    Modifier.align(Alignment.TopCenter).padding(start = 16.dp, end = 16.dp, top = 12.dp))
             }
-            Text(guide, Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 2.dp),
-                textAlign = TextAlign.Center, color = Ink.copy(alpha = .8f),
-                style = MaterialTheme.typography.labelSmall)
-            Row(Modifier.fillMaxWidth().padding(horizontal = 9.dp),
-                horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (message.isNotBlank() || stalled) {
+                Text(guide, Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 2.dp),
+                    textAlign = TextAlign.Center, color = Ink.copy(alpha = .85f),
+                    style = MaterialTheme.typography.labelSmall)
+            }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 listOf(Booster.VIP, Booster.UNDO, Booster.SHUFFLE).forEach { booster ->
                     val enabled = !busy && !session.won && !transferring && when (booster) {
                         Booster.UNDO -> session.canUndo
@@ -340,22 +342,22 @@ private fun BusJam(initial: Session, badSave: Boolean, persist: (Save) -> Unit) 
 
 @Composable
 private fun TopBar(gold: Long, level: Int, delivered: Int, modifier: Modifier) {
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp),
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        HudPill(Color(0xAD4F5A70), Modifier.weight(1f)) {
+        HudPill(Color(0xA6232D3F), Modifier.weight(1f)) {
             CoinIcon(Modifier.size(21.dp))
-            Spacer(Modifier.width(4.dp))
-            Text(goldText(gold), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Black,
+            Spacer(Modifier.width(5.dp))
+            Text(goldText(gold), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Black,
                 maxLines = 1, modifier = Modifier.semantics { contentDescription = "Золото: ${goldText(gold)}" })
         }
-        HudPill(Color(0xC28C6B4A), Modifier.weight(1.05f)) {
-            Text("Уровень $level", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Black,
+        HudPill(Color(0xB87E5F34), Modifier.weight(1.05f)) {
+            Text("Уровень $level", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Black,
                 maxLines = 1, modifier = Modifier.semantics { contentDescription = "Уровень $level" })
         }
-        HudPill(Color(0xAD4F5A70), Modifier.weight(.62f)) {
+        HudPill(Color(0xA6232D3F), Modifier.weight(.72f)) {
             StarIcon(Modifier.size(21.dp))
-            Spacer(Modifier.width(4.dp))
-            Text("$delivered", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Black,
+            Spacer(Modifier.width(5.dp))
+            Text("$delivered", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Black,
                 maxLines = 1, modifier = Modifier.semantics { contentDescription = "Машин заполнено: $delivered" })
         }
     }
@@ -363,7 +365,7 @@ private fun TopBar(gold: Long, level: Int, delivered: Int, modifier: Modifier) {
 
 @Composable
 private fun HudPill(color: Color, modifier: Modifier, content: @Composable RowScope.() -> Unit) {
-    Row(modifier.height(33.dp).background(color, RoundedCornerShape(50)).padding(horizontal = 8.dp),
+    Row(modifier.height(31.dp).background(color, RoundedCornerShape(50)).padding(horizontal = 9.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center, content = content)
 }
 
@@ -408,36 +410,35 @@ private fun starPath(center: Offset, outer: Float, inner: Float, points: Int = 5
 @Composable
 private fun BoosterButton(booster: Booster, free: Boolean, enabled: Boolean, modifier: Modifier, use: () -> Unit) {
     val alpha = if (enabled) 1f else .55f
-    Column(
-        modifier.height(78.dp)
-            .clip(RoundedCornerShape(18.dp))
+    Box(
+        modifier.height(82.dp)
             .clickable(remember { MutableInteractionSource() }, null, enabled = enabled, role = Role.Button, onClick = use)
             .semantics {
                 contentDescription = "${booster.title}: ${if (free) "бесплатно" else "${booster.cost} золота"}"
             },
     ) {
-        Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().padding(top = 6.dp, end = 4.dp).clip(RoundedCornerShape(18.dp))) {
             Canvas(Modifier.fillMaxSize()) {
                 val w = size.width
                 val h = size.height
                 val corner = CornerRadius(18.dp.toPx())
-                drawRoundRect(Color(0x301A2D52), Offset(0f, h * .06f), Size(w, h * .94f), corner)
+                drawRoundRect(Color(0x361A2D52), Offset(0f, h * .06f), Size(w, h * .94f), corner)
                 drawRoundRect(
                     Brush.verticalGradient(listOf(
-                        Color(0xFFF7FBFF).copy(alpha = alpha),
-                        Color(0xFFD9E7F7).copy(alpha = alpha),
+                        Color(0xFFF9FCFF).copy(alpha = alpha),
+                        Color(0xFFDCE9F8).copy(alpha = alpha),
                         Color(0xFFB5CBE8).copy(alpha = alpha),
                     ), 0f, h), Offset.Zero, Size(w, h), corner)
-                drawRoundRect(Color.White.copy(alpha = .85f * alpha), Offset(w * .025f, h * .025f),
+                drawRoundRect(Color.White.copy(alpha = .90f * alpha), Offset(w * .025f, h * .025f),
                     Size(w * .95f, h * .95f), CornerRadius(17.dp.toPx()), style = Stroke(2.dp.toPx()))
-                drawRoundRect(Color(0xFF8FA9CE).copy(alpha = .40f * alpha), Offset(w * .12f, h * .875f),
-                    Size(w * .76f, h * .05f), CornerRadius(h * .025f))
+                drawRoundRect(Color(0xFF88A4CB).copy(alpha = .45f * alpha), Offset(w * .10f, h * .88f),
+                    Size(w * .80f, h * .055f), CornerRadius(h * .028f))
             }
             Column(
                 Modifier.fillMaxSize().padding(top = 6.dp, bottom = 5.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween,
             ) {
-                BoosterGlyph(booster, alpha, Modifier.size(32.dp))
+                BoosterGlyph(booster, alpha, Modifier.size(34.dp))
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(booster.title, color = Color(0xFF1C3963).copy(alpha = alpha), fontSize = 11.sp,
                         fontWeight = FontWeight.ExtraBold, maxLines = 1, lineHeight = 12.sp)
@@ -448,6 +449,19 @@ private fun BoosterButton(booster: Booster, free: Boolean, enabled: Boolean, mod
                     }
                 }
             }
+        }
+        // Top-right green '+' badge matching original Sandfall booster cards
+        Canvas(Modifier.align(Alignment.TopEnd).size(22.dp)) {
+            val r = size.minDimension / 2f
+            val c = Offset(r, r)
+            drawCircle(Color(0xFF286919).copy(alpha = alpha), r, Offset(c.x, c.y + r * .08f))
+            drawCircle(Brush.verticalGradient(listOf(Color(0xFFBDF25F), Color(0xFF53B822)), 0f, r * 2f),
+                r * .92f, c)
+            drawCircle(Color.White.copy(alpha = .75f * alpha), r * .88f, c, style = Stroke(r * .12f))
+            drawLine(Color.White.copy(alpha = alpha), Offset(c.x - r * .42f, c.y), Offset(c.x + r * .42f, c.y),
+                r * .22f, StrokeCap.Round)
+            drawLine(Color.White.copy(alpha = alpha), Offset(c.x, c.y - r * .42f), Offset(c.x, c.y + r * .42f),
+                r * .22f, StrokeCap.Round)
         }
     }
 }
@@ -607,7 +621,7 @@ private fun SettingsDialog(
                         enabled = requestedLevel in 1..availableLevel && requestedLevel != save.level && !transferring,
                         modifier = Modifier.fillMaxWidth()) { Text("Перейти") }
                 }
-                Text("GIN-BusJam · v003", style = MaterialTheme.typography.labelSmall)
+                Text("GIN-BusJam · v004", style = MaterialTheme.typography.labelSmall)
             }
         },
         confirmButton = { TextButton(onClick = close, enabled = !transferring) { Text("Готово") } },

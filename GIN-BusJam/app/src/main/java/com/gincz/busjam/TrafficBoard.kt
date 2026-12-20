@@ -164,10 +164,11 @@ private fun DrawScope.drawArtwork(t: Track, image: ImageBitmap) {
     val inset = t.frameInset
     val radius = CornerRadius(t.unit * .058f)
     val bounds = Size(t.width, t.artworkBottom)
-    drawRoundRect(Color(0xB3A5B3D2), Offset(0f, t.unit * .010f), bounds, radius)
-    drawRoundRect(Brush.verticalGradient(listOf(Color(0xFFEAF0FA), Color(0xFFC6D1E6)), 0f, t.artworkBottom),
+    drawRoundRect(Color(0x5522324F), Offset(0f, t.unit * .012f), bounds, radius)
+    drawRoundRect(Brush.verticalGradient(listOf(Color(0xFFEAF1FC), Color(0xFFC5D2E8)), 0f, t.artworkBottom),
         size = bounds, cornerRadius = radius)
-    drawRoundRect(Color(0xFFAEBBD4), Offset(inset * .85f, inset * 1.0f),
+    drawRoundRect(Color(0xFF7B8EAE), size = bounds, cornerRadius = radius, style = Stroke(t.unit * .005f))
+    drawRoundRect(Color(0xFFA2B2CE), Offset(inset * .85f, inset * 1.0f),
         Size(bounds.width - inset * 1.7f, bounds.height - inset * 1.95f), CornerRadius(radius.x * .78f))
     val inside = inset * 2.05f
     val w = (bounds.width - inside * 2).roundToInt()
@@ -182,8 +183,8 @@ private fun DrawScope.drawArtwork(t: Track, image: ImageBitmap) {
         clipPath(mask) {
             drawImage(image, dstOffset = IntOffset(inside.roundToInt(), inside.roundToInt()),
                 dstSize = IntSize(w, h), filterQuality = FilterQuality.None)
-            drawRect(Brush.verticalGradient(listOf(Color(0x33202B33), Color(0x00202B33)), inside, inside + t.unit * .022f),
-                Offset(inside, inside), Size(w.toFloat(), t.unit * .022f))
+            drawRect(Brush.verticalGradient(listOf(Color(0x44182230), Color(0x00182230)), inside, inside + t.unit * .026f),
+                Offset(inside, inside), Size(w.toFloat(), t.unit * .026f))
         }
     }
 }
@@ -191,17 +192,18 @@ private fun DrawScope.drawArtwork(t: Track, image: ImageBitmap) {
 private fun DrawScope.drawRoad(t: Track, round: Round, fraction: Float, paint: Paint) {
     val bottom = size.height
     val surface = t.roadTop + t.roadHeight
-    drawRect(Brush.verticalGradient(listOf(Color(0xFFCED8F3), Color(0xFFBEC9E9)), surface, bottom),
+    drawRect(Brush.verticalGradient(listOf(Color(0xFFD0DAF4), Color(0xFFB9C6E6)), surface, bottom),
         Offset(0f, surface), Size(t.width, bottom - surface))
-    drawRect(Brush.verticalGradient(listOf(Color(0xFF7A859C), Color(0xFF69748C), Color(0xFF5C677F)), t.roadTop, surface),
+    drawRect(Color(0x281B2942), Offset(0f, surface), Size(t.width, t.unit * .014f))
+    drawRect(Brush.verticalGradient(listOf(Color(0xFF56627A), Color(0xFF4B566C), Color(0xFF414B60)), t.roadTop, surface),
         Offset(0f, t.roadTop), Size(t.width, t.roadHeight))
-    drawRect(Color(0xFFE9EEF7), Offset(0f, t.roadTop), Size(t.width, t.unit * .0075f))
-    drawRect(Color(0xFFD2DAE9), Offset(0f, surface - t.unit * .006f), Size(t.width, t.unit * .006f))
-    repeat(9) { i ->
-        val period = t.width / 9f
-        val x = i * period + period * .10f
-        drawRoundRect(Color(0xFFF1F4FA), Offset(x, t.roadY - t.unit * .005f),
-            Size(period * .50f, t.unit * .010f), CornerRadius(t.unit * .005f))
+    drawRect(Color(0xFFF2F5FA), Offset(0f, t.roadTop), Size(t.width, t.unit * .008f))
+    drawRect(Color(0xFFE3E9F3), Offset(0f, surface - t.unit * .007f), Size(t.width, t.unit * .007f))
+    repeat(11) { i ->
+        val period = t.width / 11f
+        val x = i * period + period * .14f
+        drawRoundRect(Color(0xFFF4F7FC), Offset(x, t.roadY - t.unit * .0055f),
+            Size(period * .48f, t.unit * .011f), CornerRadius(t.unit * .005f))
     }
     for (cargo in round.conveyor) {
         if (cargo.phase < 0) continue
@@ -213,9 +215,9 @@ private fun DrawScope.drawRoad(t: Track, round: Round, fraction: Float, paint: P
         val full = cargo.sand == cargo.car.capacity
         caption(
             if (full) "✓" else "${cargo.sand * 100 / cargo.car.capacity}%",
-            Offset(center.x, center.y + scale * .60f), t.unit * .038f,
-            if (full) Color(0xFF5EDB3E) else Color(0xFFFFD640), paint,
-            outline = Color(0xFF4B3618), outlineWidth = t.unit * .008f,
+            Offset(center.x, center.y + scale * .60f), t.unit * .040f,
+            if (full) Color(0xFF5EDB3E) else Color(0xFFFFD840), paint,
+            outline = Color(0xFF3A2810), outlineWidth = t.unit * .010f,
         )
     }
     drawBadge(t, round, paint)
@@ -241,7 +243,7 @@ private fun DrawScope.drawBadge(t: Track, round: Round, paint: Paint) {
     drawRoundRect(Color(0xFF1E3484), Offset(left + w * .065f, top + h * .20f),
         Size(w * .79f, h * .60f), CornerRadius(h * .15f))
     caption("${round.conveyor.size}/${round.slots}", Offset(left + w * .355f, top + h * .495f), h * .52f,
-        Color(0xFFFFD84A), paint, outline = Color(0xFF13235E), outlineWidth = h * .075f)
+        Color.White, paint, outline = Color(0xFF13235E), outlineWidth = h * .075f)
     if (round.slots < 7) {
         val plus = h * .56f
         val px = left + w * .655f
@@ -258,18 +260,54 @@ private fun DrawScope.drawBadge(t: Track, round: Round, paint: Paint) {
 
 private fun DrawScope.drawStream(t: Track, streamX: Float, hue: Hue, clock: Int, fraction: Float) {
     val top = t.artworkBottom - t.frameInset * 1.9f
-    val bottom = t.roadY - t.roadCarScale * .24f
+    val bottom = t.roadY - t.roadCarScale * .16f
     val color = hue.sandPaint
-    val moundW = t.unit * .080f
-    drawRoundRect(color, Offset(streamX - moundW / 2f, top - t.unit * .005f),
-        Size(moundW, t.unit * .012f), CornerRadius(t.unit * .006f))
+    val highlight = mix(color, Color.White, .28f)
     val phaseBase = (clock % 10) / 10f + fraction / 10f
-    repeat(26) { grain ->
-        val phase = (phaseBase + grain * .077f) % 1f
-        val spread = t.unit * (.014f + .030f * phase)
-        val x = streamX + sin(grain * 2.3f + phase * 8f) * spread
+    val ribbon = Path().apply {
+        val steps = 10
+        for (i in 0..steps) {
+            val f = i.toFloat() / steps
+            val y = top + (bottom - top) * f
+            val sway = sin(f * 5.2f + phaseBase * PI.toFloat() * 2f) * t.unit * .012f
+            val halfW = t.unit * (.032f - .011f * f)
+            if (i == 0) moveTo(streamX + sway - halfW, y) else lineTo(streamX + sway - halfW, y)
+        }
+        for (i in steps downTo 0) {
+            val f = i.toFloat() / steps
+            val y = top + (bottom - top) * f
+            val sway = sin(f * 5.2f + phaseBase * PI.toFloat() * 2f) * t.unit * .012f
+            val halfW = t.unit * (.032f - .011f * f)
+            lineTo(streamX + sway + halfW, y)
+        }
+        close()
+    }
+    drawPath(ribbon, color.copy(alpha = .92f))
+    val core = Path().apply {
+        val steps = 10
+        for (i in 0..steps) {
+            val f = i.toFloat() / steps
+            val y = top + (bottom - top) * f
+            val sway = sin(f * 5.2f + phaseBase * PI.toFloat() * 2f) * t.unit * .012f
+            val halfW = t.unit * (.014f - .005f * f)
+            if (i == 0) moveTo(streamX + sway - halfW, y) else lineTo(streamX + sway - halfW, y)
+        }
+        for (i in steps downTo 0) {
+            val f = i.toFloat() / steps
+            val y = top + (bottom - top) * f
+            val sway = sin(f * 5.2f + phaseBase * PI.toFloat() * 2f) * t.unit * .012f
+            val halfW = t.unit * (.014f - .005f * f)
+            lineTo(streamX + sway + halfW, y)
+        }
+        close()
+    }
+    drawPath(core, highlight.copy(alpha = .80f))
+    repeat(14) { grain ->
+        val phase = (phaseBase + grain * .071f) % 1f
+        val spread = t.unit * (.016f + .024f * phase)
+        val x = streamX + sin(grain * 2.7f + phase * 8f) * spread
         val y = top + (bottom - top) * phase
-        val dot = t.unit * (.0050f + (grain % 3) * .0016f)
+        val dot = t.unit * (.0045f + (grain % 3) * .0014f)
         drawRoundRect(color, Offset(x - dot / 2f, y - dot / 2f), Size(dot, dot * 1.3f), CornerRadius(dot * .35f))
     }
 }
@@ -334,33 +372,41 @@ private fun DrawScope.drawVan(
     left: Float, top: Float, length: Float, width: Float, long: Boolean,
     body: Color, light: Color, shade: Color,
 ) {
-    drawRoundRect(Brush.verticalGradient(listOf(light, body, shade), top + width * .04f, top + width * .98f),
-        Offset(left + length * .015f, top + width * .04f), Size(length * .97f, width * .92f), CornerRadius(width * .24f))
-    drawRoundRect(Color.White.copy(alpha = .30f), Offset(left + length * .10f, top + width * .085f),
-        Size(length * .80f, width * .13f), CornerRadius(width * .07f))
-    drawRoundRect(mix(body, Color(0xFF142033), .32f).copy(alpha = .85f), Offset(left + length * .035f, top + width * .78f),
-        Size(length * .93f, width * .15f), CornerRadius(width * .07f))
-    val panes = if (long) listOf(.16f to .34f, .37f to .53f, .56f to .70f) else listOf(.17f to .40f, .43f to .58f)
+    val darkTrim = mix(body, Color(0xFF101C2E), .48f)
+    drawRoundRect(Brush.verticalGradient(listOf(light, body, shade), top + width * .04f, top + width * .96f),
+        Offset(left + length * .015f, top + width * .04f), Size(length * .97f, width * .90f), CornerRadius(width * .26f))
+    drawRoundRect(darkTrim.copy(alpha = .90f), Offset(left + length * .03f, top + width * .76f),
+        Size(length * .94f, width * .16f), CornerRadius(width * .08f))
+    // Roof panel with subtle 2.5D bevel
+    drawRoundRect(mix(body, Color.White, .26f), Offset(left + length * .08f, top + width * .09f),
+        Size(length * .82f, width * .46f), CornerRadius(width * .18f))
+    // Side windows along the lower-side profile
+    val panes = if (long) listOf(.12f to .28f, .31f to .47f, .50f to .66f) else listOf(.15f to .36f, .40f to .57f)
     for ((a, b) in panes) {
-        drawRoundRect(Color(0xFF20364F), Offset(left + length * a, top + width * .19f),
-            Size(length * (b - a), width * .34f), CornerRadius(width * .075f))
-        drawRoundRect(Color(0xFF8CBADA).copy(alpha = .55f), Offset(left + length * (a + (b - a) * .10f), top + width * .225f),
-            Size(length * (b - a) * .38f, width * .075f), CornerRadius(width * .04f))
+        drawRoundRect(Color(0xFF1D324B), Offset(left + length * a, top + width * .54f),
+            Size(length * (b - a), width * .21f), CornerRadius(width * .055f))
+        drawRoundRect(Color(0xFF8EC2E6).copy(alpha = .55f),
+            Offset(left + length * (a + (b - a) * .12f), top + width * .565f),
+            Size(length * (b - a) * .45f, width * .06f), CornerRadius(width * .03f))
     }
-    val glass = if (long) .745f to .925f else .625f to .90f
-    drawRoundRect(Color(0xFF20364F), Offset(left + length * glass.first, top + width * .19f),
-        Size(length * (glass.second - glass.first), width * .34f), CornerRadius(width * .085f))
-    drawRoundRect(Color(0xFF8CBADA).copy(alpha = .55f),
-        Offset(left + length * (glass.first + (glass.second - glass.first) * .10f), top + width * .225f),
-        Size(length * (glass.second - glass.first) * .38f, width * .075f), CornerRadius(width * .04f))
-    drawRoundRect(Color(0x33101E32), Offset(left + length * .545f, top + width * .55f),
-        Size(width * .022f, width * .26f), CornerRadius(width * .02f))
-    val wheels = if (long) floatArrayOf(.20f, .50f, .80f) else floatArrayOf(.23f, .77f)
-    for (f in wheels) wheel(left + length * f, top + width * .88f, width * .165f)
-    drawRoundRect(Color(0xFFFFE7A0), Offset(left + length * .930f, top + width * .55f),
-        Size(length * .048f, width * .13f), CornerRadius(width * .05f))
-    drawRoundRect(Color(0xFFF05858), Offset(left + length * .012f, top + width * .55f),
-        Size(length * .036f, width * .12f), CornerRadius(width * .05f))
+    // Front windshield
+    val glass = if (long) .71f to .90f else .62f to .86f
+    drawRoundRect(Color(0xFF1D324B), Offset(left + length * glass.first, top + width * .16f),
+        Size(length * (glass.second - glass.first), width * .56f), CornerRadius(width * .10f))
+    drawRoundRect(Color(0xFF8EC2E6).copy(alpha = .55f),
+        Offset(left + length * (glass.first + (glass.second - glass.first) * .14f), top + width * .20f),
+        Size(length * (glass.second - glass.first) * .40f, width * .14f), CornerRadius(width * .05f))
+    // Rear window for 1-cell sedans
+    if (!long) {
+        drawRoundRect(Color(0xFF1D324B), Offset(left + length * .07f, top + width * .19f),
+            Size(length * .10f, width * .48f), CornerRadius(width * .06f))
+    }
+    val wheels = if (long) floatArrayOf(.19f, .50f, .81f) else floatArrayOf(.23f, .77f)
+    for (f in wheels) wheel(left + length * f, top + width * .90f, width * .16f)
+    drawRoundRect(Color(0xFFFFEA9E), Offset(left + length * .935f, top + width * .54f),
+        Size(length * .048f, width * .14f), CornerRadius(width * .05f))
+    drawRoundRect(Color(0xFFF25252), Offset(left + length * .012f, top + width * .54f),
+        Size(length * .036f, width * .13f), CornerRadius(width * .05f))
 }
 
 private fun DrawScope.drawTruck(
@@ -373,31 +419,43 @@ private fun DrawScope.drawTruck(
     val bedTop = top + width * .10f
     val bedW = length * .54f
     val bedH = width * .62f
-    drawRoundRect(mix(body, Color(0xFF101C2E), .30f), Offset(bedLeft, bedTop), Size(bedW, bedH), CornerRadius(width * .16f))
+    drawRoundRect(mix(body, Color(0xFF101C2E), .32f), Offset(bedLeft, bedTop), Size(bedW, bedH), CornerRadius(width * .16f))
     val innerLeft = bedLeft + bedW * .07f
     val innerTop = bedTop + bedH * .12f
     val innerW = bedW * .86f
     val innerH = bedH * .74f
     drawRoundRect(Color(0xFF283142), Offset(innerLeft, innerTop), Size(innerW, innerH), CornerRadius(width * .08f))
-    val sandH = innerH * fill.coerceIn(0f, 1f)
-    if (sandH > 0f) {
+    val clampedFill = fill.coerceIn(0f, 1f)
+    if (clampedFill > 0f) {
         val sand = hue.sandPaint
-        drawRoundRect(Brush.verticalGradient(listOf(mix(sand, Color.White, .22f), sand), innerTop + innerH - sandH, innerTop + innerH),
+        val sandTopColor = mix(sand, Color.White, .24f)
+        val sandH = innerH * clampedFill
+        drawRoundRect(Brush.verticalGradient(listOf(sandTopColor, sand), innerTop + innerH - sandH, innerTop + innerH),
             Offset(innerLeft, innerTop + innerH - sandH), Size(innerW, sandH), CornerRadius(width * .07f))
+        // Heaped sand mound rising above the bed rim as the truck fills
+        if (clampedFill > .25f) {
+            val moundH = width * .22f * ((clampedFill - .25f) / .75f)
+            val mound = Path().apply {
+                moveTo(innerLeft + innerW * .05f, bedTop + bedH * .16f)
+                quadraticTo(innerLeft + innerW * .50f, bedTop - moundH, innerLeft + innerW * .95f, bedTop + bedH * .16f)
+                close()
+            }
+            drawPath(mound, Brush.verticalGradient(listOf(sandTopColor, sand), bedTop - moundH, bedTop + bedH * .16f))
+        }
     }
     drawRoundRect(Brush.verticalGradient(listOf(light, body, shade), top + width * .06f, top + width * .82f),
         Offset(left + length * .58f, top + width * .06f), Size(length * .39f, width * .78f), CornerRadius(width * .22f))
-    drawRoundRect(Color(0xFF20364F), Offset(left + length * .67f, top + width * .17f),
+    drawRoundRect(Color(0xFF1D324B), Offset(left + length * .67f, top + width * .17f),
         Size(length * .22f, width * .30f), CornerRadius(width * .07f))
-    drawRoundRect(Color(0xFF8CBADA).copy(alpha = .55f), Offset(left + length * .69f, top + width * .20f),
+    drawRoundRect(Color(0xFF8EC2E6).copy(alpha = .55f), Offset(left + length * .69f, top + width * .20f),
         Size(length * .07f, width * .07f), CornerRadius(width * .03f))
     drawRoundRect(Color.White.copy(alpha = .28f), Offset(left + length * .62f, top + width * .10f),
         Size(length * .31f, width * .08f), CornerRadius(width * .04f))
     wheel(left + length * .20f, top + width * .88f, width * .175f)
     wheel(left + length * .79f, top + width * .88f, width * .175f)
-    drawRoundRect(Color(0xFFFFE7A0), Offset(left + length * .945f, top + width * .58f),
+    drawRoundRect(Color(0xFFFFEA9E), Offset(left + length * .945f, top + width * .58f),
         Size(length * .042f, width * .12f), CornerRadius(width * .04f))
-    drawRoundRect(Color(0xFFF05858), Offset(left + length * .012f, top + width * .58f),
+    drawRoundRect(Color(0xFFF25252), Offset(left + length * .012f, top + width * .58f),
         Size(length * .032f, width * .10f), CornerRadius(width * .04f))
 }
 

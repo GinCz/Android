@@ -10,15 +10,15 @@ internal val Ink = Color(0xFF214367)
 internal val Gold = Color(0xFFFFCF51)
 
 internal val Hue.paint get() = when (this) {
-    Hue.RED -> Color(0xFFE83735)
-    Hue.BLUE -> Color(0xFF1574C7)
-    Hue.GREEN -> Color(0xFF62C342)
-    Hue.YELLOW -> Color(0xFFFFDC26)
-    Hue.VIOLET -> Color(0xFF8C36CE)
-    Hue.ORANGE -> Color(0xFFFF952A)
-    Hue.TEAL -> Color(0xFF11D5D5)
-    Hue.CREAM -> Color(0xFFF9E8BF)
-    Hue.PINK -> Color(0xFFEB5AA5)
+    Hue.RED -> Color(0xFFE32424)
+    Hue.BLUE -> Color(0xFF136BE0)
+    Hue.GREEN -> Color(0xFF54CA37)
+    Hue.YELLOW -> Color(0xFFFFDE1A)
+    Hue.VIOLET -> Color(0xFF8E33D6)
+    Hue.ORANGE -> Color(0xFFFF921E)
+    Hue.TEAL -> Color(0xFF0ED9E6)
+    Hue.CREAM -> Color(0xFFF6E7CA)
+    Hue.PINK -> Color(0xFFEF52A4)
 }
 
 internal val Hue.label get() = when (this) {
@@ -34,15 +34,15 @@ internal val Hue.label get() = when (this) {
 }
 
 internal val Hue.artPaint: Int get() = when (this) {
-    Hue.RED -> 0xFF9E1717.toInt()
-    Hue.BLUE -> 0xFF1C69BF.toInt()
-    Hue.GREEN -> 0xFF63C343.toInt()
-    Hue.YELLOW -> 0xFFF5E12D.toInt()
-    Hue.VIOLET -> 0xFF8C36CE.toInt()
-    Hue.ORANGE -> 0xFFF09A32.toInt()
-    Hue.TEAL -> 0xFF24CFDB.toInt()
-    Hue.CREAM -> 0xFFF7E7CB.toInt()
-    Hue.PINK -> 0xFFEB5AA5.toInt()
+    Hue.RED -> 0xFFD91818.toInt()
+    Hue.BLUE -> 0xFF0F5FD6.toInt()
+    Hue.GREEN -> 0xFF4ED42A.toInt()
+    Hue.YELLOW -> 0xFFFFE31A.toInt()
+    Hue.VIOLET -> 0xFF8B2ED4.toInt()
+    Hue.ORANGE -> 0xFFFF931A.toInt()
+    Hue.TEAL -> 0xFF08DCF0.toInt()
+    Hue.CREAM -> 0xFFF9ECD4.toInt()
+    Hue.PINK -> 0xFFF558A8.toInt()
 }
 
 internal val Hue.sandPaint: Color get() = Color(artPaint)
@@ -65,8 +65,10 @@ internal class SandPicture(private val level: Level) {
                 val column = ((x + warp) / 3).coerceIn(pile.columns.indices)
                 val grain = pile.columns[column].getOrNull(depth)
                 val base = if (grain == null) cleared else colors[grain - 'A']
-                val shade = if (grain == null) 0 else ((column * 37 + depth * 71) xor (row * 13)) % 17 - 8
-                val speck = if (grain != null && ((x * 31 + y * 17) xor (x * y)) % 37 == 0) -22 else 0
+                val shade = if (grain == null) {
+                    if (x % 3 == 0 || y % 3 == 0) -6 else 0
+                } else ((column * 37 + depth * 71) xor (row * 13)) % 19 - 9
+                val speck = if (grain != null && ((x * 31 + y * 17) xor (x * y)) % 29 == 0) -20 else 0
                 painted[y * width + x] = jitter(base, shade + speck)
             }
         }
@@ -81,7 +83,7 @@ internal class SandPicture(private val level: Level) {
     }
 
     private companion object {
-        val cleared = Color(0xFF3B4749).toArgb()
+        val cleared = Color(0xFF2A394D).toArgb()
     }
 }
 
