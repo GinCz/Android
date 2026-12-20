@@ -14,7 +14,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,10 +28,19 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -43,6 +55,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.random.Random
 
 class MainActivity : ComponentActivity() {
@@ -246,26 +261,27 @@ private fun BusJam(initial: Session, badSave: Boolean, persist: (Save) -> Unit) 
     }
 
     BoxWithConstraints(
-        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFC9DFEA), Color(0xFFA8B4D2)))),
+        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFC3D2F0), Color(0xFFB7C4E5)))),
         contentAlignment = Alignment.TopCenter,
     ) {
         val compact = maxHeight < 440.dp
         Column(
             Modifier.widthIn(max = 590.dp).fillMaxWidth()
                 .then(if (compact) Modifier.verticalScroll(rememberScrollState()) else Modifier.fillMaxHeight())
-                .padding(bottom = 5.dp),
+                .padding(bottom = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(Modifier.fillMaxWidth().then(if (compact) Modifier.height(420.dp) else Modifier.weight(1f))) {
                 TrafficBoard(level, round, { BoardMotion(journey, animation.value, blocked, roadFraction) },
                     busy || transferring, ::tap, { use(Booster.SLOT) }, Modifier.fillMaxSize())
                 TopBar(session.save.gold, level.number, round.delivered,
-                    Modifier.align(Alignment.TopCenter).padding(start = 16.dp, end = 16.dp, top = 14.dp))
+                    Modifier.align(Alignment.TopCenter).padding(start = 12.dp, end = 12.dp, top = 14.dp))
             }
-            Text(guide, Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 2.dp),
-                textAlign = TextAlign.Center, color = Ink, style = MaterialTheme.typography.labelSmall)
-            Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(guide, Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 2.dp),
+                textAlign = TextAlign.Center, color = Ink.copy(alpha = .8f),
+                style = MaterialTheme.typography.labelSmall)
+            Row(Modifier.fillMaxWidth().padding(horizontal = 9.dp),
+                horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
                 listOf(Booster.VIP, Booster.UNDO, Booster.SHUFFLE).forEach { booster ->
                     val enabled = !busy && !session.won && !transferring && when (booster) {
                         Booster.UNDO -> session.canUndo
@@ -274,13 +290,7 @@ private fun BusJam(initial: Session, badSave: Boolean, persist: (Save) -> Unit) 
                     }
                     BoosterButton(booster, session.save.freeBoosters, enabled, Modifier.weight(1f)) { use(booster) }
                 }
-                IconButton(enabled = !busy && !transferring, onClick = { message = ""; settings = true },
-                    modifier = Modifier.semantics { contentDescription = "Пауза и настройки" }) {
-                    Surface(shape = RoundedCornerShape(50), color = Color(0xFF356198), contentColor = Color.White) {
-                        Text("Ⅱ", Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                            fontSize = 19.sp, fontWeight = FontWeight.Black)
-                    }
-                }
+                PauseButton(enabled = !busy && !transferring) { message = ""; settings = true }
             }
         }
     }
@@ -330,39 +340,217 @@ private fun BusJam(initial: Session, badSave: Boolean, persist: (Save) -> Unit) 
 
 @Composable
 private fun TopBar(gold: Long, level: Int, delivered: Int, modifier: Modifier) {
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Stat("◉ ", goldText(gold), "Золото: ${goldText(gold)}")
-        Stat("", "УРОВЕНЬ $level", "Уровень $level")
-        Stat("★ ", "$delivered", "Машин заполнено: $delivered")
-    }
-}
-
-@Composable
-private fun Stat(symbol: String, value: String, hint: String) {
-    Surface(color = Color(0xBA284668), contentColor = Color.White, shape = RoundedCornerShape(50)) {
-        Row(Modifier.semantics { contentDescription = hint }.padding(horizontal = 9.dp, vertical = 3.dp)) {
-            if (symbol.isNotEmpty()) Text(symbol, fontSize = 13.sp, fontWeight = FontWeight.Black, color = Gold)
-            Text(value, fontSize = 13.sp, fontWeight = FontWeight.Black)
+        HudPill(Color(0xAD4F5A70), Modifier.weight(1f)) {
+            CoinIcon(Modifier.size(21.dp))
+            Spacer(Modifier.width(4.dp))
+            Text(goldText(gold), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Black,
+                maxLines = 1, modifier = Modifier.semantics { contentDescription = "Золото: ${goldText(gold)}" })
+        }
+        HudPill(Color(0xC28C6B4A), Modifier.weight(1.05f)) {
+            Text("Уровень $level", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Black,
+                maxLines = 1, modifier = Modifier.semantics { contentDescription = "Уровень $level" })
+        }
+        HudPill(Color(0xAD4F5A70), Modifier.weight(.62f)) {
+            StarIcon(Modifier.size(21.dp))
+            Spacer(Modifier.width(4.dp))
+            Text("$delivered", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Black,
+                maxLines = 1, modifier = Modifier.semantics { contentDescription = "Машин заполнено: $delivered" })
         }
     }
 }
 
 @Composable
+private fun HudPill(color: Color, modifier: Modifier, content: @Composable RowScope.() -> Unit) {
+    Row(modifier.height(33.dp).background(color, RoundedCornerShape(50)).padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center, content = content)
+}
+
+@Composable
+private fun CoinIcon(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val r = size.minDimension / 2f
+        val c = Offset(size.width / 2f, size.height / 2f)
+        drawCircle(Color(0xFFB97210), r, c)
+        drawCircle(Color(0xFFFFC12B), r * .88f, c)
+        drawCircle(Color(0xFFFFD95B), r * .66f, c)
+        val star = starPath(c, r * .50f, r * .22f)
+        drawPath(star, Color(0xFFFFF4BE))
+        drawPath(star, Color(0xFFB46C0C), style = Stroke(r * .075f, join = StrokeJoin.Round))
+        drawCircle(Color.White.copy(alpha = .35f), r * .16f, Offset(c.x - r * .38f, c.y - r * .42f))
+    }
+}
+
+@Composable
+private fun StarIcon(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val r = size.minDimension / 2f
+        val c = Offset(size.width / 2f, size.height / 2f)
+        drawPath(starPath(c, r * .94f, r * .46f), Color(0xFF9C6510),
+            style = Stroke(r * .15f, join = StrokeJoin.Round))
+        drawPath(starPath(c, r * .86f, r * .40f), Color(0xFFF2B32A))
+        drawPath(starPath(c, r * .58f, r * .26f), Color(0xFFFFE070))
+    }
+}
+
+private fun starPath(center: Offset, outer: Float, inner: Float, points: Int = 5): Path = Path().apply {
+    for (index in 0 until points * 2) {
+        val radius = if (index % 2 == 0) outer else inner
+        val angle = -PI.toFloat() / 2f + index * PI.toFloat() / points
+        val x = center.x + cos(angle) * radius
+        val y = center.y + sin(angle) * radius
+        if (index == 0) moveTo(x, y) else lineTo(x, y)
+    }
+    close()
+}
+
+@Composable
 private fun BoosterButton(booster: Booster, free: Boolean, enabled: Boolean, modifier: Modifier, use: () -> Unit) {
-    Surface(
-        onClick = use,
-        modifier = modifier,
-        enabled = enabled,
-        shape = RoundedCornerShape(11.dp),
-        color = if (enabled) Color(0xFFDAE7F0) else Color(0xFFC4D1E4),
-        shadowElevation = if (enabled) 2.dp else 0.dp,
+    val alpha = if (enabled) 1f else .55f
+    Column(
+        modifier.height(78.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .clickable(remember { MutableInteractionSource() }, null, enabled = enabled, role = Role.Button, onClick = use)
+            .semantics {
+                contentDescription = "${booster.title}: ${if (free) "бесплатно" else "${booster.cost} золота"}"
+            },
     ) {
-        Column(Modifier.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(booster.icon, color = if (enabled) Color(0xFF7351C5) else Color(0xFF657D92), fontSize = 24.sp,
-                lineHeight = 24.sp, fontWeight = FontWeight.Black)
-            Text("${booster.title} · ${if (free) "∞" else booster.cost}", color = Ink, fontSize = 10.sp,
-                fontWeight = FontWeight.Bold, maxLines = 1)
+        Box(Modifier.fillMaxSize()) {
+            Canvas(Modifier.fillMaxSize()) {
+                val w = size.width
+                val h = size.height
+                val corner = CornerRadius(18.dp.toPx())
+                drawRoundRect(Color(0x301A2D52), Offset(0f, h * .06f), Size(w, h * .94f), corner)
+                drawRoundRect(
+                    Brush.verticalGradient(listOf(
+                        Color(0xFFF7FBFF).copy(alpha = alpha),
+                        Color(0xFFD9E7F7).copy(alpha = alpha),
+                        Color(0xFFB5CBE8).copy(alpha = alpha),
+                    ), 0f, h), Offset.Zero, Size(w, h), corner)
+                drawRoundRect(Color.White.copy(alpha = .85f * alpha), Offset(w * .025f, h * .025f),
+                    Size(w * .95f, h * .95f), CornerRadius(17.dp.toPx()), style = Stroke(2.dp.toPx()))
+                drawRoundRect(Color(0xFF8FA9CE).copy(alpha = .40f * alpha), Offset(w * .12f, h * .875f),
+                    Size(w * .76f, h * .05f), CornerRadius(h * .025f))
+            }
+            Column(
+                Modifier.fillMaxSize().padding(top = 6.dp, bottom = 5.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween,
+            ) {
+                BoosterGlyph(booster, alpha, Modifier.size(32.dp))
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(booster.title, color = Color(0xFF1C3963).copy(alpha = alpha), fontSize = 11.sp,
+                        fontWeight = FontWeight.ExtraBold, maxLines = 1, lineHeight = 12.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                        CoinIcon(Modifier.size(11.dp))
+                        Text(if (free) "∞" else booster.cost.toString(), color = Color(0xFF1C3963).copy(alpha = .85f * alpha),
+                            fontSize = 10.sp, fontWeight = FontWeight.Bold, lineHeight = 11.sp)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BoosterGlyph(booster: Booster, alpha: Float, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val r = size.minDimension / 2f
+        val c = Offset(size.width / 2f, size.height / 2f)
+        val blue = Color(0xFF2F63C4).copy(alpha = alpha)
+        val stroke = Stroke(width = r * .17f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        when (booster) {
+            Booster.UNDO -> {
+                val radius = r * .58f
+                drawArc(blue, startAngle = 25f, sweepAngle = 285f, useCenter = false,
+                    topLeft = Offset(c.x - radius, c.y - radius), size = Size(radius * 2f, radius * 2f), style = stroke)
+                val a = Math.toRadians(25.0).toFloat()
+                val p = Offset(c.x + cos(a) * radius, c.y + sin(a) * radius)
+                val tx = sin(a)
+                val ty = -cos(a)
+                val arrow = Path().apply {
+                    moveTo(p.x + tx * r * .34f, p.y + ty * r * .34f)
+                    lineTo(p.x - ty * r * .30f - tx * r * .10f, p.y + tx * r * .30f - ty * r * .10f)
+                    lineTo(p.x + ty * r * .30f - tx * r * .10f, p.y - tx * r * .30f - ty * r * .10f)
+                    close()
+                }
+                drawPath(arrow, blue)
+            }
+            Booster.SHUFFLE -> {
+                val dx = r * .78f
+                val dy = r * .52f
+                fun lane(from: Offset, to: Offset) {
+                    drawLine(blue, from, to, r * .17f, StrokeCap.Round)
+                    val vx = to.x - from.x
+                    val vy = to.y - from.y
+                    val len = kotlin.math.sqrt(vx * vx + vy * vy)
+                    val ux = vx / len
+                    val uy = vy / len
+                    val arrow = Path().apply {
+                        moveTo(to.x + ux * r * .26f, to.y + uy * r * .26f)
+                        lineTo(to.x - uy * r * .30f, to.y + ux * r * .30f)
+                        lineTo(to.x + uy * r * .30f, to.y - ux * r * .30f)
+                        close()
+                    }
+                    drawPath(arrow, blue)
+                }
+                lane(Offset(c.x - dx, c.y - dy), Offset(c.x + dx * .92f, c.y + dy * .92f))
+                lane(Offset(c.x - dx, c.y + dy), Offset(c.x + dx * .92f, c.y - dy * .92f))
+            }
+            Booster.VIP -> {
+                val red = Color(0xFFE24A3E).copy(alpha = alpha)
+                val radius = r * .48f
+                val arm = r * .44f
+                val thickness = r * .30f
+                drawArc(red, startAngle = 0f, sweepAngle = 180f, useCenter = false,
+                    topLeft = Offset(c.x - radius, c.y - radius + arm * .25f), size = Size(radius * 2f, radius * 2f),
+                    style = Stroke(thickness, cap = StrokeCap.Butt))
+                drawLine(red, Offset(c.x - radius, c.y + arm * .25f), Offset(c.x - radius, c.y - arm * .45f),
+                    thickness, StrokeCap.Butt)
+                drawLine(red, Offset(c.x + radius, c.y + arm * .25f), Offset(c.x + radius, c.y - arm * .45f),
+                    thickness, StrokeCap.Butt)
+                val tipW = thickness
+                val tipH = r * .26f
+                val silver = Color(0xFFC9D5E4).copy(alpha = alpha)
+                for (side in floatArrayOf(-1f, 1f)) {
+                    val x = c.x + side * radius - tipW / 2f
+                    drawRoundRect(silver, Offset(x, c.y - arm * .45f - tipH), Size(tipW, tipH), CornerRadius(r * .04f))
+                }
+            }
+            Booster.SLOT -> {
+                val square = r * 1.12f
+                drawRoundRect(blue, Offset(c.x - square / 2f, c.y - square / 2f), Size(square, square), CornerRadius(r * .26f))
+                drawLine(Color.White.copy(alpha = alpha), Offset(c.x - r * .34f, c.y), Offset(c.x + r * .34f, c.y),
+                    r * .16f, StrokeCap.Round)
+                drawLine(Color.White.copy(alpha = alpha), Offset(c.x, c.y - r * .34f), Offset(c.x, c.y + r * .34f),
+                    r * .16f, StrokeCap.Round)
+            }
+        }
+    }
+}
+
+@Composable
+private fun PauseButton(enabled: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier.size(46.dp)
+            .semantics { contentDescription = "Пауза и настройки" }
+            .clickable(remember { MutableInteractionSource() }, null, enabled = enabled, role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            val r = size.minDimension / 2f
+            val c = Offset(size.width / 2f, size.height / 2f)
+            drawCircle(Color(0x33101F3C), r * .92f, Offset(c.x, c.y + r * .08f))
+            drawCircle(
+                Brush.radialGradient(listOf(Color(0xFF86B6FF), Color(0xFF3F71DD), Color(0xFF2347AE)),
+                    center = Offset(c.x - r * .28f, c.y - r * .32f), radius = r * 1.5f),
+                r * .90f, c)
+            drawCircle(Color.White.copy(alpha = .80f), r * .84f, c, style = Stroke(r * .07f))
+            val barW = r * .20f
+            val barH = r * .62f
+            val gap = r * .15f
+            drawRoundRect(Color.White, Offset(c.x - gap / 2f - barW, c.y - barH / 2f), Size(barW, barH), CornerRadius(barW * .4f))
+            drawRoundRect(Color.White, Offset(c.x + gap / 2f, c.y - barH / 2f), Size(barW, barH), CornerRadius(barW * .4f))
         }
     }
 }
@@ -419,7 +607,7 @@ private fun SettingsDialog(
                         enabled = requestedLevel in 1..availableLevel && requestedLevel != save.level && !transferring,
                         modifier = Modifier.fillMaxWidth()) { Text("Перейти") }
                 }
-                Text("GIN-BusJam · v002", style = MaterialTheme.typography.labelSmall)
+                Text("GIN-BusJam · v003", style = MaterialTheme.typography.labelSmall)
             }
         },
         confirmButton = { TextButton(onClick = close, enabled = !transferring) { Text("Готово") } },

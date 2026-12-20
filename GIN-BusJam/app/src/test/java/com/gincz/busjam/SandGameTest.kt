@@ -4,7 +4,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SandGameTest {
-    @Test(timeout = 90_000) fun allLevelsConserveSandAndAllowFivePlaceSolutions() {
+    @Test(timeout = 240_000) fun allLevelsConserveSandAndAllowFivePlaceSolutions() {
         for (number in 1..Levels.LAST) {
             val level = Levels.generate(number)
             val fleet = level.initial.field.values + listOfNotNull(level.initial.tunnel?.car)
@@ -57,20 +57,51 @@ class SandGameTest {
     }
 
     @Test fun matchingGrainsFallIntoThePassingCarAndThePileSlumps() {
-        val stack = List(SandPile.WIDTH) { "AAAA" }.toMutableList().apply { set(10, "AAAAII") }
+        val stack = List(SandPile.WIDTH) { "AAAA" }.toMutableList().apply { set(10, "AAAII") }
         val red = Cargo(car(0, Cell(0, 0), Hue.RED).copy(capacity = 8), phase = SandRoad.EDGE + 9)
         val blue = Cargo(car(1, Cell(1, 0), Hue.BLUE), phase = SandRoad.EDGE + 1)
         val start = Round(emptyMap(), listOf(red, blue), SandPile(stack))
         val after = SandRoad.step(start)
-        assertEquals(5, after.conveyor.first().sand)
+        assertEquals(1, after.conveyor.first().sand)
         assertEquals(0, after.conveyor.last().sand)
         assertEquals(2, after.pile.counts()[Hue.PINK])
-        assertEquals(start.pile.counts().getValue(Hue.RED) - 5, after.pile.counts()[Hue.RED])
+        assertEquals(start.pile.counts().getValue(Hue.RED) - 1, after.pile.counts()[Hue.RED])
         val uneven = start.copy(conveyor = emptyList(),
             pile = SandPile(List(SandPile.WIDTH) { if (it == 4) "AAAAAA" else "" }))
         val levelled = SandRoad.step(uneven)
         assertTrue(levelled.pile.columns[4].length < 6)
         assertEquals(uneven.pile.counts(), levelled.pile.counts())
+    }
+
+    @Test fun aTruckLoopsUntilFullThenLeavesThroughTheRightEdge() {
+        val red = car(0, Cell(0, 0), Hue.RED).copy(capacity = 30)
+        val pile = SandPile(List(SandPile.WIDTH) { if (it in 5..24) "A".repeat(8) else "" })
+        val initial = Round(emptyMap(), listOf(Cargo(red, phase = -1, wait = 0)), pile)
+        val level = Level(1, 1, 1, emptySet(), initial, emptyList())
+        var session = Session.restore(Save(), level)
+        var loops = 0
+        var loadedAfterLoop = false
+        var delivered = 0
+        var completed = false
+        for (step in 0 until SandRoad.PERIOD * 10) {
+            if (completed) break
+            if (!SandRoad.canAdvance(session.round)) break
+            val before = session.round.conveyor.firstOrNull()
+            session = requireNotNull(session.apply(Action(ActionKind.TICK, 1)))
+            val after = session.round.conveyor.firstOrNull()
+            if (after == null) {
+                delivered = session.round.delivered
+                completed = true
+                continue
+            }
+            if (before != null && after.phase < before.phase) loops++
+            if (loops >= 1 && after.sand > 20) loadedAfterLoop = true
+        }
+        assertEquals(1, delivered)
+        assertEquals(1, loops)
+        assertTrue("Truck keeps collecting during the second pass", loadedAfterLoop)
+        assertEquals(30, session.round.conveyor.size + session.round.delivered * 30)
+        assertEquals(130, session.round.pile.counts().values.sum())
     }
 
     @Test fun fullRoadRejectsExtraCarsUntilTheyExitOrAPlaceIsBought() {

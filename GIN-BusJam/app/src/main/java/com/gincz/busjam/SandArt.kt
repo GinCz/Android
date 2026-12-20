@@ -33,13 +33,24 @@ internal val Hue.label get() = when (this) {
     Hue.PINK -> "Розовый"
 }
 
+internal val Hue.artPaint: Int get() = when (this) {
+    Hue.RED -> 0xFF9E1717.toInt()
+    Hue.BLUE -> 0xFF1C69BF.toInt()
+    Hue.GREEN -> 0xFF63C343.toInt()
+    Hue.YELLOW -> 0xFFF5E12D.toInt()
+    Hue.VIOLET -> 0xFF8C36CE.toInt()
+    Hue.ORANGE -> 0xFFF09A32.toInt()
+    Hue.TEAL -> 0xFF24CFDB.toInt()
+    Hue.CREAM -> 0xFFF7E7CB.toInt()
+    Hue.PINK -> 0xFFEB5AA5.toInt()
+}
+
+internal val Hue.sandPaint: Color get() = Color(artPaint)
+
 internal class SandPicture(private val level: Level) {
     private val width = SandPile.WIDTH * 3
     private val height = SandPile.HEIGHT * 3
-    private val colors = Hue.entries.map { hue ->
-        if (level.number == 1 && hue == Hue.RED) Color(0xFFA81413).toArgb()
-        else hue.paint.toArgb()
-    }
+    private val colors = Hue.entries.map { it.artPaint }
 
     fun bitmap(pile: SandPile): Bitmap {
         val painted = IntArray(width * height)
@@ -49,11 +60,14 @@ internal class SandPicture(private val level: Level) {
                 (sin(fraction * 12f) * 5 + sin(fraction * 25f) * 2).roundToInt()
             } else 0
             val depth = SandPile.HEIGHT - 1 - y / 3
+            val row = y / 3
             for (x in 0 until width) {
                 val column = ((x + warp) / 3).coerceIn(pile.columns.indices)
-                val color = pile.columns[column].getOrNull(depth)?.let { colors[it - 'A'] } ?: cleared
-                val noise = ((x * 53 xor y * 79 xor (x * y * 17)) and 31) - 15
-                painted[y * width + x] = jitter(color, noise)
+                val grain = pile.columns[column].getOrNull(depth)
+                val base = if (grain == null) cleared else colors[grain - 'A']
+                val shade = if (grain == null) 0 else ((column * 37 + depth * 71) xor (row * 13)) % 17 - 8
+                val speck = if (grain != null && ((x * 31 + y * 17) xor (x * y)) % 37 == 0) -22 else 0
+                painted[y * width + x] = jitter(base, shade + speck)
             }
         }
         return Bitmap.createBitmap(painted, width, height, Bitmap.Config.ARGB_8888)
@@ -67,7 +81,7 @@ internal class SandPicture(private val level: Level) {
     }
 
     private companion object {
-        val cleared = Color(0xFF344A4D).toArgb()
+        val cleared = Color(0xFF3B4749).toArgb()
     }
 }
 

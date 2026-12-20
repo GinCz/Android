@@ -16,12 +16,14 @@ data class SandPile(val columns: List<String>) {
 }
 
 object SandRoad {
-    const val STEP_MS = 60L
+    const val STEP_MS = 150L
     const val EDGE = 5
     const val PERIOD = SandPile.WIDTH + EDGE * 2
-    const val IDLE_LIMIT = PERIOD * 2
-    private const val GAP = 7
-    private const val SCOOP = 5
+    const val IDLE_LIMIT = PERIOD * 3
+    private const val GAP = 9
+
+    /** One scoop every 20 capacity points keeps every truck on the road for about two passes. */
+    private const val CAPACITY_PER_SCOOP = 20
 
     fun canAdvance(round: Round) = round.conveyor.isNotEmpty() && round.idleTicks < IDLE_LIMIT
 
@@ -42,11 +44,12 @@ object SandRoad {
             var scooped = 0
             if (outlet in stacks.indices) {
                 val color = SandPile.grain(cargo.car.hue)
+                val limit = maxOf(1, cargo.car.capacity / CAPACITY_PER_SCOOP)
                 // The intake travels under the pile and can reach the neighboring outlets.
                 for (column in intArrayOf(outlet, outlet - 1, outlet + 1)) {
                     if (column !in stacks.indices) continue
                     val stack = stacks[column]
-                    while (scooped < SCOOP && cargo.sand + scooped < cargo.car.capacity &&
+                    while (scooped < limit && cargo.sand + scooped < cargo.car.capacity &&
                         stack.isNotEmpty() && stack[0] == color
                     ) {
                         stack.deleteCharAt(0)
