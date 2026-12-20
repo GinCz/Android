@@ -4,7 +4,7 @@ import android.graphics.Bitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import kotlin.math.sin
-import kotlin.random.Random
+import kotlin.math.roundToInt
 
 internal val Ink = Color(0xFF214367)
 internal val Gold = Color(0xFFFFCF51)
@@ -34,44 +34,63 @@ internal val Hue.label get() = when (this) {
 }
 
 internal class SandPicture(private val level: Level) {
-    val width = 112
-    val height = 76
-    private val random = Random(level.number * 199)
-    private val palette = level.sand.map { it.hue }.distinct()
-    private val pixels = Array(width * height) { index ->
-        pigment((index % width + .5f) * 100f / width, (index / width + .5f) * 100f / height)
+    private val width = SandPile.WIDTH * 3
+    private val height = SandPile.HEIGHT * 3
+    private val colors = Hue.entries.map { hue ->
+        if (level.number == 1 && hue == Hue.RED) Color(0xFFA81413).toArgb()
+        else hue.paint.toArgb()
     }
-    private val tint = IntArray(pixels.size) { jitter(pixels[it].paint.toArgb(), random.nextInt(-17, 18)) }
-    private val remainingOrder = pixels.indices.sortedWith(
-        compareByDescending<Int> { (it / width) / 2 }.thenBy { randomRanks[it % randomRanks.size] },
-    ).groupBy { pixels[it] }
-    private val totals = level.sand.groupingBy { it.hue }.fold(0) { total, band -> total + band.volume }
 
-    fun bitmap(round: Round): Bitmap {
-        val drained = HashMap<Hue, Int>()
-        repeat(round.sandIndex) {
-            val band = level.sand[it]
-            drained[band.hue] = drained.getOrDefault(band.hue, 0) + band.volume
-        }
-        level.sand.getOrNull(round.sandIndex)?.let { band ->
-            drained[band.hue] = drained.getOrDefault(band.hue, 0) + round.sandUsed
-        }
-        val painted = tint.copyOf()
-        for ((hue, positions) in remainingOrder) {
-            val total = totals[hue] ?: continue
-            val erase = positions.size * drained.getOrDefault(hue, 0) / total
-            for (index in 0 until erase) painted[positions[index]] = cleared
+    fun bitmap(pile: SandPile): Bitmap {
+        val painted = IntArray(width * height)
+        for (y in 0 until height) {
+            val fraction = y.toFloat() / height
+            val warp = if (level.warpedArt) {
+                (sin(fraction * 12f) * 5 + sin(fraction * 25f) * 2).roundToInt()
+            } else 0
+            val depth = SandPile.HEIGHT - 1 - y / 3
+            for (x in 0 until width) {
+                val column = ((x + warp) / 3).coerceIn(pile.columns.indices)
+                val color = pile.columns[column].getOrNull(depth)?.let { colors[it - 'A'] } ?: cleared
+                val noise = ((x * 53 xor y * 79 xor (x * y * 17)) and 31) - 15
+                painted[y * width + x] = jitter(color, noise)
+            }
         }
         return Bitmap.createBitmap(painted, width, height, Bitmap.Config.ARGB_8888)
     }
 
-    private fun pigment(x: Float, y: Float): Hue = when (level.number) {
-        1 -> bands(x, y)
+    private fun jitter(color: Int, shift: Int): Int {
+        val red = (((color shr 16) and 255) + shift).coerceIn(0, 255)
+        val green = (((color shr 8) and 255) + shift).coerceIn(0, 255)
+        val blue = ((color and 255) + shift).coerceIn(0, 255)
+        return (255 shl 24) or (red shl 16) or (green shl 8) or blue
+    }
+
+    private companion object {
+        val cleared = Color(0xFF344A4D).toArgb()
+    }
+}
+
+internal class SandPattern(private val number: Int, private val palette: List<Hue>) {
+    fun create(): SandPile = if (number == 1) {
+        stripes(listOf(Hue.BLUE, Hue.TEAL, Hue.CREAM, Hue.YELLOW, Hue.ORANGE, Hue.ORANGE, Hue.RED))
+    } else SandPile(List(SandPile.WIDTH) { column ->
+        buildString {
+            repeat(SandPile.HEIGHT) { depth ->
+                val x = (column + .5f) * 100f / SandPile.WIDTH
+                val y = (SandPile.HEIGHT - depth - .5f) * 100f / SandPile.HEIGHT
+                val hue = pigment(x, y)
+                append(SandPile.grain(if (hue in palette) hue else palette[hue.ordinal % palette.size]))
+            }
+        }
+    })
+
+    private fun pigment(x: Float, y: Float): Hue = when (number) {
         2 -> toucan(x, y)
         10 -> temple(x, y)
         12 -> cherries(x, y)
         24 -> chick(x, y)
-        else -> when (level.number % 5) {
+        else -> when (number % 5) {
             0 -> jewel(x, y)
             1 -> bands(x, y)
             2 -> sail(x, y)
@@ -81,11 +100,8 @@ internal class SandPicture(private val level: Level) {
     }
 
     private fun bands(x: Float, y: Float): Hue {
-        val stripes = if (level.number == 1) {
-            listOf(Hue.BLUE, Hue.TEAL, Hue.CREAM, Hue.YELLOW, Hue.ORANGE, Hue.RED)
-        } else palette
         val wave = x + sin(y * .075f) * 7f + sin(y * .17f) * 2.2f
-        return stripes[(wave / 100f * stripes.size).toInt().coerceIn(stripes.indices)]
+        return palette[(wave / 100f * palette.size).toInt().coerceIn(palette.indices)]
     }
 
     private fun toucan(x: Float, y: Float): Hue = when {
@@ -157,15 +173,9 @@ internal class SandPicture(private val level: Level) {
         return a * a + b * b < 1f
     }
 
-    private fun jitter(color: Int, shift: Int): Int {
-        val red = (((color shr 16) and 255) + shift).coerceIn(0, 255)
-        val green = (((color shr 8) and 255) + shift).coerceIn(0, 255)
-        val blue = ((color and 255) + shift).coerceIn(0, 255)
-        return (255 shl 24) or (red shl 16) or (green shl 8) or blue
-    }
-
-    private companion object {
-        val randomRanks = Random(501).let { r -> IntArray(379) { r.nextInt() } }
-        val cleared = Color(0xFFF3ECE0).toArgb()
+    companion object {
+        fun stripes(palette: List<Hue>) = SandPile(List(SandPile.WIDTH) { column ->
+            SandPile.grain(palette[column * palette.size / SandPile.WIDTH]).toString().repeat(SandPile.HEIGHT)
+        })
     }
 }

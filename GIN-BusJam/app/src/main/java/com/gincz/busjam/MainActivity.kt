@@ -100,8 +100,8 @@ private fun BusJam(initial: Session, badSave: Boolean, persist: (Save) -> Unit) 
     var tone by remember { mutableStateOf<ToneGenerator?>(null) }
     DisposableEffect(Unit) { onDispose { tone?.release() } }
 
-    fun update(next: Session) {
-        persist(next.save)
+    fun update(next: Session, write: Boolean = true) {
+        if (write) persist(next.save)
         session = next
     }
 
@@ -137,13 +137,12 @@ private fun BusJam(initial: Session, badSave: Boolean, persist: (Save) -> Unit) 
         }
         val car = before.round.field[tile] ?: return
         message = ""
-        journey = Journey(before.round, path, car)
+        journey = Journey(path, car)
         update(next)
         feedback(success = true, win = next.won)
         scope.launch {
             animation.snapTo(0f)
-            val drained = next.round.sandIndex != before.round.sandIndex || next.round.sandUsed != before.round.sandUsed
-            try { animation.animateTo(1f, tween(if (drained) 790 else 470, easing = LinearEasing)) }
+            try { animation.animateTo(1f, tween(335, easing = LinearEasing)) }
             finally { journey = null }
         }
     }
@@ -209,16 +208,41 @@ private fun BusJam(initial: Session, badSave: Boolean, persist: (Save) -> Unit) 
         }
     }
 
+    val ticking = SandRoad.canAdvance(session.round) && !settings && !restart && !transferring
+    var roadFraction by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(ticking, session.level.number) {
+        if (!ticking) {
+            roadFraction = 0f
+            return@LaunchedEffect
+        }
+        val stepNanos = SandRoad.STEP_MS * 1_000_000L
+        var previous = withFrameNanos { it }
+        var accumulated = 0L
+        while (true) {
+            val now = withFrameNanos { it }
+            accumulated += (now - previous).coerceIn(0L, stepNanos * 3)
+            previous = now
+            while (accumulated >= stepNanos) {
+                val next = session.apply(Action(ActionKind.TICK, 1)) ?: return@LaunchedEffect
+                update(next, write = next.won || !SandRoad.canAdvance(next.round) || next.round.clock % 12 == 0)
+                if (next.won) feedback(success = true, win = true)
+                accumulated -= stepNanos
+            }
+            roadFraction = accumulated.toFloat() / stepNanos
+        }
+    }
+
     val level = session.level
     val round = session.round
     val stalled = remember(level, round) { !session.won && level.stalled(round) }
-    val active = level.sand.getOrNull(round.sandIndex)
     val guide = when {
         message.isNotBlank() -> message
         stalled && round.conveyor.size >= round.slots -> "Дорога занята. Добавьте место или используйте бустер."
         stalled -> "Выезды перекрыты. Используйте бустер или начните заново."
-        active != null -> "Нужен песок: ${active.hue.label.lowercase()} • ${round.sandUsed * 100 / active.volume}%"
-        else -> "Песок собран."
+        session.won -> "Песок собран."
+        round.moves == 0 && level.number == 1 -> "Нажмите на машину — она поедет по стрелке."
+        round.conveyor.size == round.slots -> "Дорога заполнена. Машины продолжают собирать песок."
+        else -> "Машины забирают песок своего цвета."
     }
 
     BoxWithConstraints(
@@ -233,9 +257,9 @@ private fun BusJam(initial: Session, badSave: Boolean, persist: (Save) -> Unit) 
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(Modifier.fillMaxWidth().then(if (compact) Modifier.height(420.dp) else Modifier.weight(1f))) {
-                TrafficBoard(level, round, journey, { BoardMotion(journey, animation.value, blocked) },
+                TrafficBoard(level, round, { BoardMotion(journey, animation.value, blocked, roadFraction) },
                     busy || transferring, ::tap, { use(Booster.SLOT) }, Modifier.fillMaxSize())
-                TopBar(session.save.gold, level.number, session.save.unlocked,
+                TopBar(session.save.gold, level.number, round.delivered,
                     Modifier.align(Alignment.TopCenter).padding(start = 16.dp, end = 16.dp, top = 14.dp))
             }
             Text(guide, Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 2.dp),
@@ -305,12 +329,12 @@ private fun BusJam(initial: Session, badSave: Boolean, persist: (Save) -> Unit) 
 }
 
 @Composable
-private fun TopBar(gold: Long, level: Int, unlocked: Int, modifier: Modifier) {
+private fun TopBar(gold: Long, level: Int, delivered: Int, modifier: Modifier) {
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically) {
         Stat("◉ ", goldText(gold), "Золото: ${goldText(gold)}")
         Stat("", "УРОВЕНЬ $level", "Уровень $level")
-        Stat("★ ", "${unlocked - 1}", "Звёзды: ${unlocked - 1}")
+        Stat("★ ", "$delivered", "Машин заполнено: $delivered")
     }
 }
 
@@ -395,7 +419,7 @@ private fun SettingsDialog(
                         enabled = requestedLevel in 1..availableLevel && requestedLevel != save.level && !transferring,
                         modifier = Modifier.fillMaxWidth()) { Text("Перейти") }
                 }
-                Text("GIN-BusJam · v001", style = MaterialTheme.typography.labelSmall)
+                Text("GIN-BusJam · v002", style = MaterialTheme.typography.labelSmall)
             }
         },
         confirmButton = { TextButton(onClick = close, enabled = !transferring) { Text("Готово") } },

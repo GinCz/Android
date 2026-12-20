@@ -39,8 +39,10 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-internal data class Journey(val before: Round, val path: List<Cell>, val car: Car)
-internal data class BoardMotion(val journey: Journey? = null, val progress: Float = 0f, val blocked: Int = -1)
+internal data class Journey(val path: List<Cell>, val car: Car)
+internal data class BoardMotion(
+    val journey: Journey?, val progress: Float, val blocked: Int, val roadFraction: Float,
+)
 
 private val asphalt = Color(0xFF687287)
 private val dark = Color(0xFF263B59)
@@ -57,20 +59,21 @@ private class Track(val width: Float, height: Float, level: Level) {
     val roadY = roadTop + roadHeight * .52f
     val parkingY = roadTop + roadHeight + unit * .054f
     private val gridTop = parkingY + unit * .058f
-    val tile = min((width - unit * .052f) / level.columns, (height - gridTop - unit * .017f) / level.rows)
+    private val gridWidth = if (level.number == 1) width * .62f else width - unit * .052f
+    val tile = min(gridWidth / level.columns, (height - gridTop - unit * .017f) / level.rows)
         .coerceAtLeast(1f)
     private val left = (width - tile * level.columns) / 2f
     private val top = gridTop + (height - gridTop - tile * level.rows).coerceAtLeast(0f) * .34f
     fun position(cell: Cell) = Offset(left + tile * (cell.x + .5f), top + tile * (cell.y + .5f))
     fun center(car: Car): Offset = if (car.length == 1) position(car.front)
             else (position(car.front) + position(car.front - car.direction.step)) / 2f
-    fun road(index: Int, slots: Int): Offset =
-        Offset(width * (.12f + (index + .5f) * .76f / slots), roadY)
+    fun road(phase: Float): Offset =
+        Offset(width * (phase - SandRoad.EDGE + .5f) / SandPile.WIDTH, roadY)
 }
 
 @Composable
 internal fun TrafficBoard(
-    level: Level, round: Round, journey: Journey?, motion: () -> BoardMotion, busy: Boolean,
+    level: Level, round: Round, motion: () -> BoardMotion, busy: Boolean,
     tap: (Int) -> Unit, extraSlot: () -> Unit, modifier: Modifier = Modifier,
 ) {
     val paint = remember {
@@ -80,11 +83,7 @@ internal fun TrafficBoard(
         }
     }
     val picture = remember(level) { SandPicture(level) }
-    val previous = journey?.before
-    val beforeArt = remember(picture, previous?.sandIndex, previous?.sandUsed) {
-        previous?.let { picture.bitmap(it).asImageBitmap() }
-    }
-    val currentArt = remember(picture, round.sandIndex, round.sandUsed) { picture.bitmap(round).asImageBitmap() }
+    val currentArt = remember(picture, round.pile) { picture.bitmap(round.pile).asImageBitmap() }
     BoxWithConstraints(modifier) {
         val density = LocalDensity.current
         val road = remember(constraints.maxWidth, constraints.maxHeight, level) {
@@ -94,10 +93,8 @@ internal fun TrafficBoard(
             val anim = motion()
             val flight = anim.journey
             val progress = anim.progress
-            val shown = if (flight != null && progress < .63f) flight.before else round
-            val image = if (flight != null && progress < .73f) beforeArt ?: currentArt else currentArt
-            drawArtwork(road, image)
-            drawRoad(road, shown, paint)
+            drawArtwork(road, currentArt)
+            drawRoad(road, round, anim.roadFraction, paint)
             for (wall in level.walls) {
                 val origin = road.position(wall) - Offset(road.tile * .32f, road.tile * .25f)
                 drawRoundRect(steel, origin, Size(road.tile * .64f, road.tile * .5f), CornerRadius(road.tile * .12f))
@@ -107,20 +104,19 @@ internal fun TrafficBoard(
                         Offset(x + road.tile * .10f, origin.y + road.tile * .1f), road.tile * .045f)
                 }
             }
-            shown.tunnel?.let {
+            round.tunnel?.let {
                 drawCircle(dark.copy(alpha = .8f), road.tile * .41f, road.position(it.position))
                 drawCircle(frame, road.tile * .33f, road.position(it.position), style = Stroke(road.tile * .055f))
             }
-            for (car in shown.field.values) {
-                if (car.id == flight?.car?.id) continue
+            for (car in round.field.values) {
                 val shake = if (car.id == anim.blocked) {
                     sin(progress * PI * 6).toFloat() * road.tile * .11f * (1f - progress)
                 } else 0f
                 drawCar(road.center(car) + Offset(shake, 0f), road.tile, car, paint, moving = false)
-                val frost = car.thawAt - shown.moves
+                val frost = car.thawAt - round.moves
                 if (frost > 0) caption("❄$frost", road.center(car), road.tile * .27f, Color.White, paint)
             }
-            if (flight != null) animateCar(road, flight, round, progress, paint)
+            if (flight != null) animateCar(road, flight, progress, paint)
         }
         for (car in round.field.values) {
             val center = road.center(car)
@@ -186,7 +182,7 @@ private fun DrawScope.drawArtwork(t: Track, image: ImageBitmap) {
     }
 }
 
-private fun DrawScope.drawRoad(t: Track, round: Round, paint: Paint) {
+private fun DrawScope.drawRoad(t: Track, round: Round, fraction: Float, paint: Paint) {
     drawRect(asphalt, Offset(0f, t.roadTop), Size(t.width, t.roadHeight))
     for (edge in listOf(t.roadTop, t.roadTop + t.roadHeight)) {
         drawLine(light, Offset(0f, edge), Offset(t.width, edge), t.unit * .004f)
@@ -195,11 +191,14 @@ private fun DrawScope.drawRoad(t: Track, round: Round, paint: Paint) {
         val x = i * t.width / 18
         drawLine(light.copy(alpha = .9f), Offset(x, t.roadY), Offset(x + t.width * .022f, t.roadY), t.unit * .003f)
     }
-    for ((index, cargo) in round.conveyor.withIndex()) {
-        val center = t.road(index, round.slots)
-        drawCar(center, t.unit * .086f, cargo.car.copy(direction = Direction.RIGHT), paint, moving = true)
-        caption("${cargo.sand * 100 / cargo.car.capacity}%", center + Offset(0f, t.roadHeight * .36f),
-            t.unit * .027f, Gold, paint)
+    for (cargo in round.conveyor) {
+        if (cargo.phase < 0) continue
+        val center = t.road(cargo.phase + fraction)
+        if (cargo.lastTake > 0) drawStream(t, center.x, cargo.car.hue, round.clock, fraction)
+        drawCar(center, t.unit * .092f, cargo.car.copy(direction = Direction.RIGHT), paint, moving = true)
+        val full = cargo.sand == cargo.car.capacity
+        caption(if (full) "✓" else "${cargo.sand * 100 / cargo.car.capacity}%", center + Offset(0f, t.roadHeight * .36f),
+            t.unit * .027f, if (full) Color(0xFF80EA4C) else Gold, paint)
     }
     val width = t.unit * .147f
     val height = t.unit * .074f
@@ -220,34 +219,26 @@ private fun DrawScope.drawRoad(t: Track, round: Round, paint: Paint) {
     }
 }
 
-private fun DrawScope.animateCar(t: Track, move: Journey, round: Round, progress: Float, paint: Paint) {
-    if (progress < .66f) {
-        val points = move.path.map(t::position)
-        val origin = t.center(move.car)
-        val offset = origin - t.position(move.car.front)
-        val exit = points.last() + offset
-        val destination = t.road(move.before.conveyor.size.coerceAtMost(move.before.slots - 1), move.before.slots)
-        val margin = if (exit.x < t.width / 2) t.unit * .022f else t.width - t.unit * .022f
-        val route = points.map { it + offset } + Offset(margin, exit.y) + Offset(margin, t.roadY) + destination
-        val (point, angle) = onRoute(route, (progress / .66f).coerceIn(0f, 1f))
-        val size = t.tile * (1f - (progress / .66f) * .25f)
-        drawCar(point, size, move.car, paint, moving = true, angle = angle)
-    } else if (round.sandIndex != move.before.sandIndex || round.sandUsed != move.before.sandUsed) {
-        val streamX = t.width * .57f
-        val duration = (progress - .66f) / .34f
-        val tint = move.before.conveyor.firstOrNull { it.car.hue == move.car.hue }?.car?.hue ?: move.car.hue
-        val surfaceY = t.artworkBottom - t.frameInset * .8f
-        repeat(30) { grain ->
-            val phase = (duration * 1.7f + grain * .091f) % 1f
-            val x = streamX + sin(grain * 2f + phase * 7f) * t.unit * (.019f * phase + .004f)
-            val y = surfaceY + (t.roadY - surfaceY) * phase
-            val dot = t.unit * (.0040f + (grain % 3) * .0008f)
-            drawRect(tint.paint.copy(alpha = 1f - phase * .28f), Offset(x, y), Size(dot, dot))
-        }
-        drawCar(Offset(streamX, t.roadY), t.unit * .093f, move.car.copy(direction = Direction.RIGHT), paint, moving = true)
-        caption("${(duration * 100).roundToInt()}%", Offset(streamX, t.roadY + t.roadHeight * .36f),
-            t.unit * .027f, Gold, paint)
+private fun DrawScope.drawStream(t: Track, streamX: Float, hue: Hue, clock: Int, fraction: Float) {
+    val surfaceY = t.artworkBottom - t.frameInset * .8f
+    repeat(19) { grain ->
+        val phase = ((clock % 12 + fraction) / 4f + grain * .085f) % 1f
+        val x = streamX + sin(grain * 2f + phase * 7f) * t.unit * (.018f * phase + .003f)
+        val y = surfaceY + (t.roadY - surfaceY) * phase
+        val dot = t.unit * (.0037f + (grain % 3) * .0008f)
+        drawRect(hue.paint.copy(alpha = 1f - phase * .22f), Offset(x, y), Size(dot, dot))
     }
+}
+
+private fun DrawScope.animateCar(t: Track, move: Journey, progress: Float, paint: Paint) {
+    val offset = t.center(move.car) - t.position(move.car.front)
+    val points = move.path.map { t.position(it) + offset }
+    val exit = points.last()
+    val margin = if (exit.x < t.width / 2) -t.unit * .07f else t.width + t.unit * .07f
+    val route = points + Offset(margin, exit.y) + Offset(margin, t.roadY)
+    val (point, angle) = onRoute(route, progress)
+    val size = t.tile + (t.unit * .092f - t.tile) * progress
+    drawCar(point, size, move.car, paint, moving = true, angle = angle)
 }
 
 private fun onRoute(route: List<Offset>, fraction: Float): Pair<Offset, Float> {

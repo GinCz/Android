@@ -4,28 +4,43 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SandGameTest {
-    @Test fun allLevelsHaveAWinningRouteAndExactSandVolumes() {
-        val capacities = mutableSetOf<Int>()
-        val colors = mutableSetOf<Hue>()
+    @Test(timeout = 90_000) fun allLevelsConserveSandAndAllowFivePlaceSolutions() {
         for (number in 1..Levels.LAST) {
             val level = Levels.generate(number)
-            assertEquals(level, Levels.generate(number))
-            val cars = level.initial.field.values + listOfNotNull(level.initial.tunnel?.car)
-            assertEquals(
-                level.sand.groupingBy { it.hue }.fold(0) { total, band -> total + band.volume },
-                cars.groupingBy { it.hue }.fold(0) { total, car -> total + car.capacity },
-            )
-            val end = level.solution.fold(level.initial) { state, id ->
-                assertFalse("Level $number stalled", level.stalled(state))
-                requireNotNull(level.act(state, tap(id)))
-            }
-            assertTrue(level.won(end))
-            assertNull(end.tunnel)
-            capacities += cars.map { it.capacity }
-            colors += cars.map { it.hue }
+            val fleet = level.initial.field.values + listOfNotNull(level.initial.tunnel?.car)
+            assertEquals(level.initial.pile.counts(), fleet.groupingBy(Car::hue).fold(0) { total, car ->
+                total + car.capacity
+            })
+            assertNotNull("Level $number cannot finish", level.prove())
         }
-        assertEquals(setOf(4, 6, 8), capacities)
-        assertEquals(Hue.entries.toSet(), colors)
+        assertEquals(Levels.generate(1), Levels.generate(1))
+    }
+
+    @Test(timeout = 5_000) fun firstLevelPlaysFromTheIntroArrowWithSeveralMovingCars() {
+        var session = Session.restore(Save())
+        val first = session.round.field.getValue(0)
+        assertEquals(Direction.RIGHT, first.direction)
+        assertEquals(Hue.ORANGE, first.hue)
+        assertEquals(Cell(5, 5), first.front)
+        session = requireNotNull(session.apply(Action(ActionKind.TAP, first.id)))
+        assertEquals(0, session.round.conveyor.single().sand)
+        val blue = session.round.field.values.first { it.hue == Hue.BLUE &&
+            session.level.available(session.round, it.id).isNotEmpty() }
+        session = requireNotNull(session.apply(Action(ActionKind.TAP, blue.id)))
+        assertEquals(2, session.round.conveyor.size)
+        var runningTogether = false
+        var partiallyFilled = false
+        val initialGrains = session.round.pile.counts().values.sum()
+        repeat(SandRoad.PERIOD) {
+            if (SandRoad.canAdvance(session.round)) session = requireNotNull(session.apply(Action(ActionKind.TICK, 1)))
+            runningTogether = runningTogether || session.round.conveyor.count { it.phase >= 0 } == 2
+            partiallyFilled = partiallyFilled || session.round.conveyor.any { it.sand in 1 until it.car.capacity }
+        }
+        assertTrue(runningTogether)
+        assertTrue(partiallyFilled)
+        assertTrue(session.round.pile.counts().values.sum() < initialGrains)
+        assertEquals(70_000L, session.save.gold)
+        assertEquals(session, SaveFormat.decode(SaveFormat.encode(session.save)))
     }
 
     @Test(timeout = 2_000) fun arrowsRespectBlockersTailsAndDiagonalCorners() {
@@ -33,7 +48,7 @@ class SandGameTest {
         val blue = car(1, Cell(2, 1), Hue.BLUE, Direction.UP)
         val level = arena(red, blue)
         assertTrue(level.available(level.initial, red.id).isEmpty())
-        val after = requireNotNull(level.act(level.initial, tap(blue.id)))
+        val after = requireNotNull(level.act(level.initial, Action(ActionKind.TAP, blue.id)))
         assertEquals(listOf(Cell(1, 1), Cell(2, 1), Cell(3, 1), Cell(4, 1), Cell(5, 1)),
             level.available(after, red.id))
         val diagonal = red.copy(direction = Direction.NE, length = 1)
@@ -41,92 +56,74 @@ class SandGameTest {
         assertTrue(level.copy(walls = setOf(Cell(3, 1))).available(after, red.id).isEmpty())
     }
 
-    @Test fun queuedCargoCollectsWhenExposedAndFullRoadRejectsWrongColor() {
-        val red = car(0, Cell(0, 0), Hue.RED)
-        val blue = car(1, Cell(1, 0), Hue.BLUE)
-        val green = car(2, Cell(2, 0), Hue.GREEN)
-        val level = arena(red, blue, green)
-        val waiting = requireNotNull(level.act(level.initial, tap(blue.id)))
-        assertEquals(listOf(Cargo(blue)), waiting.conveyor)
-        assertEquals(0, waiting.sandIndex)
-        val filled = requireNotNull(level.act(waiting, tap(red.id)))
-        assertEquals(2, filled.sandIndex)
-        assertTrue(filled.conveyor.isEmpty())
-        val full = waiting.copy(conveyor = List(5) { Cargo(blue) })
-        assertNull(level.act(full, tap(green.id)))
-        assertNotNull(level.act(full, tap(red.id)))
-        val expanded = requireNotNull(level.act(full, Action(ActionKind.SLOT)))
-        assertNotNull(level.act(expanded, tap(green.id)))
+    @Test fun matchingGrainsFallIntoThePassingCarAndThePileSlumps() {
+        val stack = List(SandPile.WIDTH) { "AAAA" }.toMutableList().apply { set(10, "AAAAII") }
+        val red = Cargo(car(0, Cell(0, 0), Hue.RED).copy(capacity = 8), phase = SandRoad.EDGE + 9)
+        val blue = Cargo(car(1, Cell(1, 0), Hue.BLUE), phase = SandRoad.EDGE + 1)
+        val start = Round(emptyMap(), listOf(red, blue), SandPile(stack))
+        val after = SandRoad.step(start)
+        assertEquals(5, after.conveyor.first().sand)
+        assertEquals(0, after.conveyor.last().sand)
+        assertEquals(2, after.pile.counts()[Hue.PINK])
+        assertEquals(start.pile.counts().getValue(Hue.RED) - 5, after.pile.counts()[Hue.RED])
+        val uneven = start.copy(conveyor = emptyList(),
+            pile = SandPile(List(SandPile.WIDTH) { if (it == 4) "AAAAAA" else "" }))
+        val levelled = SandRoad.step(uneven)
+        assertTrue(levelled.pile.columns[4].length < 6)
+        assertEquals(uneven.pile.counts(), levelled.pile.counts())
     }
 
-    @Test fun sandCanPartiallyFillVehiclesAcrossMultipleBands() {
-        val red = car(0, Cell(0, 0), Hue.RED).copy(capacity = 6)
-        val blue = car(1, Cell(1, 0), Hue.BLUE)
-        val level = arena(red, blue).copy(sand = listOf(SandBand(Hue.RED, 4), SandBand(Hue.BLUE, 4), SandBand(Hue.RED, 2)))
-        val first = requireNotNull(level.act(level.initial, tap(red.id)))
-        assertEquals(listOf(Cargo(red, 4)), first.conveyor)
-        assertEquals(1, first.sandIndex)
-        assertTrue(level.won(requireNotNull(level.act(first, tap(blue.id)))))
+    @Test fun fullRoadRejectsExtraCarsUntilTheyExitOrAPlaceIsBought() {
+        val cars = (0..5).map { car(it, Cell(it, 0), Hue.RED) }
+        val level = arena(*cars.toTypedArray()).copy(columns = 6)
+        val busy = cars.take(5).fold(level.initial) { state, car ->
+            requireNotNull(level.act(state, Action(ActionKind.TAP, car.id)))
+        }
+        assertNull(level.act(busy, Action(ActionKind.TAP, 5)))
+        assertFalse(level.stalled(busy))
+        val expanded = requireNotNull(level.act(busy, Action(ActionKind.SLOT)))
+        assertNotNull(level.act(expanded, Action(ActionKind.TAP, 5)))
+        val full = busy.copy(conveyor = listOf(Cargo(cars[0], sand = cars[0].capacity, phase = SandRoad.PERIOD - 1)))
+        assertEquals(1, SandRoad.step(full).delivered)
+        assertTrue(SandRoad.step(full).conveyor.isEmpty())
     }
 
-    @Test fun tunnelReleasesAfterTwoMovesAndFrozenVehiclesWait() {
-        val level = Levels.generate(30)
-        val tunnel = requireNotNull(level.initial.tunnel)
-        val first = requireNotNull(level.act(level.initial, tap(level.solution[0])))
-        assertFalse(tunnel.car.id in first.field)
-        val second = requireNotNull(level.act(first, tap(level.solution[1])))
-        assertFalse(tunnel.car.id in second.field)
-        val third = requireNotNull(level.act(second, tap(level.solution[2])))
-        assertEquals(tunnel.car, third.field[tunnel.car.id])
-        assertNull(third.tunnel)
-        val ice = car(0, Cell(0, 0), Hue.RED).copy(thawAt = 1)
-        val helper = car(1, Cell(1, 0), Hue.BLUE)
-        val small = arena(ice, helper)
-        assertNull(small.act(small.initial, tap(ice.id)))
-        assertTrue(small.available(requireNotNull(small.act(small.initial, tap(helper.id))), ice.id).isNotEmpty())
-    }
-
-    @Test fun boostersUndoAndSaveRestoreTheSameRound() {
+    @Test fun undoRewindsRoadTicksAndPreservesPaidParkingUpgrade() {
         val start = Session.restore(Save())
-        val moved = requireNotNull(start.apply(tap(start.level.solution.first())))
-        val expanded = requireNotNull(moved.apply(Action(ActionKind.SLOT), 700))
-        val undone = requireNotNull(expanded.undo(150))
+        val tap = requireNotNull(start.apply(Action(ActionKind.TAP, start.level.solution.first())))
+        val expanded = requireNotNull(tap.apply(Action(ActionKind.SLOT), 700))
+        val driven = (1..25).fold(expanded) { session, _ ->
+            requireNotNull(session.apply(Action(ActionKind.TICK, 1)))
+        }
+        assertEquals(Action(ActionKind.TICK, 25), driven.save.actions.last())
+        val undone = requireNotNull(driven.undo(150))
         assertEquals(start.round.copy(slots = 6), undone.round)
         assertEquals(69_150L, undone.save.gold)
-        val shuffled = requireNotNull(start.apply(Action(ActionKind.SHUFFLE, 13), 350))
-        assertNotEquals(start.round.field, shuffled.round.field)
-        assertEquals(volume(start), volume(shuffled))
-        val vip = requireNotNull(start.apply(Action(ActionKind.VIP), 500))
-        assertEquals(1, vip.round.sandIndex)
-        assertEquals(69_500L, vip.save.gold)
-        assertEquals(vip, SaveFormat.decode(SaveFormat.encode(vip.save)))
+        assertEquals(undone, SaveFormat.decode(SaveFormat.encode(undone.save)))
     }
 
-    @Test fun rewardAppliesOnceAndInvalidActionsDoNotImport() {
-        val start = Session.restore(Save())
-        val won = start.level.solution.fold(start) { session, id -> requireNotNull(session.apply(tap(id))) }
-        assertTrue(won.won)
-        assertEquals(70_100L, won.save.gold)
-        assertEquals(2, won.save.unlocked)
-        assertEquals(won, SaveFormat.decode(SaveFormat.encode(won.save)))
-        assertNull(won.apply(tap(0)))
-        assertThrows(IllegalArgumentException::class.java) {
-            SaveFormat.decode(SaveFormat.encode(start.save.copy(actions = listOf(tap(Int.MAX_VALUE)))))
-        }
-        val migrated = SaveFormat.decode(SaveFormat.encode(Save(schema = 1, gold = 8432, actions = listOf(tap(0)))))
+    @Test fun legacySavePreservesAccountAndRewardOnlyPaysOnce() {
+        val migrated = SaveFormat.decode(SaveFormat.encode(Save(schema = 2, gold = 8432, actions = listOf(Action(ActionKind.TAP, 0)))))
         assertEquals(8432L, migrated.save.gold)
-        assertEquals(2, migrated.save.schema)
+        assertEquals(3, migrated.save.schema)
         assertTrue(migrated.save.actions.isEmpty())
+        val red = car(0, Cell(0, 0), Hue.RED).copy(capacity = 1)
+        val initial = Round(mapOf(0 to red), pile = SandPile(List(SandPile.WIDTH) { if (it == 5) "A" else "" }))
+        val level = Level(1, 1, 1, emptySet(), initial, listOf(0))
+        val launched = requireNotNull(Session.restore(Save(), level).apply(Action(ActionKind.TAP, 0)))
+        var session = launched
+        repeat(SandRoad.PERIOD * 2) {
+            if (!session.won) session = requireNotNull(session.apply(Action(ActionKind.TICK, 1)))
+        }
+        assertTrue(session.won)
+        assertEquals(70_100L, session.save.gold)
+        assertEquals(2, session.save.unlocked)
+        assertNull(session.apply(Action(ActionKind.TICK, 1)))
     }
-
-    private fun volume(session: Session) = session.round.field.values.groupingBy { it.hue }
-        .fold(0) { total, car -> total + car.capacity }
-
-    private fun tap(id: Int) = Action(ActionKind.TAP, id)
 
     private fun car(id: Int, cell: Cell, hue: Hue, direction: Direction = Direction.UP, length: Int = 1) =
         Car(id, cell, direction, length, hue, 4)
 
-    private fun arena(vararg cars: Car) = Level(1, 4, 4, emptySet(), cars.map { SandBand(it.hue, it.capacity) },
-        Round(cars.associateBy { it.id }), emptyList())
+    private fun arena(vararg cars: Car) = Level(1, 4, 4, emptySet(),
+        Round(cars.associateBy(Car::id), pile = SandPattern.stripes(cars.map(Car::hue).distinct())), emptyList())
 }

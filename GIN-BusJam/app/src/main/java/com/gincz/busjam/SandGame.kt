@@ -28,18 +28,19 @@ data class Car(
     val cells get() = if (length == 1) listOf(front) else listOf(front, front - direction.step)
 }
 
-data class Cargo(val car: Car, val sand: Int = 0)
-data class SandBand(val hue: Hue, val volume: Int)
+data class Cargo(val car: Car, val sand: Int = 0, val phase: Int = -1, val wait: Int = 6, val lastTake: Int = 0)
 data class Tunnel(val position: Cell, val car: Car, val afterCar: Int, val readyAt: Int? = null)
 
 data class Round(
     val field: Map<Int, Car>,
     val conveyor: List<Cargo> = emptyList(),
-    val sandIndex: Int = 0,
-    val sandUsed: Int = 0,
+    val pile: SandPile = SandPile.EMPTY,
     val slots: Int = 5,
     val moves: Int = 0,
     val tunnel: Tunnel? = null,
+    val clock: Int = 0,
+    val idleTicks: Int = 0,
+    val delivered: Int = 0,
 )
 
 data class Level(
@@ -47,9 +48,9 @@ data class Level(
     val columns: Int,
     val rows: Int,
     val walls: Set<Cell>,
-    val sand: List<SandBand>,
     val initial: Round,
     val solution: List<Int>,
+    val warpedArt: Boolean = false,
 ) {
     val reward get() = 100 + (number - 1).coerceAtMost(30) * 5
 
@@ -86,9 +87,10 @@ data class Level(
         return if (!car.hidden && car.thawAt <= round.moves) exitPath(round.field, car) else emptyList()
     }
 
-    fun won(round: Round) = round.sandIndex == sand.size && round.field.isEmpty() && round.conveyor.isEmpty()
+    fun won(round: Round) = round.pile.empty && round.field.isEmpty() && round.conveyor.isEmpty() && round.tunnel == null
 
-    fun stalled(round: Round) = !won(round) && round.field.keys.none { tap(round, it) != null }
+    fun stalled(round: Round) = !won(round) && !SandRoad.canAdvance(round) &&
+        (round.conveyor.size >= round.slots || round.field.keys.none { available(round, it).isNotEmpty() })
 
     fun act(round: Round, action: Action): Round? {
         if (won(round)) return null
@@ -97,11 +99,19 @@ data class Level(
             ActionKind.SLOT -> round.takeIf { it.slots < 7 }?.copy(slots = round.slots + 1)
             ActionKind.SHUFFLE -> shuffle(round, action.index)
             ActionKind.VIP -> {
-                val target = sand.getOrNull(round.sandIndex)?.hue ?: return null
-                val car = round.field.values.firstOrNull { it.hue == target }
-                    ?: round.tunnel?.car?.takeIf { it.hue == target }
-                    ?: return null
+                val exposed = round.pile.columns.mapNotNull { it.firstOrNull() }.toSet()
+                val car = round.field.values.firstOrNull { SandPile.grain(it.hue) in exposed }
+                    ?: round.field.values.firstOrNull() ?: return null
                 launch(round, car)
+            }
+            ActionKind.TICK -> {
+                if (action.index !in 1..MAX_TICK_ACTION) return null
+                var next = round
+                repeat(action.index) {
+                    if (!SandRoad.canAdvance(next)) return null
+                    next = SandRoad.step(next)
+                }
+                next
             }
         }
     }
@@ -113,6 +123,7 @@ data class Level(
     }
 
     private fun launch(round: Round, car: Car): Round? {
+        if (round.conveyor.size >= round.slots) return null
         val field = (round.field - car.id).toMutableMap()
         val moves = round.moves + 1
         var tunnel = round.tunnel
@@ -128,47 +139,51 @@ data class Level(
         val revealed = field.mapValues { (_, next) ->
             if (next.hidden && exitPath(field, next).isNotEmpty()) next.copy(hidden = false) else next
         }
-        val queued = (round.conveyor + Cargo(car)).toMutableList()
-        var bandIndex = round.sandIndex
-        var used = round.sandUsed
-        while (bandIndex < sand.size) {
-            val band = sand[bandIndex]
-            val index = queued.indexOfFirst { it.car.hue == band.hue }
-            if (index < 0) break
-            val cargo = queued[index]
-            val loaded = minOf(band.volume - used, cargo.car.capacity - cargo.sand)
-            used += loaded
-            if (cargo.sand + loaded == cargo.car.capacity) queued.removeAt(index)
-            else queued[index] = cargo.copy(sand = cargo.sand + loaded)
-            if (used == band.volume) {
-                used = 0
-                bandIndex++
-            }
-        }
-        if (queued.size > round.slots) return null
-        return Round(revealed, queued, bandIndex, used, round.slots, moves, tunnel)
+        return round.copy(field = revealed, conveyor = round.conveyor + Cargo(car), moves = moves,
+            tunnel = tunnel, idleTicks = 0)
     }
 
     private fun shuffle(round: Round, seed: Int): Round? {
-        // Exchange only vehicles with equal capacity so a color never gains or loses space.
-        val target = sand.getOrNull(round.sandIndex)?.hue ?: return null
         val cars = round.field.values.toList()
-        val candidates = cars.filter { it.hue != target && available(round, it.id).isNotEmpty() }
+        val exposed = round.pile.columns.mapNotNull { it.firstOrNull() }.toSet()
         val random = Random(seed)
-        val pair = candidates.shuffled(random).firstNotNullOfOrNull { open ->
-            cars.firstOrNull { it.hue == target && it.capacity == open.capacity }?.let { open to it }
+        val pair = cars.filter { SandPile.grain(it.hue) !in exposed && available(round, it.id).isNotEmpty() }
+            .shuffled(random).firstNotNullOfOrNull { open ->
+                cars.firstOrNull { it.length == open.length && SandPile.grain(it.hue) in exposed }?.let { open to it }
         } ?: cars.shuffled(random).firstNotNullOfOrNull { first ->
-            cars.firstOrNull { it.hue != first.hue && it.capacity == first.capacity }?.let { first to it }
+            cars.firstOrNull { it.hue != first.hue && it.length == first.length }?.let { first to it }
         } ?: return null
         val (first, second) = pair
+        // Move each car together with its load limit, retaining the orientation of its parking spot.
         return round.copy(field = round.field + mapOf(
-            first.id to first.copy(hue = second.hue), second.id to second.copy(hue = first.hue),
+            first.id to first.copy(hue = second.hue, capacity = second.capacity),
+            second.id to second.copy(hue = first.hue, capacity = first.capacity),
         ))
+    }
+
+    fun prove(): Round? {
+        var round = initial
+        for (id in solution) {
+            var waiting = 0
+            while (round.conveyor.size >= round.slots && SandRoad.canAdvance(round) && waiting++ < SandRoad.PERIOD * 10) {
+                round = SandRoad.step(round)
+            }
+            round = tap(round, id) ?: return null
+            repeat(8) { if (SandRoad.canAdvance(round)) round = SandRoad.step(round) }
+        }
+        repeat(SandRoad.PERIOD * 14) {
+            if (won(round)) return round
+            if (!SandRoad.canAdvance(round)) return null
+            round = SandRoad.step(round)
+        }
+        return null
     }
 }
 
 @Serializable
-enum class ActionKind { TAP, SLOT, SHUFFLE, VIP }
+enum class ActionKind { TAP, SLOT, SHUFFLE, VIP, TICK }
+
+const val MAX_TICK_ACTION = 1024
 
 @Serializable
 data class Action(val kind: ActionKind, val index: Int = 0)
@@ -191,6 +206,7 @@ object Levels {
 
     fun generate(number: Int): Level {
         require(number in 1..LAST)
+        if (number == 1) return firstLevel()
         val random = Random(197309 + number * 137 + 100_000)
         val columns = (5 + (number - 1) / 7).coerceAtMost(9)
         val rows = (6 + (number - 1) / 6).coerceAtMost(10)
@@ -199,11 +215,8 @@ object Levels {
             for (y in 0 until rows) for (x in 0 until columns) {
                 val ellipse = (x - (columns - 1) / 2f) / (columns / 2f)
                 val vertical = (y - (rows - 1) / 2f) / (rows / 2f)
-                val keep = when {
-                    number == 1 -> y in 1..4 && (y == 1 || x in 1..3)
-                    circular -> ellipse * ellipse + vertical * vertical in .07f..1.02f
-                    else -> !(x == 0 && y == rows - 1)
-                }
+                val keep = if (circular) ellipse * ellipse + vertical * vertical in .07f..1.02f
+                    else !(x == 0 && y == rows - 1)
                 if (keep) add(Cell(x, y))
             }
         }
@@ -221,13 +234,12 @@ object Levels {
             }
         }
         val empty = Round(emptyMap())
-        val geometry = Level(number, columns, rows, walls, emptyList(), empty, emptyList())
+        val geometry = Level(number, columns, rows, walls, empty, emptyList())
         val remaining = footprints.mapIndexed { id, footprint ->
             id to footprint.car(id, footprint.directions.first(), Hue.BLUE, 4)
         }.toMap().toMutableMap()
         val order = mutableListOf<Car>()
         val palette = when (number) {
-            1 -> listOf(Hue.ORANGE, Hue.CREAM, Hue.BLUE, Hue.TEAL, Hue.YELLOW, Hue.RED)
             2 -> listOf(Hue.BLUE, Hue.CREAM, Hue.YELLOW, Hue.ORANGE, Hue.TEAL, Hue.RED)
             10 -> listOf(Hue.RED, Hue.BLUE, Hue.PINK, Hue.YELLOW, Hue.VIOLET, Hue.CREAM, Hue.ORANGE)
             12 -> listOf(Hue.RED, Hue.BLUE, Hue.CREAM, Hue.PINK, Hue.GREEN)
@@ -263,17 +275,78 @@ object Levels {
         val visible = field.mapValues { (_, car) ->
             if (car.hidden && geometry.exitPath(field, car).isNotEmpty()) car.copy(hidden = false) else car
         }
-        val bands = order.fold(mutableListOf<SandBand>()) { bands, car ->
-            val last = bands.lastOrNull()
-            if (last?.hue == car.hue) bands[bands.lastIndex] = last.copy(volume = last.volume + car.capacity)
-            else bands.add(SandBand(car.hue, car.capacity))
-            bands
+        return balance(geometry.copy(initial = Round(visible, tunnel = tunnel), solution = order.map { it.id }), palette)
+    }
+
+    private fun firstLevel(): Level {
+        val cars = buildList {
+            fun addAt(x: Int, y: Int, hue: Hue, heading: Direction, length: Int = 1) {
+                add(Car(id = this@buildList.size, front = Cell(x, y), direction = heading, length = length,
+                    hue = hue, capacity = if (length == 2) 6 else 4))
+            }
+            addAt(5, 5, Hue.ORANGE, Direction.RIGHT)
+            addAt(0, 0, Hue.ORANGE, Direction.LEFT, 2)
+            addAt(2, 0, Hue.CREAM, Direction.UP, 2)
+            addAt(3, 0, Hue.TEAL, Direction.UP, 2)
+            addAt(5, 0, Hue.BLUE, Direction.RIGHT, 2)
+            addAt(0, 1, Hue.ORANGE, Direction.LEFT, 2)
+            addAt(5, 1, Hue.ORANGE, Direction.RIGHT, 2)
+            addAt(0, 2, Hue.CREAM, Direction.DOWN)
+            addAt(2, 2, Hue.RED, Direction.UP)
+            addAt(3, 2, Hue.BLUE, Direction.UP)
+            addAt(5, 2, Hue.TEAL, Direction.DOWN)
+            addAt(0, 3, Hue.TEAL, Direction.DOWN)
+            addAt(2, 4, Hue.YELLOW, Direction.DOWN, 2)
+            addAt(3, 4, Hue.ORANGE, Direction.DOWN, 2)
+            addAt(5, 3, Hue.CREAM, Direction.DOWN)
+            addAt(0, 4, Hue.YELLOW, Direction.LEFT)
+            addAt(5, 4, Hue.RED, Direction.RIGHT)
+            addAt(0, 5, Hue.BLUE, Direction.LEFT)
+            addAt(2, 5, Hue.RED, Direction.DOWN)
+            addAt(3, 5, Hue.YELLOW, Direction.DOWN)
         }
-        val level = geometry.copy(sand = bands, initial = Round(visible, tunnel = tunnel), solution = order.map { it.id })
-        val finish = level.solution.fold(level.initial) { state, id ->
-            checkNotNull(level.act(state, Action(ActionKind.TAP, id))) { "Level $number: certified car $id blocked" }
+        val field = cars.associateBy(Car::id)
+        val template = Level(1, 6, 6, emptySet(), Round(field), emptyList(), warpedArt = true)
+        val remaining = field.toMutableMap()
+        val order = buildList {
+            while (remaining.isNotEmpty()) {
+                val car = remaining.values.first { template.exitPath(remaining, it).isNotEmpty() }
+                add(car.id)
+                remaining.remove(car.id)
+            }
         }
-        check(level.won(finish)) { "Level $number: certificate did not win" }
-        return level
+        return balance(template.copy(solution = order), cars.map { it.hue }.distinct())
+    }
+
+    private fun balance(template: Level, palette: List<Hue>): Level {
+        val field = template.initial.field
+        val tunnel = template.initial.tunnel
+        val fleet = (field.values + listOfNotNull(tunnel?.car)).groupBy(Car::hue)
+        fun withPile(pile: SandPile): Level? {
+            val grains = pile.counts()
+            val capacities = HashMap<Int, Int>()
+            for ((hue, cars) in fleet) {
+                val count = grains[hue] ?: return null
+                if (count < cars.size * 3) return null
+                var budget = count - cars.size
+                var weight = cars.sumOf(Car::capacity)
+                for (car in cars) {
+                    val share = budget * car.capacity / weight
+                    capacities[car.id] = 1 + share
+                    budget -= share
+                    weight -= car.capacity
+                }
+            }
+            return template.copy(initial = template.initial.copy(pile = pile,
+                field = field.mapValues { (id, car) -> car.copy(capacity = capacities.getValue(id)) },
+                tunnel = tunnel?.copy(car = tunnel.car.copy(capacity = capacities.getValue(tunnel.car.id)))))
+        }
+        val activePalette = palette.filter { it in fleet }
+        val art = SandPattern(template.number, activePalette).create()
+        val level = withPile(art)
+        if (level != null && level.prove() != null) return level
+        val fallback = requireNotNull(withPile(SandPattern.stripes(activePalette)))
+        check(fallback.prove() != null) { "Level ${template.number}: sand is not reachable" }
+        return fallback
     }
 }
