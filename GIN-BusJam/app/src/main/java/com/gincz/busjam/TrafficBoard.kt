@@ -45,7 +45,7 @@ import kotlin.math.sin
 
 internal data class Journey(val path: List<Cell>, val car: Car)
 internal data class BoardMotion(
-    val journey: Journey?, val progress: Float, val blocked: Int, val roadFraction: Float,
+    val journey: Journey?, val progress: Float, val blocked: Int, val roadFraction: Float, val starProgress: Float = 0f,
 )
 
 private val dark = Color(0xFF263B59)
@@ -120,6 +120,7 @@ internal fun TrafficBoard(
                 if (frost > 0) caption("❄$frost", road.center(car), road.tile * .27f, Color.White, paint, dark, road.tile * .04f)
             }
             if (flight != null) animateCar(road, flight, progress, paint)
+            if (anim.starProgress > 0f && anim.starProgress < 1f) drawFlyingStar(road, anim.starProgress)
         }
         for (car in round.field.values) {
             val center = road.center(car)
@@ -433,14 +434,14 @@ private fun DrawScope.drawTruck(
         drawRoundRect(Brush.verticalGradient(listOf(sandTopColor, sand), innerTop + innerH - sandH, innerTop + innerH),
             Offset(innerLeft, innerTop + innerH - sandH), Size(innerW, sandH), CornerRadius(width * .07f))
         // Heaped sand mound rising above the bed rim as the truck fills
-        if (clampedFill > .25f) {
-            val moundH = width * .22f * ((clampedFill - .25f) / .75f)
+        if (clampedFill > .15f) {
+            val moundH = width * .32f * ((clampedFill - .15f) / .85f)
             val mound = Path().apply {
-                moveTo(innerLeft + innerW * .05f, bedTop + bedH * .16f)
-                quadraticTo(innerLeft + innerW * .50f, bedTop - moundH, innerLeft + innerW * .95f, bedTop + bedH * .16f)
+                moveTo(innerLeft + innerW * .03f, bedTop + bedH * .18f)
+                quadraticTo(innerLeft + innerW * .50f, bedTop - moundH, innerLeft + innerW * .97f, bedTop + bedH * .18f)
                 close()
             }
-            drawPath(mound, Brush.verticalGradient(listOf(sandTopColor, sand), bedTop - moundH, bedTop + bedH * .16f))
+            drawPath(mound, Brush.verticalGradient(listOf(sandTopColor, sand), bedTop - moundH, bedTop + bedH * .18f))
         }
     }
     drawRoundRect(Brush.verticalGradient(listOf(light, body, shade), top + width * .06f, top + width * .82f),
@@ -491,6 +492,30 @@ private fun mix(a: Color, b: Color, fraction: Float) = Color(
     a.green + (b.green - a.green) * fraction,
     a.blue + (b.blue - a.blue) * fraction,
 )
+
+private fun DrawScope.drawFlyingStar(t: Track, progress: Float) {
+    val start = Offset(t.width * .92f, t.roadY)
+    val end = Offset(t.width * .78f, t.unit * .06f)
+    val ease = 1f - (1f - progress) * (1f - progress)
+    val pos = Offset(
+        start.x + (end.x - start.x) * ease - sin(ease * PI.toFloat()) * t.unit * .08f,
+        start.y + (end.y - start.y) * ease,
+    )
+    val r = t.unit * .042f * (1.15f - .35f * ease)
+    val star = Path().apply {
+        for (i in 0 until 10) {
+            val rad = if (i % 2 == 0) r else r * .46f
+            val a = -PI.toFloat() / 2f + i * PI.toFloat() / 5f + ease * .8f
+            val x = pos.x + kotlin.math.cos(a) * rad
+            val y = pos.y + kotlin.math.sin(a) * rad
+            if (i == 0) moveTo(x, y) else lineTo(x, y)
+        }
+        close()
+    }
+    drawCircle(Color(0x55FFD840), r * 1.45f, pos)
+    drawPath(star, Color(0xFF9C6510), style = Stroke(r * .18f, join = StrokeJoin.Round))
+    drawPath(star, Color(0xFFFFD840))
+}
 
 private fun DrawScope.caption(
     value: String, center: Offset, fontSize: Float, color: Color, paint: Paint,

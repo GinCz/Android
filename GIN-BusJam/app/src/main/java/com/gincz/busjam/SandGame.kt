@@ -241,6 +241,7 @@ object Levels {
         val order = mutableListOf<Car>()
         val palette = when (number) {
             2 -> listOf(Hue.BLUE, Hue.CREAM, Hue.YELLOW, Hue.ORANGE, Hue.TEAL, Hue.RED)
+            3 -> listOf(Hue.CREAM, Hue.ORANGE, Hue.RED, Hue.GREEN, Hue.YELLOW, Hue.BLUE)
             10 -> listOf(Hue.RED, Hue.BLUE, Hue.PINK, Hue.YELLOW, Hue.VIOLET, Hue.CREAM, Hue.ORANGE)
             12 -> listOf(Hue.RED, Hue.BLUE, Hue.CREAM, Hue.PINK, Hue.GREEN)
             24 -> listOf(Hue.YELLOW, Hue.VIOLET, Hue.BLUE, Hue.ORANGE, Hue.PINK, Hue.GREEN)

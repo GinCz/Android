@@ -66,22 +66,24 @@ object SandRoad {
             road.none { it.phase in 0 until GAP || it.phase > PERIOD - GAP }
         ) road[entering] = road[entering].copy(phase = 0)
 
-        // A steep face slumps one grain at a time; the alternating sweep avoids a directional bias.
+        // A steep face slumps up to two grains per tick; the alternating sweep avoids a directional bias.
         // Keeping solid-color lanes from burying each other makes simpler layouts recoverable.
-        val sweep = if (round.clock % 2 == 0) stacks.indices else stacks.indices.reversed()
-        for (index in sweep) {
-            val source = stacks[index]
-            if (source.length < 2) continue
-            val left = (index - 1).coerceAtLeast(0)
-            val right = (index + 1).coerceAtMost(stacks.lastIndex)
-            val to = if (stacks[left].length <= stacks[right].length) left else right
-            val target = stacks[to]
-            if (source.length - target.length >= 2 &&
-                (target.isEmpty() || target[0] == source.last())
-            ) {
-                target.append(source.last())
-                source.deleteCharAt(source.lastIndex)
-                changed = true
+        repeat(2) { pass ->
+            val sweep = if ((round.clock + pass) % 2 == 0) stacks.indices else stacks.indices.reversed()
+            for (index in sweep) {
+                val source = stacks[index]
+                if (source.length < 2) continue
+                val left = (index - 1).coerceAtLeast(0)
+                val right = (index + 1).coerceAtMost(stacks.lastIndex)
+                val to = if (stacks[left].length <= stacks[right].length) left else right
+                val target = stacks[to]
+                if (source.length - target.length >= 2 &&
+                    (target.isEmpty() || target[0] == source.last())
+                ) {
+                    target.append(source.last())
+                    source.deleteCharAt(source.lastIndex)
+                    changed = true
+                }
             }
         }
         return round.copy(

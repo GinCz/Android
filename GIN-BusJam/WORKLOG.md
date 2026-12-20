@@ -44,3 +44,12 @@
   - Samba: `/storage/user/APK/GIN-BusJam_v004.apk` (`664`, `vlad:vlad`, удалён `v002`).
   - MEGA WIN-FLASH: `/MEGA/WIN-FLASH/ANDROID/GIN_APK/GIN-BusJam_v004.apk` (удалён `v002`).
   - MEGA Desktop: `/MEGA/DOCS/desktop/GIN-BusJam_v004.apk` (удалён `v003`).
+
+## 2026-12-20 · v005
+
+- Проведён покадровый разбор видеореференса `Jam Bus Sandfall Gameplay Walkthrough - YouTube.mp4` (17 мин 20 с, 842×1920):
+  - **Физика осыпания (`SandRoad.kt`):** ускорено осыпание до 2 проходов за тик (`repeat(2)` с чередованием направления) при сохранении инварианта `target.isEmpty() || target[0] == source.last()`.
+  - **Пиксель-арт и фон (`SandArt.kt`, `SandGame.kt`):** цвет пустой доски за песком переведён на тёмно-угольный `#3D454B` как в видео; для 3-го уровня добавлен пиксельный бургер (`burger`) с палитрой `CREAM, ORANGE, RED, GREEN, YELLOW, BLUE`.
+  - **Кузов и анимация звезды (`TrafficBoard.kt`, `MainActivity.kt`):** увеличена округлая горка песка поверх кузова грузовика при загрузке (`fill > 0.15`, до `width * 0.32`), добавлена анимация полёта золотой звезды (`drawFlyingStar`) от правого края дороги в верхний счётчик при доставке машины.
+- Сборка на DE-222: `:app:testReleaseUnitTest :app:assembleRelease -x :app:lintVitalRelease` — `BUILD SUCCESSFUL in 2m 1s` (8/8 тестов, все 150 уровней).
+- `GIN-BusJam_v005.apk` (`versionCode 5`, `6 754 815` байт, SHA-256 `f0399d54ea5c85396c6e808db9153a65ed7cae6016379529e3888d1806e61bf0`) подписан ключом `a18919ae...` и доставлен в `/storage/user/APK/GIN-BusJam_v005.apk` (`v003` удалён), `/MEGA/WIN-FLASH/ANDROID/GIN_APK/` (`v003` удалён) и `/MEGA/DOCS/desktop/` (`v004` удалён).

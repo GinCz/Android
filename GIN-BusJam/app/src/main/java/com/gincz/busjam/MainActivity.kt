@@ -111,6 +111,7 @@ private fun BusJam(initial: Session, badSave: Boolean, persist: (Save) -> Unit) 
     var journey by remember { mutableStateOf<Journey?>(null) }
     var blocked by remember { mutableIntStateOf(-1) }
     val animation = remember { Animatable(0f) }
+    val starFlight = remember { Animatable(0f) }
     val busy = journey != null || blocked >= 0
     var tone by remember { mutableStateOf<ToneGenerator?>(null) }
     DisposableEffect(Unit) { onDispose { tone?.release() } }
@@ -238,8 +239,15 @@ private fun BusJam(initial: Session, badSave: Boolean, persist: (Save) -> Unit) 
             accumulated += (now - previous).coerceIn(0L, stepNanos * 3)
             previous = now
             while (accumulated >= stepNanos) {
+                val beforeDelivered = session.round.delivered
                 val next = session.apply(Action(ActionKind.TICK, 1)) ?: return@LaunchedEffect
                 update(next, write = next.won || !SandRoad.canAdvance(next.round) || next.round.clock % 12 == 0)
+                if (next.round.delivered > beforeDelivered) {
+                    scope.launch {
+                        starFlight.snapTo(0.01f)
+                        try { starFlight.animateTo(1f, tween(480)) } finally { starFlight.snapTo(0f) }
+                    }
+                }
                 if (next.won) feedback(success = true, win = true)
                 accumulated -= stepNanos
             }
@@ -272,7 +280,7 @@ private fun BusJam(initial: Session, badSave: Boolean, persist: (Save) -> Unit) 
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(Modifier.fillMaxWidth().then(if (compact) Modifier.height(420.dp) else Modifier.weight(1f))) {
-                TrafficBoard(level, round, { BoardMotion(journey, animation.value, blocked, roadFraction) },
+                TrafficBoard(level, round, { BoardMotion(journey, animation.value, blocked, roadFraction, starFlight.value) },
                     busy || transferring, ::tap, { use(Booster.SLOT) }, Modifier.fillMaxSize())
                 TopBar(session.save.gold, level.number, round.delivered,
                     Modifier.align(Alignment.TopCenter).padding(start = 16.dp, end = 16.dp, top = 12.dp))
@@ -621,7 +629,7 @@ private fun SettingsDialog(
                         enabled = requestedLevel in 1..availableLevel && requestedLevel != save.level && !transferring,
                         modifier = Modifier.fillMaxWidth()) { Text("Перейти") }
                 }
-                Text("GIN-BusJam · v004", style = MaterialTheme.typography.labelSmall)
+                Text("GIN-BusJam · v005", style = MaterialTheme.typography.labelSmall)
             }
         },
         confirmButton = { TextButton(onClick = close, enabled = !transferring) { Text("Готово") } },

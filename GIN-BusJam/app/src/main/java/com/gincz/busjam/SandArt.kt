@@ -83,7 +83,7 @@ internal class SandPicture(private val level: Level) {
     }
 
     private companion object {
-        val cleared = Color(0xFF2A394D).toArgb()
+        val cleared = Color(0xFF3D454B).toArgb()
     }
 }
 
@@ -103,6 +103,7 @@ internal class SandPattern(private val number: Int, private val palette: List<Hu
 
     private fun pigment(x: Float, y: Float): Hue = when (number) {
         2 -> toucan(x, y)
+        3 -> burger(x, y)
         10 -> temple(x, y)
         12 -> cherries(x, y)
         24 -> chick(x, y)
@@ -132,6 +133,21 @@ internal class SandPattern(private val number: Int, private val palette: List<Hu
         y > 75 + sin(x * .2f) * 9f && x < 35 -> Hue.TEAL
         y > 87 + sin(x * .24f) * 7f && x > 61 -> Hue.RED
         y > 89 - sin(x * .08f) * 3f && x in 29f..70f -> Hue.ORANGE
+        else -> Hue.CREAM
+    }
+
+    private fun burger(x: Float, y: Float): Hue = when {
+        ellipse(x, y, 90f, 16f, 13f, 14f) -> Hue.YELLOW
+        ellipse(x, y, 50f, 32f, 31f, 20f) && y < 38f -> {
+            val seed = ((x.toInt() / 6 + y.toInt() / 5) * 13) % 11 == 0 && y < 33f
+            if (seed) Hue.YELLOW else Hue.ORANGE
+        }
+        x in 18f..82f && y in 38f..54f -> Hue.RED
+        x in 18f..82f && y in 54f..63f -> Hue.GREEN
+        x in 18f..82f && y in 63f..71f -> Hue.YELLOW
+        ellipse(x, y, 50f, 70f, 31f, 12f) && y >= 71f -> Hue.ORANGE
+        y in 75f..88f && x in 10f..90f -> Hue.BLUE
+        y > 88f && x in 65f..92f -> Hue.RED
         else -> Hue.CREAM
     }
 
