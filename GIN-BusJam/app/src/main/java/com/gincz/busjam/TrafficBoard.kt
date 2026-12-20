@@ -261,55 +261,25 @@ private fun DrawScope.drawBadge(t: Track, round: Round, paint: Paint) {
 
 private fun DrawScope.drawStream(t: Track, streamX: Float, hue: Hue, clock: Int, fraction: Float) {
     val top = t.artworkBottom - t.frameInset * 1.9f
-    val bottom = t.roadY - t.roadCarScale * .16f
-    val color = hue.sandPaint
-    val highlight = mix(color, Color.White, .28f)
+    val bottom = t.roadY - t.roadCarScale * .14f
+    val base = hue.sandPaint
+    val bright = mix(base, Color.White, .24f)
+    val dark = mix(base, Color(0xFF15243A), .18f)
     val phaseBase = (clock % 10) / 10f + fraction / 10f
-    val ribbon = Path().apply {
-        val steps = 10
-        for (i in 0..steps) {
-            val f = i.toFloat() / steps
-            val y = top + (bottom - top) * f
-            val sway = sin(f * 5.2f + phaseBase * PI.toFloat() * 2f) * t.unit * .012f
-            val halfW = t.unit * (.032f - .011f * f)
-            if (i == 0) moveTo(streamX + sway - halfW, y) else lineTo(streamX + sway - halfW, y)
-        }
-        for (i in steps downTo 0) {
-            val f = i.toFloat() / steps
-            val y = top + (bottom - top) * f
-            val sway = sin(f * 5.2f + phaseBase * PI.toFloat() * 2f) * t.unit * .012f
-            val halfW = t.unit * (.032f - .011f * f)
-            lineTo(streamX + sway + halfW, y)
-        }
-        close()
-    }
-    drawPath(ribbon, color.copy(alpha = .92f))
-    val core = Path().apply {
-        val steps = 10
-        for (i in 0..steps) {
-            val f = i.toFloat() / steps
-            val y = top + (bottom - top) * f
-            val sway = sin(f * 5.2f + phaseBase * PI.toFloat() * 2f) * t.unit * .012f
-            val halfW = t.unit * (.014f - .005f * f)
-            if (i == 0) moveTo(streamX + sway - halfW, y) else lineTo(streamX + sway - halfW, y)
-        }
-        for (i in steps downTo 0) {
-            val f = i.toFloat() / steps
-            val y = top + (bottom - top) * f
-            val sway = sin(f * 5.2f + phaseBase * PI.toFloat() * 2f) * t.unit * .012f
-            val halfW = t.unit * (.014f - .005f * f)
-            lineTo(streamX + sway + halfW, y)
-        }
-        close()
-    }
-    drawPath(core, highlight.copy(alpha = .80f))
-    repeat(14) { grain ->
-        val phase = (phaseBase + grain * .071f) % 1f
-        val spread = t.unit * (.016f + .024f * phase)
-        val x = streamX + sin(grain * 2.7f + phase * 8f) * spread
+    repeat(60) { grain ->
+        val phase = (phaseBase + grain * .063f + ((grain * 17) % 11) * .009f) % 1f
+        val scatter = ((grain * 37) % 19 - 9) / 9f
+        val drift = sin(grain * 2.1f + phase * 6f) * t.unit * .004f
+        val spread = t.unit * (.013f + .018f * phase)
+        val x = streamX + scatter * spread + drift
         val y = top + (bottom - top) * phase
-        val dot = t.unit * (.0045f + (grain % 3) * .0014f)
-        drawRoundRect(color, Offset(x - dot / 2f, y - dot / 2f), Size(dot, dot * 1.3f), CornerRadius(dot * .35f))
+        val dot = t.unit * (.0042f + (grain % 3) * .0016f)
+        val grainColor = when (grain % 3) {
+            0 -> bright
+            1 -> base
+            else -> dark
+        }
+        drawRect(grainColor, Offset(x - dot / 2f, y - dot / 2f), Size(dot, dot * 1.25f))
     }
 }
 

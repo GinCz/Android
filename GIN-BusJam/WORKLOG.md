@@ -53,3 +53,13 @@
   - **Кузов и анимация звезды (`TrafficBoard.kt`, `MainActivity.kt`):** увеличена округлая горка песка поверх кузова грузовика при загрузке (`fill > 0.15`, до `width * 0.32`), добавлена анимация полёта золотой звезды (`drawFlyingStar`) от правого края дороги в верхний счётчик при доставке машины.
 - Сборка на DE-222: `:app:testReleaseUnitTest :app:assembleRelease -x :app:lintVitalRelease` — `BUILD SUCCESSFUL in 2m 1s` (8/8 тестов, все 150 уровней).
 - `GIN-BusJam_v005.apk` (`versionCode 5`, `6 754 815` байт, SHA-256 `f0399d54ea5c85396c6e808db9153a65ed7cae6016379529e3888d1806e61bf0`) подписан ключом `a18919ae...` и доставлен в `/storage/user/APK/GIN-BusJam_v005.apk` (`v003` удалён), `/MEGA/WIN-FLASH/ANDROID/GIN_APK/` (`v003` удалён) и `/MEGA/DOCS/desktop/` (`v004` удалён).
+
+## 2026-12-20 · v006
+
+- По замечаниям владельца к `v005`:
+  - **Поток песка (`TrafficBoard.kt`):** убран сплошной полигон, дававший эффект «пламени»; вместо него `drawStream` рисует 60 отдельных падающих песчинок трёх оттенков с лёгким рассеиванием.
+  - **Звук песка (`MainActivity.kt`):** добавлен `SandAudio` на `AudioTrack` (`MODE_STATIC`, 100 мс мягкого гранулярного шороха песчинок), срабатывающий при активной загрузке машин на дороге.
+  - **Ускорение финала (`MainActivity.kt`):** после выезда последней машины с поля (`field.isEmpty() && tunnel == null`) скорость дороги удваивается (`SandRoad.STEP_MS / 2`).
+  - **Документация GitHub:** обновлена версия и описание в публичном `GIN-BusJam/README.md` (до этого оставался `v003`).
+- Сборка на DE-222: `:app:testReleaseUnitTest :app:assembleRelease -x :app:lintVitalRelease` — `BUILD SUCCESSFUL in 2m 20s` (8/8 тестов).
+- `GIN-BusJam_v006.apk` (`versionCode 6`, SHA-256 `863221d349a9663d8564984808807adff61558997c305834339bb55491925634`) подписан ключом `a18919ae...` и доставлен на Samba, MEGA WIN-FLASH и MEGA Desktop.

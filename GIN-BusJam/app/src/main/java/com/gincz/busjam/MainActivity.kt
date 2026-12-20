@@ -1,6 +1,9 @@
 package com.gincz.busjam
 
+import android.media.AudioAttributes
+import android.media.AudioFormat
 import android.media.AudioManager
+import android.media.AudioTrack
 import android.media.ToneGenerator
 import android.content.Context
 import android.content.Intent
@@ -114,7 +117,13 @@ private fun BusJam(initial: Session, badSave: Boolean, persist: (Save) -> Unit) 
     val starFlight = remember { Animatable(0f) }
     val busy = journey != null || blocked >= 0
     var tone by remember { mutableStateOf<ToneGenerator?>(null) }
-    DisposableEffect(Unit) { onDispose { tone?.release() } }
+    val sandAudio = remember { SandAudio() }
+    DisposableEffect(Unit) {
+        onDispose {
+            tone?.release()
+            sandAudio.release()
+        }
+    }
 
     fun update(next: Session, write: Boolean = true) {
         if (write) persist(next.save)
@@ -225,13 +234,14 @@ private fun BusJam(initial: Session, badSave: Boolean, persist: (Save) -> Unit) 
     }
 
     val ticking = SandRoad.canAdvance(session.round) && !settings && !restart && !transferring
+    val fastForward = session.round.field.isEmpty() && session.round.tunnel == null
     var roadFraction by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(ticking, session.level.number) {
+    LaunchedEffect(ticking, session.level.number, fastForward) {
         if (!ticking) {
             roadFraction = 0f
             return@LaunchedEffect
         }
-        val stepNanos = SandRoad.STEP_MS * 1_000_000L
+        val stepNanos = (if (fastForward) SandRoad.STEP_MS / 2L else SandRoad.STEP_MS) * 1_000_000L
         var previous = withFrameNanos { it }
         var accumulated = 0L
         while (true) {
@@ -242,6 +252,9 @@ private fun BusJam(initial: Session, badSave: Boolean, persist: (Save) -> Unit) 
                 val beforeDelivered = session.round.delivered
                 val next = session.apply(Action(ActionKind.TICK, 1)) ?: return@LaunchedEffect
                 update(next, write = next.won || !SandRoad.canAdvance(next.round) || next.round.clock % 12 == 0)
+                if (next.save.sound && next.round.clock % 2 == 0 && next.round.conveyor.any { it.lastTake > 0 }) {
+                    sandAudio.play()
+                }
                 if (next.round.delivered > beforeDelivered) {
                     scope.launch {
                         starFlight.snapTo(0.01f)
@@ -629,7 +642,7 @@ private fun SettingsDialog(
                         enabled = requestedLevel in 1..availableLevel && requestedLevel != save.level && !transferring,
                         modifier = Modifier.fillMaxWidth()) { Text("Перейти") }
                 }
-                Text("GIN-BusJam · v005", style = MaterialTheme.typography.labelSmall)
+                Text("GIN-BusJam · v006", style = MaterialTheme.typography.labelSmall)
             }
         },
         confirmButton = { TextButton(onClick = close, enabled = !transferring) { Text("Готово") } },
@@ -651,6 +664,56 @@ private fun SettingSwitch(label: String, checked: Boolean, enabled: Boolean, cha
         Text(label, Modifier.weight(1f))
         Switch(checked = checked, onCheckedChange = change, enabled = enabled,
             modifier = Modifier.semantics { contentDescription = label })
+    }
+}
+
+private class SandAudio {
+    private val sampleRate = 22050
+    private val sampleCount = sampleRate / 10 // 100 ms soft granular sand rustle
+    private val track: AudioTrack? = runCatching {
+        val pcm = ShortArray(sampleCount)
+        val rng = Random(42)
+        var prev = 0f
+        for (i in pcm.indices) {
+            val env = sin(PI * i / sampleCount).toFloat()
+            val white = rng.nextFloat() * 2f - 1f
+            // High-pass / crisp grain texture
+            val grain = (white - prev * 0.65f) * 0.45f
+            prev = white
+            val click = if (rng.nextInt(18) == 0) (rng.nextFloat() * 2f - 1f) * 0.35f else 0f
+            pcm[i] = ((grain + click) * env * 4200f).toInt().coerceIn(-32767, 32767).toShort()
+        }
+        AudioTrack.Builder()
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_GAME)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            .setAudioFormat(
+                AudioFormat.Builder()
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setSampleRate(sampleRate)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                    .build()
+            )
+            .setBufferSizeInBytes(pcm.size * 2)
+            .setTransferMode(AudioTrack.MODE_STATIC)
+            .build()
+            .apply { write(pcm, 0, pcm.size) }
+    }.getOrNull()
+
+    fun play() {
+        runCatching {
+            val t = track ?: return
+            if (t.playState == AudioTrack.PLAYSTATE_PLAYING) t.stop()
+            t.reloadStaticData()
+            t.play()
+        }
+    }
+
+    fun release() {
+        runCatching { track?.release() }
     }
 }
 

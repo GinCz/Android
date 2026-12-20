@@ -13,8 +13,8 @@ android {
         applicationId = "com.gincz.busjam"
         minSdk = 24
         targetSdk = 34
-        versionCode = 5
-        versionName = "v005"
+        versionCode = 6
+        versionName = "v006"
     }
 
     val signing = listOf("STORE_FILE", "STORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD")
