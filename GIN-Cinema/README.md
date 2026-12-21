@@ -1,59 +1,93 @@
-# 🎬 GIN-Cinema: High-Definition Streaming Client for Android & Android TV
+# 🎬 GIN-Cinema — Онлайн HD Кинотеатр для Android, Android TV и Web (`v161`)
 
 <div align="center">
 
-![Platform](https://img.shields.io/badge/Platform-Android%207.0+%20%7C%20Android%20TV-3DDC84?logo=android&logoColor=white)
-![Player](https://img.shields.io/badge/Engine-ExoPlayer%20Hardware%20HEVC-FF007F)
-![Release](https://img.shields.io/badge/Release-v130-brightgreen)
-![License](https://img.shields.io/badge/License-Freeware%20%7C%20Free%20to%20Use-blue)
+[![Версия](https://img.shields.io/badge/Версия-v161%20(Актуальная)-89B4FA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/GinCz/Android/tree/main/GIN-Cinema)
+[![Платформа](https://img.shields.io/badge/Платформа-Android%207.0+%20%7C%20Android%20TV%20%7C%20Web-3DDC84?style=for-the-badge&logo=googleplay&logoColor=white)](https://cinema.gincz.com)
+[![Плеер](https://img.shields.io/badge/Плеер-ExoPlayer%204K%20HDR%20HEVC-FF007F?style=for-the-badge)](https://github.com/GinCz/Android/tree/main/GIN-Cinema)
+[![Без рекламы](https://img.shields.io/badge/Реклама-0%25%20Без%20рекламы-00C853?style=for-the-badge)](https://github.com/GinCz/Android/tree/main/GIN-Cinema)
 
-**Premium, ad-free online cinema streaming client optimized for Android TV, TV boxes, tablets, and smartphones. Hardware-accelerated 4K/1080p playback with full D-Pad remote control support.**
+<br/>
 
-[⬇️ Download v130](#-quick-download--latest-release-v130) • [Key Features](#-key-features) • [Changelog](CHANGELOG.md)
+> **Премиальный онлайн-кинотеатр без рекламы и подписок для Android TV, ТВ-приставок, смартфонов, планшетов и браузера. Аппаратное воспроизведение 4K/1080p HEVC на базе ExoPlayer, удобнейшее управление с пульта (D-Pad), тематические подборки, выбор студий озвучки и синхронизация истории просмотра между устройствами.**
+
+<br/>
+
+[![Скачать GIN-Cinema v161](https://img.shields.io/badge/📥%20Скачать%20APK-GIN--Cinema%20v161%20(Android%20%2F%20TV)-00C853?style=for-the-badge&logo=android&logoColor=white)](https://github.com/GinCz/Android/raw/main/GIN-Cinema/GIN-Cinema.apk)
+[![Открыть веб-версию](https://img.shields.io/badge/🌐%20Веб--версия-cinema.gincz.com-0A66C2?style=for-the-badge&logo=googlechrome&logoColor=white)](https://cinema.gincz.com)
 
 </div>
 
 ---
 
-## 🚀 Quick Download & Latest Release (v130)
+## ⚡ Быстрое скачивание и доступ (`v161`)
 
-<div align="center">
-
-### 🎬 [⬇️ Click Here to Download GIN-Cinema.apk (v130)](https://github.com/GinCz/Android/raw/main/GIN-Cinema/GIN-Cinema.apk)
-*Single standalone APK (11.5 MB) • Android 7.0+ & Android TV*
-
-</div>
+| Пакет / Платформа | Тип | Целевые устройства | Прямая ссылка |
+| :--- | :--- | :--- | :--- |
+| **`GIN-Cinema.apk` (`v161`)** | Автономный установочный APK (`11.6 MB`) | Android 7.0+, Android TV, Google TV, FireTV | [📥 Скачать `GIN-Cinema.apk` (`v161`)](https://github.com/GinCz/Android/raw/main/GIN-Cinema/GIN-Cinema.apk) |
+| **Веб-кинотеатр** | Полнофункциональный Web-интерфейс | Windows, macOS, Linux, любой браузер | [🌐 Открыть `cinema.gincz.com`](https://cinema.gincz.com) |
 
 > [!NOTE]
-> **Strict Single-Release Policy:** We exclusively distribute **only the latest, thoroughly tested production build**. Outdated legacy versions are retired to guarantee high stream availability and bug-free performance.
+> **Стандарт одного актуального релиза:** в репозитории всегда поддерживается только **одна актуальная проверенная версия** `GIN-Cinema.apk` со стабильным именем файла для удобного скачивания и автоматического обновления внутри приложения.
 
 ---
 
-## 🌟 Key Features
+## 📸 Превью интерфейса
 
-* **📺 Full Android TV & D-Pad Optimization:** Seamless navigation with standard TV remote controls (Xiaomi, Google TV, FireTV, Sony, Philips).
-* **⚡ Hardware HEVC/AV1 Playback:** Smooth 4K and 1080p streaming with low battery and CPU footprint.
-* **🚫 Zero Ads:** Clean, uncluttered UI with no commercials, popups, or external tracking.
-* **🔄 Seamless In-App Updates:** Automatically notifies when a new version is released on the server.
-
----
-
-## 👤 Author & Maintainer
-
-* **Author:** **Vladimir Bulantsev** ([GinCz ↗](https://github.com/GinCz))
-* **Email:** `gin@volny.cz` | `gin.vladimir@gmail.com`
-* **Repository:** [https://github.com/GinCz/Windows_scripts ↗](https://github.com/GinCz/Windows_scripts)
+<div align="center">
+  <img src="assets/preview.png" alt="GIN-Cinema — Онлайн HD Кинотеатр" width="900" />
+  <p><em>Интерфейс GIN-Cinema: вкладки «Топчик», «Избранное», «История», «Досмотреть», «Фильмы», «Сериалы», мгновенный поиск, семейный профиль, тематические подборки и быстрый переход к «ТОП-200» в каждой категории.</em></p>
+</div>
 
 ---
 
-## 📄 License & Distribution
+## 🌟 Ключевые возможности
 
-This application is provided completely **free of charge (Freeware)** for personal and educational use. Zero ads, zero subscriptions, zero tracking.
+### 🔥 Раздел «Топчик» и умные подборки («ТОП-200»)
+- Главный экран **«Топчик (Топ-33 во всех категориях)»** объединяет самые рейтинговые новинки и классику в удобных горизонтальных каруселях (*Лучшие новогодние фильмы за 100 лет*, *ТОП Голливудских фильмов*, *ТОП сериалов* и др.).
+- В каждой категории доступна кнопка **`ТОП-200 >`** для перехода к расширенному каталогу.
+- **Сортировка по рейтингу по умолчанию:** лучшие фильмы с подтверждённым количеством оценок всегда наверху списка, а также быстрое переключение сортировки (`⭐ По рейтингу`, `🔥 По популярности`, `📅 По дате выхода`).
 
+### ☁️ Единый профиль, «Избранное», «История» и «Досмотреть»
+- Поддержка семейного профиля (например, `001 | VladiMIR (В семье)`) с привязкой по уникальному аппаратному `GIN-ID`.
+- Разделы **«Избранное»**, **«История»** и **«Досмотреть»** синхронизируются с сохранением точного таймкода — можно начать фильм на ПК или планшете и продолжить с той же секунды на телевизоре.
+
+### 🎬 Аппаратный плеер ExoPlayer (4K / 1080p HEVC & AV1)
+- Плавное воспроизведение в качестве от **480p до 4K HDR** с аппаратным декодированием и минимальной нагрузкой на процессор ТВ-приставки.
+- **Удобный инспектор источников и озвучек (3-колоночная сетка):** группировка по балансерам (`CDNVideoHub`, `HDRezka`, `Collaps`, `Videasy`, `VidSrc` и др.) со счётчиком доступных переводов. Переключение озвучки или источника происходит мгновенно без потери текущей позиции просмотра.
+
+### 📺 100% оптимизация под Android TV и пульт (D-Pad)
+- Интерфейс спроектирован специально под управление стандартным пультом телевизора (Xiaomi Mi Box / Stick, Google TV, Amazon FireTV, Sony, Philips, TCL): чёткий фокус карточек, плавная прокрутка и отсутствие «залипания» курсора.
+- Полноценная адаптация под сенсорные экраны смартфонов и планшетов.
+
+### 🚫 Абсолютно без рекламы и слежки
+- **0% рекламы:** никаких прероллов, баннеров казино, всплывающих окон и сторонних трекеров.
+- **Встроенное автообновление:** приложение само уведомляет о выходе новой версии на сервере и обновляется в один клик.
 
 ---
 
-## 🛠️ Build Server & Toolchain (`DE-222`)
-- **Build Server:** `DE-222` (`152.53.182.222`, Ubuntu 24.04 x64) — or `Oracle-49` (`92.5.111.49`).
-- **Pre-installed Tools on `DE-222`:** `JDK 17` (`/usr/lib/jvm/java-17-openjdk-amd64`), Android SDK (`/opt/android-sdk`), Gradle (`./gradlew assembleRelease`), `zipalign`, `apksigner`, `mega-put`.
-- **Policy:** Do **NOT** install Android Studio, JDK, or Android SDK locally on Vladimir's Windows PC. Always build APKs on `DE-222` and deliver to `de222:/storage/user/APK/`, `/MEGA/WIN-FLASH/ANDROID/GIN_APK/`, and `/MEGA/DOCS/desktop/`.
+## 📋 История ключевых изменений
+
+| Версия | Основные улучшения |
+| :--- | :--- |
+| **`v161`** | Актуальный продакшн-релиз для Android & Android TV: повышенная стабильность балансеров, обновлённые подборки и синхронизация прогресса просмотра. |
+| **`v136`** | Локальный аппаратный расчёт 9-значного `GIN-ID` за `0.001с` без межпроцессных блокировок IPC Binder. |
+| **`v131`** | 3-рядная D-Pad навигация по источникам и инспектор озвучек с сохранением таймкода при переключении дорожки. |
+| **`v130`** | Сортировка каталога по рейтингу по умолчанию (с учётом числа голосов) и чипы режимов сортировки. |
+| **`v129`** | Двойные кнопки действия («Досмотреть» и «Источники») и минимальный порог качества видео `≥ 480p`. |
+
+Полный технический журнал версий: [CHANGELOG.md](CHANGELOG.md)
+
+---
+
+## 👤 Автор и инфраструктура
+
+- **Автор и архитектор:** **Владимир Буланцев** ([@GinCz](https://github.com/GinCz))
+- **Веб-версия:** [https://cinema.gincz.com](https://cinema.gincz.com)
+- **Сборка:** автоматический CI-конвейер на билд-сервере `DE-222` (`JDK 17` + Android SDK + Gradle + `apksigner`).
+- **Лицензия:** Freeware — полностью бесплатно для личного и семейного использования, без рекламы и подписок.
+
+---
+
+## 🏷️ Теги и темы
+`#GINCinema` `#ОнлайнКинотеатр` `#AndroidTV` `#GoogleTV` `#SmartTV` `#ExoPlayer` `#4KHDR` `#HEVC` `#БезРекламы` `#Фильмы` `#Сериалы` `#APK` `#Кинотеатр`

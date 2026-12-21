@@ -81,7 +81,7 @@ Get-FileHash -Algorithm SHA256 .\GIN-TV-Launcher_v054.apk
 | Package Name | File | SHA-256 Hash |
 | :--- | :--- | :--- |
 | `GIN-TV-Launcher` | `GIN-TV-Launcher_v054.apk` | `67d04ad62959efbf22ffa2ae800b2bd43ac2160cfbdea75dcc117a0eb98fcb84` |
-| `GIN-Cinema` | `GIN-Cinema.apk` | `5c6a3fe852e3baad0409806856c6c8ed415b9c8362b7c89d9b6452149c4bc0af` |
+| `GIN-Cinema` | `GIN-Cinema.apk` | `a068a87cb2886c3cced43a5d9016b0b7c59d2fef424cf993d13aa31c90a5082b` |
 | `GIN-TV` | `GIN-TV.apk` | `da988b95ef5dea5d81af8ca0ab6d71e06e49aca1c4492227ec6a404cd0c2fb29` |
 | `GIN-IP` | `GIN-IP.apk` | `bbee1deb4cd896ffa60367bfac670f7745803f2a8d1435373121230da22951ea` |
 
