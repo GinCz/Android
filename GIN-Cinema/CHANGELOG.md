@@ -12,7 +12,17 @@
 *(Click on any release header below to expand details)*
 
 <details open>
-<summary><b>🔥 Release v136 (2026-11-24) — Autonomous Silicon Hardware GIN-ID & Elimination of IPC Binder Deadlocks [Current Release]</b></summary>
+<summary><b>🔥 Release v162 (2026-12-21) — Category Scroll/Focus Restore & Sidebar Labels 0/8 [Current Release]</b></summary>
+<br>
+
+* **Key Capabilities:**
+  - **Category Grid Position & Focus Restore:** Returning via Back from a movie detail card to a "Show All" (`TvCategoryScreen`) list now preserves the exact scroll offset and restores D-Pad focus to the previously selected movie card instead of resetting to the top.
+  - **Sidebar Hotkey Labels:** Labeled remote hotkey badges in `TvSideNav` as `0 - Топчик` and `8 - Настройки`.
+
+</details>
+
+<details>
+<summary><b>🔥 Release v136 (2026-11-24) — Autonomous Silicon Hardware GIN-ID & Elimination of IPC Binder Deadlocks</b></summary>
 <br>
 
 * **Key Capabilities:**
