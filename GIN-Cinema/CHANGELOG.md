@@ -12,7 +12,16 @@
 *(Click on any release header below to expand details)*
 
 <details open>
-<summary><b>🔥 Release v162 (2026-12-21) — Category Scroll/Focus Restore & Sidebar Labels 0/8 [Current Release]</b></summary>
+<summary><b>🔥 Release v163 (2026-12-21) — Poster Card Typography, Compact Padding & Country Label [Current Release]</b></summary>
+<br>
+
+* **Key Capabilities:**
+  - **Poster Card Bottom Overlay:** Unified `PosterBottomOverlay` across Home, Category, Search, Person, and Library screens with `FontWeight.Normal` title, `4.dp` horizontal padding for more visible characters, year on bottom-left, and country (`displayCountry`) on bottom-right.
+
+</details>
+
+<details>
+<summary><b>🔥 Release v162 (2026-12-21) — Category Scroll/Focus Restore & Sidebar Labels 0/8</b></summary>
 <br>
 
 * **Key Capabilities:**
