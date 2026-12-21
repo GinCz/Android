@@ -106,6 +106,10 @@ Get-FileHash -Algorithm SHA256 .\GIN-TV-Launcher_v054.apk
 
 <sub>Android Suite &copy; 2026. Ing. Vladimir Bulantsev</sub>
 
+<br/><br/>
+
+`#Android` `#AndroidTV` `#GoogleTV` `#SmartTV` `#APK` `#ExoPlayer` `#IPTV` `#TVLauncher` `#NetworkScanner` `#Kotlin` `#Java` `#AdFree` `#OpenSource`
+
 </div>
 
 
