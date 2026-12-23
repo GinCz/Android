@@ -1,8 +1,8 @@
-# 🎬 GIN-Cinema — Онлайн HD Кинотеатр для Android, Android TV и Web (`v163`)
+# 🎬 GIN-Cinema — Онлайн HD Кинотеатр для Android, Android TV и Web (`v164`)
 
 <div align="center">
 
-[![Версия](https://img.shields.io/badge/Версия-v163%20(Актуальная)-89B4FA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/GinCz/Android/tree/main/GIN-Cinema)
+[![Версия](https://img.shields.io/badge/Версия-v164%20(Актуальная)-89B4FA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/GinCz/Android/tree/main/GIN-Cinema)
 [![Платформа](https://img.shields.io/badge/Платформа-Android%207.0+%20%7C%20Android%20TV%20%7C%20Web-3DDC84?style=for-the-badge&logo=googleplay&logoColor=white)](https://cinema.gincz.com)
 [![Плеер](https://img.shields.io/badge/Плеер-ExoPlayer%204K%20HDR%20HEVC-FF007F?style=for-the-badge)](https://github.com/GinCz/Android/tree/main/GIN-Cinema)
 [![Без рекламы](https://img.shields.io/badge/Реклама-0%25%20Без%20рекламы-00C853?style=for-the-badge)](https://github.com/GinCz/Android/tree/main/GIN-Cinema)
@@ -13,18 +13,18 @@
 
 <br/>
 
-[![Скачать GIN-Cinema v163](https://img.shields.io/badge/📥%20Скачать%20APK-GIN--Cinema%20v163%20(Android%20%2F%20TV)-00C853?style=for-the-badge&logo=android&logoColor=white)](https://github.com/GinCz/Android/raw/main/GIN-Cinema/GIN-Cinema.apk)
+[![Скачать GIN-Cinema v164](https://img.shields.io/badge/📥%20Скачать%20APK-GIN--Cinema%20v164%20(Android%20%2F%20TV)-00C853?style=for-the-badge&logo=android&logoColor=white)](https://github.com/GinCz/Android/raw/main/GIN-Cinema/GIN-Cinema.apk)
 [![Открыть веб-версию](https://img.shields.io/badge/🌐%20Веб--версия-cinema.gincz.com-0A66C2?style=for-the-badge&logo=googlechrome&logoColor=white)](https://cinema.gincz.com)
 
 </div>
 
 ---
 
-## ⚡ Быстрое скачивание и доступ (`v163`)
+## ⚡ Быстрое скачивание и доступ (`v164`)
 
 | Пакет / Платформа | Тип | Целевые устройства | Прямая ссылка |
 | :--- | :--- | :--- | :--- |
-| **`GIN-Cinema.apk` (`v163`)** | Автономный установочный APK (`12 MB`) | Android 7.0+, Android TV, Google TV, FireTV | [📥 Скачать `GIN-Cinema.apk` (`v163`)](https://github.com/GinCz/Android/raw/main/GIN-Cinema/GIN-Cinema.apk) |
+| **`GIN-Cinema.apk` (`v164`)** | Автономный установочный APK (`12 MB`) | Android 7.0+, Android TV, Google TV, FireTV | [📥 Скачать `GIN-Cinema.apk` (`v164`)](https://github.com/GinCz/Android/raw/main/GIN-Cinema/GIN-Cinema.apk) |
 | **Веб-кинотеатр** | Полнофункциональный Web-интерфейс | Windows, macOS, Linux, любой браузер | [🌐 Открыть `cinema.gincz.com`](https://cinema.gincz.com) |
 
 > [!NOTE]
@@ -70,6 +70,7 @@
 
 | Версия | Основные улучшения |
 | :--- | :--- |
+| **`v164`** | Исправлено воспроизведение источников `Collaps`, `Flix / Domem` и `DelivEmbed` в родном плеере `ExoPlayer` (прямой разбор с IP устройства + резервный `proxy_url` перед WebView). |
 | **`v163`** | Обычный (нежирный) шрифт названия в карточках фильмов, уменьшенные боковые отступы (`4.dp`), год слева и страна справа внизу карточки. |
 | **`v162`** | Сохранение позиции скролла и фокуса карточки при возврате из карточки фильма в список категории («Показать все»), а также подписи `0 - Топчик` и `8 - Настройки` в боковой панели. |
 | **`v161`** | Актуальный продакшн-релиз для Android & Android TV: повышенная стабильность балансеров, обновлённые подборки и синхронизация прогресса просмотра. |

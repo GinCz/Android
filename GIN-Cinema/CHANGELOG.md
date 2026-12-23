@@ -12,7 +12,17 @@
 *(Click on any release header below to expand details)*
 
 <details open>
-<summary><b>🔥 Release v163 (2026-12-21) — Poster Card Typography, Compact Padding & Country Label [Current Release]</b></summary>
+<summary><b>🔥 Release v164 (2026-12-23) — Native ExoPlayer Playback for Collaps, Flix / Domem & DelivEmbed [Current Release]</b></summary>
+<br>
+
+* **Key Capabilities:**
+  - **On-Device Collaps-Family Resolver (`CollapsDirectResolver.kt`):** Resolves `Collaps`, `Flix / Domem`, and `DelivEmbed` embed pages directly from the Android TV/phone IP so IP-bound `interkh.com` HLS tokens match the client IP and play natively in `ExoPlayer` with zero server bandwidth.
+  - **Backend `proxy_url` ExoPlayer Fallback:** Added `proxy_url` support in `DirectStreamResponse`, fixed query string preservation in `resolvePlaybackUrl`, and wired `TvPlayerScreen` / `PhonePlayerScreen` to retry via `/api/v1/proxy/media` inside `ExoPlayer` before ever falling back to `WebViewPlayerScreen`.
+
+</details>
+
+<details>
+<summary><b>🔥 Release v163 (2026-12-21) — Poster Card Typography, Compact Padding & Country Label</b></summary>
 <br>
 
 * **Key Capabilities:**
