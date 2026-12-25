@@ -12,7 +12,18 @@
 *(Click on any release header below to expand details)*
 
 <details open>
-<summary><b>🔥 Release v167 (2026-12-25) — Unified "Other Apps" In-App Installer Window & ru-tv.eu/app Portal [Current Release]</b></summary>
+<summary><b>🔥 Release v168 (2026-12-25) — Other Apps Catalog Fixes (iVysílání, SmartTube, Timeouts & Android 11+ Queries) [Current Release]</b></summary>
+<br>
+
+* **Key Capabilities:**
+  - **iVysílání Package Fix:** Updated package ID and Google Play URL from `cz.ceskatelevize.ivysilani` to `cz.motion.ivysilani` in both `UpdateViewModel.kt` and `apps.json`.
+  - **SmartTube APK URL Fix:** Replaced broken GitHub `latest/download/SmartTube_stable.apk` (`404`) with `SmartTube_stable_32.99_universal.apk`.
+  - **Download Reliability & Package Visibility:** Increased `publicApkClient` timeouts (`connectTimeout = 25s`, `readTimeout = 120s`, `writeTimeout = 60s`, redirects enabled), declared all catalog packages in `<queries>` in `AndroidManifest.xml` for Android 11+ detection/launch, and included the actual exception message in `otherAppError`.
+
+</details>
+
+<details>
+<summary><b>🔥 Release v167 (2026-12-25) — Unified "Other Apps" In-App Installer Window & ru-tv.eu/app Portal</b></summary>
 <br>
 
 * **Key Capabilities:**
