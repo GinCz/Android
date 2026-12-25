@@ -12,7 +12,18 @@
 *(Click on any release header below to expand details)*
 
 <details open>
-<summary><b>🔥 Release v164 (2026-12-23) — Native ExoPlayer Playback for Collaps, Flix / Domem & DelivEmbed [Current Release]</b></summary>
+<summary><b>🔥 Release v166 (2026-12-25) — GIN-TV Button, Trial Payment Screen (Wise/Fio QR) & IP Trial Protection [Current Release]</b></summary>
+<br>
+
+* **Key Capabilities:**
+  - **GIN-TV Launcher Button:** Added `📺 Открыть GIN-TV` / `📲 Установить GIN-TV` directly above `GIN-Remote` in both Phone (`ProfileScreen`) and Android TV (`TvSettingsScreen`) settings (`com.gincz.gintv`, auto-install via `cinema.gincz.com/cinema_apk/GIN-TV/update.json`).
+  - **Trial Payment Screen (`PaymentDialog.kt`):** Added `💳 Оплатить (4 € / 100 Kč)` button in the top `GIN-ID` / 14-day trial card on both Phone and TV. Opens a vertically scrollable dialog with D-Pad & touch support, pricing (`4 € / месяц` or `100 Kč / месяц`), offline-generated QR codes for **Wise (SEPA EPC EUR)** and **Fio banka (SPAYD CZK)**, plus **PayPal** and **Revolut** requisites.
+  - **Server-Side IP Trial Protection:** Added `ip_trials` tracking on the backend (`/api/v1/auth/status`, `/api/v1/auth/register`, and stream endpoints) and synced both Web (`app.js`) and Android (`PreferencesManager`, `UserRepository`) to enforce the 14-day limit per IP and block Brave/Incognito sandbox cycling.
+
+</details>
+
+<details>
+<summary><b>🔥 Release v164 (2026-12-23) — Native ExoPlayer Playback for Collaps, Flix / Domem & DelivEmbed</b></summary>
 <br>
 
 * **Key Capabilities:**
