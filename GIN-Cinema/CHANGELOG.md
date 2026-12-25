@@ -12,7 +12,18 @@
 *(Click on any release header below to expand details)*
 
 <details open>
-<summary><b>🔥 Release v166 (2026-12-25) — GIN-TV Button, Trial Payment Screen (Wise/Fio QR) & IP Trial Protection [Current Release]</b></summary>
+<summary><b>🔥 Release v167 (2026-12-25) — Unified "Other Apps" In-App Installer Window & ru-tv.eu/app Portal [Current Release]</b></summary>
+<br>
+
+* **Key Capabilities:**
+  - **Unified `📱 Другие приложения` Button:** Replaced separate `GIN-TV` and `GIN-Remote` buttons in both Phone (`ProfileScreen`) and Android TV (`TvSettingsScreen`) settings with a single button.
+  - **In-App Installer Without Browser (`OtherAppsDialog.kt`):** Opens a scrollable D-Pad & touch-compatible window that loads `apps.json` (with built-in fallback) and installs/launches apps directly inside `GIN-Cinema` without needing a browser on TV boxes (`GIN-TV`, `GIN-IP`, `GIN-Remote`, `GIN-VPN`, `GIN-TV-Launcher`, `GIN-Tube`, `iVysílání`, `SmartTube`).
+  - **Web Portal (`https://ru-tv.eu/app/`):** Published a clean web page on `ru-tv.eu/app/` with direct download buttons for all apps.
+
+</details>
+
+<details>
+<summary><b>🔥 Release v166 (2026-12-25) — GIN-TV Button, Trial Payment Screen (Wise/Fio QR) & IP Trial Protection</b></summary>
 <br>
 
 * **Key Capabilities:**
