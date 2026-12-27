@@ -17,12 +17,11 @@ Each application is distributed as a single standalone APK build without third-p
 | :--- | :--- | :---: | :--- | :--- |
 | 🚀 **[GIN-Launcher ↗](GIN-Launcher/)** | Android TV / Google TV / FireTV | `v034` | [⬇️ **Download GIN-TV-Launcher_v054.apk**](https://github.com/GinCz/Android/raw/main/GIN-Launcher/GIN-TV-Launcher_v054.apk) | `36.5 MB` |
 | 🎬 **[GIN-Cinema ↗](GIN-Cinema/)** | Android TV / Tablets / Phones | `v114` | [⬇️ **Download GIN-Cinema.apk**](https://github.com/GinCz/Android/raw/main/GIN-Cinema/GIN-Cinema.apk) | `5c6a3fe852e3...` |
-| 📺 **[GIN-TV ↗](GIN-TV/)** | Android TV / Smart TV / Mobile | `v077` | [⬇️ **Download GIN-TV.apk**](https://github.com/GinCz/Android/raw/main/GIN-TV/GIN-TV.apk) | `da988b95ef5d...` |
-| 🌐 **[GIN-IP ↗](GIN-IP/)** | All Android Devices (Phone/TV) | `v013` | [⬇️ **Download GIN-IP.apk**](https://github.com/GinCz/Android/raw/main/GIN-IP/GIN-IP.apk) | `bbee1deb4cd8...` |
+| 📺 **[GIN-TV ↗](GIN-TV/)** | Android TV / Smart TV / Mobile | `v097` | [⬇️ **GitHub Releases**](https://github.com/GinCz/Android/releases/download/gin-tv-v097/GIN-TV_v097.apk) | GitHub Actions |
+| 🌐 **[GIN-IP ↗](GIN-IP/)** | All Android Devices (Phone/TV) | `v019` | [⬇️ **GitHub Releases**](https://github.com/GinCz/Android/releases/download/gin-ip-v019/GIN-IP_v019.apk) | GitHub Actions |
 | 📊 **[Work Time Stat ↗](Work_Time_Stat/)** | Android 5.0+ (Workstation Monitor) | — | Description & Contact | — |
 | 📱 **[GIN-Remote-Android ↗](GIN-Remote-Android/)** | Android 7.0+ (Remote Control) | — | Description & Contact | — |
 | 💬 **[GIN-SMS-Backup ↗](GIN-SMS-Backup/)** | Android 7.0+ (SMS Archiving) | — | Description & Contact | — |
-| 🤖 **[GIN-Telegram-Bot ↗](GIN-Telegram-Bot/)** | Android 7.0+ (Telegram Automation) | — | Description & Contact | — |
 
 ---
 
@@ -60,9 +59,6 @@ Each application is distributed as a single standalone APK build without third-p
 
 ### 💬 [GIN-SMS-Backup](GIN-SMS-Backup/) — Automated SMS Archiving
 - **Privacy-First:** Local background archiving and structured export of SMS messages with zero trackers.
-
-### 🤖 [GIN-Telegram-Bot](GIN-Telegram-Bot/) — Telegram Companion & Automation
-- **Event Forwarding:** Real-time notification forwarding and remote command execution via Telegram Bot API.
 
 ---
 
