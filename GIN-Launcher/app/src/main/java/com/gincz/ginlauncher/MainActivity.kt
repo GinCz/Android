@@ -95,7 +95,7 @@ class MainActivity : AppCompatActivity() {
         override fun run() {
             if (quickSleepRemainingMinutes > 1) {
                 quickSleepRemainingMinutes--
-                btnQuickSleep.text = "🌙 ${quickSleepRemainingMinutes}м"
+                btnQuickSleep.text = getString(R.string.quick_sleep_min_fmt, quickSleepRemainingMinutes)
                 quickSleepHandler.postDelayed(this, 60 * 1000L)
             } else if (quickSleepRemainingMinutes == 1) {
                 quickSleepRemainingMinutes = 0
@@ -160,6 +160,10 @@ class MainActivity : AppCompatActivity() {
         override fun onReceive(context: Context?, intent: Intent?) {
             loadAppsForCurrentTab()
         }
+    }
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LanguageManager.wrapContext(newBase))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -263,7 +267,7 @@ class MainActivity : AppCompatActivity() {
         btnInpClose.setOnClickListener { closeInputsSidePanel() }
         sidePanelDimmer.setOnClickListener { closeInputsSidePanel() }
 
-        // Category-based wallpapers and optional procedural gradients.
+        // Procedural wallpapers (Linux Mint / Windows Vista Dark, rotates every 3h, 0 bytes disk cache)
         wallpaperManager = WallpaperManager(
             wallpaperBack = findViewById(R.id.wallpaperBack),
             wallpaperFront = findViewById(R.id.wallpaperFront)
@@ -375,7 +379,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateDate() {
-        val sdf = SimpleDateFormat("EEEE, d MMMM", Locale("ru"))
+        val sdf = SimpleDateFormat("EEEE, d MMMM", LanguageManager.getLocale(LanguageManager.getLanguage(this)))
         val formatted = sdf.format(Date())
         tvDate.text = formatted.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale("ru")) else it.toString() }
     }
@@ -1219,6 +1223,8 @@ class MainActivity : AppCompatActivity() {
         val tvWallpaperVal = dialog.findViewById<TextView>(R.id.tvSettingWallpaperVal)
         val btnNameDays = dialog.findViewById<View>(R.id.btnSettingNameDays)
         val tvNameDaysVal = dialog.findViewById<TextView>(R.id.tvSettingNameDaysVal)
+        val btnLanguage = dialog.findViewById<View>(R.id.btnSettingLanguage)
+        val tvLanguageVal = dialog.findViewById<TextView>(R.id.tvSettingLanguageVal)
         val btnAdFilter = dialog.findViewById<View>(R.id.btnSettingAdFilter)
         val tvAdFilterVal = dialog.findViewById<TextView>(R.id.tvSettingAdFilterVal)
         val btnResetAll = dialog.findViewById<View>(R.id.btnSettingResetAll)
@@ -1227,17 +1233,18 @@ class MainActivity : AppCompatActivity() {
 
         // Populate initial labels
         val configuredButtons = RemoteKeyMapper.getConfiguredCount(this)
-        tvRemoteButtonsVal.text = if (configuredButtons > 0) "Настроено: $configuredButtons из 4 ➔" else "Настроить ➔"
+        tvRemoteButtonsVal.text = if (configuredButtons > 0) getString(R.string.setting_configured_fmt, configuredButtons) else getString(R.string.setting_configure)
         tvDimTimeoutVal.text = formatDimMinutes(getDimTimeoutMinutes())
         tvDimPercentVal.text = formatDimPercent(getDimPercent())
         tvSleepTimeoutVal.text = formatSleepHours(getSleepTimeoutHours())
-        tvWallpaperVal.text = wallpaperManager.getCategoryLabel(wallpaperManager.getCurrentCategory())
-        tvNameDaysVal.text = if (getShowNameDays()) "Отображать" else "Скрыто"
+        tvWallpaperVal.text = wallpaperManager.getSelectedCategoriesLabel()
+        tvNameDaysVal.text = if (getShowNameDays()) getString(R.string.setting_show) else getString(R.string.setting_hidden)
         tvAutostartVal.text = getAutostartLabel(getAutostartPackage())
         tvClockFormatVal.text = getClockFormatLabel()
+        tvLanguageVal.text = LanguageManager.getDisplayName(LanguageManager.getLanguage(this))
 
         val isAdFilterOn = isAdGuardDnsActive()
-        tvAdFilterVal.text = if (isAdFilterOn) "Включен" else "Выключен"
+        tvAdFilterVal.text = if (isAdFilterOn) getString(R.string.setting_on) else getString(R.string.setting_off)
         tvAdFilterVal.setTextColor(if (isAdFilterOn) ContextCompat.getColor(this, R.color.accent_cyan) else ContextCompat.getColor(this, R.color.text_secondary))
         tvVersion.text = "🔄  GIN-Launcher ${updateManager.getCurrentVersionName()}"
 
@@ -1256,11 +1263,19 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        // Language Switcher (EN / RU / CS — persisted in SharedPreferences across updates)
+        btnLanguage.setOnClickListener {
+            showLanguagePickerDialog {
+                dialog.dismiss()
+                recreate()
+            }
+        }
+
         // 1.5 Remote Control Buttons Remapping (4 programmable slots)
         btnRemoteButtons.setOnClickListener {
             showRemoteButtonsDialog {
                 val count = RemoteKeyMapper.getConfiguredCount(this)
-                tvRemoteButtonsVal.text = if (count > 0) "Настроено: $count из 4 ➔" else "Настроить ➔"
+                tvRemoteButtonsVal.text = if (count > 0) getString(R.string.setting_configured_fmt, count) else getString(R.string.setting_configure)
             }
         }
 
@@ -1333,7 +1348,7 @@ class MainActivity : AppCompatActivity() {
         btnNameDays.setOnClickListener {
             val nextVal = !getShowNameDays()
             prefs.edit().putBoolean("show_namedays", nextVal).apply()
-            tvNameDaysVal.text = if (nextVal) "Отображать" else "Скрыто"
+            tvNameDaysVal.text = if (nextVal) getString(R.string.setting_show) else getString(R.string.setting_hidden)
             layoutNameDays.visibility = if (nextVal) View.VISIBLE else View.GONE
         }
 
@@ -1342,19 +1357,19 @@ class MainActivity : AppCompatActivity() {
             val currentlyActive = isAdGuardDnsActive()
             val newActive = !currentlyActive
             setAdGuardDnsActive(newActive)
-            tvAdFilterVal.text = if (newActive) "Включен" else "Выключен"
+            tvAdFilterVal.text = if (newActive) getString(R.string.setting_on) else getString(R.string.setting_off)
             tvAdFilterVal.setTextColor(if (newActive) ContextCompat.getColor(this, R.color.accent_cyan) else ContextCompat.getColor(this, R.color.text_secondary))
-            val msg = if (newActive) "🛡️ Фильтр рекламы AdGuard включен" else "⚪ Фильтр рекламы AdGuard выключен"
+            val msg = if (newActive) getString(R.string.ad_filter_on_toast) else getString(R.string.ad_filter_off_toast)
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
 
         // 7. Launcher Version & Update Check
-        // Сброс настроек и скрытых приложений (Защита от дурака)
+        // Reset layout & hidden apps (preserves chosen language)
         btnResetAll?.setOnClickListener {
             AlertDialog.Builder(this)
-                .setTitle("🔄 Сброс настроек")
-                .setMessage("Сбросить все настройки ланчера и восстановить отображение скрытых приложений?")
-                .setPositiveButton("Сбросить") { _, _ ->
+                .setTitle(getString(R.string.dialog_reset_title))
+                .setMessage(getString(R.string.dialog_reset_message))
+                .setPositiveButton(getString(R.string.setting_reset_all)) { _, _ ->
                     val globalHidden = prefs.getStringSet("globally_hidden_packages", emptySet()) ?: emptySet()
                     Thread {
                         for (pkg in globalHidden) {
@@ -1371,9 +1386,9 @@ class MainActivity : AppCompatActivity() {
                         .apply()
                     dialog.dismiss()
                     loadAppsForCurrentTab()
-                    Toast.makeText(this, "Настройки сброшены, приложения восстановлены", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, getString(R.string.dialog_reset_done), Toast.LENGTH_LONG).show()
                 }
-                .setNegativeButton("Отмена", null)
+                .setNegativeButton(getString(R.string.dialog_cancel), null)
                 .show()
         }
 
@@ -1383,6 +1398,37 @@ class MainActivity : AppCompatActivity() {
         }
 
         dialog.show()
+    }
+
+    // =========================================================================
+    // Language Switcher Helpers (v058)
+    // =========================================================================
+    private fun showLanguagePickerDialog(onChanged: () -> Unit) {
+        val codes = LanguageManager.supportedCodes
+        val labels = LanguageManager.getDisplayNames()
+        val currentCode = LanguageManager.getLanguage(this)
+        val checkedItem = codes.indexOf(currentCode).coerceAtLeast(0)
+
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.language_dialog_title))
+            .setSingleChoiceItems(labels, checkedItem) { dlg, which ->
+                val selectedCode = codes[which]
+                if (selectedCode != currentCode) {
+                    LanguageManager.setLanguage(this, selectedCode)
+                    val localizedCtx = LanguageManager.wrapContext(this)
+                    Toast.makeText(
+                        localizedCtx,
+                        localizedCtx.getString(R.string.language_switched, labels[which]),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    dlg.dismiss()
+                    onChanged()
+                } else {
+                    dlg.dismiss()
+                }
+            }
+            .setNegativeButton(getString(R.string.dialog_cancel), null)
+            .show()
     }
 
     // =========================================================================
@@ -1400,7 +1446,7 @@ class MainActivity : AppCompatActivity() {
             "cz.gin.cinema" -> "GIN-Cinema"
             "cz.gin.tube" -> "GIN-Tube"
             "org.smarttube.stable" -> "SmartTube"
-            "" -> "Выключен"
+            "" -> getString(R.string.setting_off)
             else -> {
                 try {
                     val ai = packageManager.getApplicationInfo(pkg, 0)
@@ -1414,12 +1460,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun showAutostartPickerDialog(onSelected: () -> Unit) {
         val options = arrayOf(
-            "Выключен (Рабочий стол)",
+            getString(R.string.autostart_off_desktop),
             "GIN-TV",
             "GIN-Cinema",
             "GIN-Tube",
             "SmartTube",
-            "Выбрать другое приложение..."
+            getString(R.string.autostart_other_app)
         )
         val currentPkg = getAutostartPackage()
         val checkedItem = when (currentPkg) {
@@ -1432,38 +1478,38 @@ class MainActivity : AppCompatActivity() {
         }
 
         AlertDialog.Builder(this)
-            .setTitle("🚀 Автозапуск при включении")
+            .setTitle(getString(R.string.autostart_title))
             .setSingleChoiceItems(options, checkedItem) { dlg, which ->
                 when (which) {
                     0 -> {
                         setAutostartPackage("")
                         onSelected()
                         dlg.dismiss()
-                        Toast.makeText(this, "Автозапуск выключен", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, getString(R.string.autostart_disabled_toast), Toast.LENGTH_SHORT).show()
                     }
                     1 -> {
                         setAutostartPackage("com.gincz.gintv")
                         onSelected()
                         dlg.dismiss()
-                        Toast.makeText(this, "Автозапуск: GIN-TV", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, getString(R.string.autostart_set_toast, "GIN-TV"), Toast.LENGTH_SHORT).show()
                     }
                     2 -> {
                         setAutostartPackage("cz.gin.cinema")
                         onSelected()
                         dlg.dismiss()
-                        Toast.makeText(this, "Автозапуск: GIN-Cinema", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, getString(R.string.autostart_set_toast, "GIN-Cinema"), Toast.LENGTH_SHORT).show()
                     }
                     3 -> {
                         setAutostartPackage("cz.gin.tube")
                         onSelected()
                         dlg.dismiss()
-                        Toast.makeText(this, "Автозапуск: GIN-Tube", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, getString(R.string.autostart_set_toast, "GIN-Tube"), Toast.LENGTH_SHORT).show()
                     }
                     4 -> {
                         setAutostartPackage("org.smarttube.stable")
                         onSelected()
                         dlg.dismiss()
-                        Toast.makeText(this, "Автозапуск: SmartTube", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, getString(R.string.autostart_set_toast, "SmartTube"), Toast.LENGTH_SHORT).show()
                     }
                     5 -> {
                         dlg.dismiss()
@@ -1471,7 +1517,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
-            .setNegativeButton("Отмена", null)
+            .setNegativeButton(getString(R.string.dialog_cancel), null)
             .show()
     }
 
@@ -1671,31 +1717,84 @@ class MainActivity : AppCompatActivity() {
         dialog.setContentView(R.layout.dialog_wallpaper_picker)
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
 
-        val map = mapOf(
-            R.id.wpCatNature to "nature",
-            R.id.wpCatFlowers to "flowers",
-            R.id.wpCatSpace to "space",
-            R.id.wpCatEarth to "earth",
-            R.id.wpCatAbstract to "abstract",
-            R.id.wpCatNaruto to "naruto",
-            R.id.wpCatCities to "cities",
-            R.id.wpCatOcean to "ocean",
-            R.id.wpCatCars to "cars",
-            R.id.wpCatAnimals to "animals",
-            R.id.wpCatRandom to "random",
-            R.id.wpCatProcedural to "procedural"
+        val pendingSelection = wallpaperManager.getSelectedCategories().toMutableSet()
+
+        val catItems = listOf(
+            Triple(R.id.wpCatNature, "nature", "🌲  Природа"),
+            Triple(R.id.wpCatFlowers, "flowers", "🌸  Цветы"),
+            Triple(R.id.wpCatSpace, "space", "🌌  Космос"),
+            Triple(R.id.wpCatEarth, "earth", "🌍  Земля"),
+            Triple(R.id.wpCatAbstract, "abstract", "🎨  Абстракция"),
+            Triple(R.id.wpCatNaruto, "naruto", "🍥  Наруто"),
+            Triple(R.id.wpCatCities, "cities", "🏙️  Города"),
+            Triple(R.id.wpCatOcean, "ocean", "🌊  Океан"),
+            Triple(R.id.wpCatCars, "cars", "🚗  Автомобили"),
+            Triple(R.id.wpCatAnimals, "animals", "🦁  Животные"),
+            Triple(R.id.wpCatProcedural, "procedural", "🖥️  Градиенты (Оригинал)")
         )
 
-        for ((viewId, catKey) in map) {
-            dialog.findViewById<View>(viewId)?.setOnClickListener {
-                dialog.dismiss()
-                wallpaperManager.setCategory(catKey)
-                val label = wallpaperManager.getCategoryLabel(catKey)
-                tvLabel.text = label
-                Toast.makeText(this, "Обои: $label", Toast.LENGTH_SHORT).show()
+        val btnRandomAll = dialog.findViewById<TextView>(R.id.wpCatRandom)
+        val btnApply = dialog.findViewById<TextView>(R.id.btnWallpaperApply)
+
+        fun refreshUi() {
+            for ((viewId, catKey, baseTitle) in catItems) {
+                val tv = dialog.findViewById<TextView>(viewId) ?: continue
+                val isSelected = catKey in pendingSelection
+                tv.text = if (isSelected) "☑  $baseTitle" else "☐  $baseTitle"
+                tv.setTextColor(
+                    when {
+                        isSelected && catKey == "naruto" -> Color.parseColor("#FF9100")
+                        isSelected -> Color.parseColor("#00E5FF")
+                        else -> Color.parseColor("#B3FFFFFF")
+                    }
+                )
+            }
+            val allPhotoSelected = pendingSelection.containsAll(WallpaperManager.PHOTO_CATEGORY_KEYS)
+            btnRandomAll?.text = if (allPhotoSelected) {
+                "☑  🎲  Все фото-категории"
+            } else {
+                "☐  🎲  Выбрать все категории"
+            }
+            btnRandomAll?.setTextColor(
+                if (allPhotoSelected) Color.parseColor("#00E5FF") else Color.WHITE
+            )
+            btnApply?.text = "✓  Применить (${pendingSelection.size}) и обновить обои"
+        }
+
+        for ((viewId, catKey, _) in catItems) {
+            dialog.findViewById<TextView>(viewId)?.setOnClickListener {
+                if (catKey in pendingSelection) {
+                    if (pendingSelection.size <= 1) {
+                        Toast.makeText(this, "Выберите хотя бы одну категорию", Toast.LENGTH_SHORT).show()
+                        return@setOnClickListener
+                    }
+                    pendingSelection.remove(catKey)
+                } else {
+                    pendingSelection.add(catKey)
+                }
+                refreshUi()
             }
         }
 
+        btnRandomAll?.setOnClickListener {
+            if (pendingSelection.containsAll(WallpaperManager.PHOTO_CATEGORY_KEYS)) {
+                pendingSelection.clear()
+                pendingSelection.add("space")
+            } else {
+                pendingSelection.addAll(WallpaperManager.PHOTO_CATEGORY_KEYS)
+            }
+            refreshUi()
+        }
+
+        btnApply?.setOnClickListener {
+            dialog.dismiss()
+            wallpaperManager.setSelectedCategories(pendingSelection)
+            val label = wallpaperManager.getSelectedCategoriesLabel()
+            tvLabel.text = label
+            Toast.makeText(this, "Обои: $label", Toast.LENGTH_SHORT).show()
+        }
+
+        refreshUi()
         dialog.show()
     }
 

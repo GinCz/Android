@@ -1,0 +1,52 @@
+<resources>
+    <string name="app_name">GIN-TV-Launcher</string>
+    <string name="apps_title">Приложения</string>
+    <string name="settings_title">Настройки</string>
+    <string name="accessibility_desc">Служба мгновенного перехвата кнопки Home и программирования 4 кнопок пульта для GIN-TV-Launcher</string>
+
+    <!-- Settings Dialog -->
+    <string name="setting_title">⚙️  Центр управления GIN-TV Launcher</string>
+    <string name="setting_android">⚙️  Настройки Android</string>
+    <string name="setting_open">Открыть ➔</string>
+    <string name="setting_remote_buttons">🎮  Кнопки пульта</string>
+    <string name="setting_configure">Настроить ➔</string>
+    <string name="setting_configured_fmt">Настроено: %1$d из 4 ➔</string>
+    <string name="setting_wallpaper">🖼️  Источник обоев</string>
+    <string name="setting_namedays">📅  День ангела / Svátek</string>
+    <string name="setting_show">Отображать</string>
+    <string name="setting_hidden">Скрыто</string>
+    <string name="setting_clock_format">⏰  Формат часов</string>
+    <string name="setting_network_speed">🌐  Диагностика сети</string>
+    <string name="setting_speed">Скорость ➔</string>
+    <string name="setting_power_menu">Перезагрузка / Выключение</string>
+    <string name="setting_power_menu_val">Меню питания ➔</string>
+    <string name="setting_autostart">🚀  Автозапуск при старте</string>
+    <string name="setting_off">Выключен</string>
+    <string name="setting_on">Включен</string>
+    <string name="setting_dim_timeout">⏱️  Заставка (часы) через</string>
+    <string name="setting_dim_percent">🔅  Яркость затемнения</string>
+    <string name="setting_sleep_timeout">💤  Спящий режим ТВ</string>
+    <string name="setting_clear_cache">🧹  Очистить память</string>
+    <string name="setting_clear">Очистить ➔</string>
+    <string name="setting_language">🌍  Язык</string>
+    <string name="setting_ad_filter">🛡️  Фильтр AdGuard DNS</string>
+    <string name="setting_reset_all">🔄  Сбросить настройки</string>
+    <string name="setting_reset">Сброс ➔</string>
+    <string name="setting_check_update">Проверить обновление ⟳</string>
+
+    <!-- Dialogs & Toasts -->
+    <string name="dialog_cancel">Отмена</string>
+    <string name="language_dialog_title">🌍 Выберите язык</string>
+    <string name="language_switched">Язык: %1$s</string>
+    <string name="dialog_reset_title">🔄 Сброс настроек</string>
+    <string name="dialog_reset_message">Сбросить расположение приложений и восстановить скрытые? (Выбранный язык сохранится.)</string>
+    <string name="dialog_reset_done">Настройки сброшены, приложения восстановлены</string>
+    <string name="ad_filter_on_toast">🛡️ Фильтр рекламы AdGuard включен</string>
+    <string name="ad_filter_off_toast">⚪ Фильтр рекламы AdGuard выключен</string>
+    <string name="autostart_title">🚀 Автозапуск при включении</string>
+    <string name="autostart_off_desktop">Выключен (Рабочий стол)</string>
+    <string name="autostart_other_app">Выбрать другое приложение...</string>
+    <string name="autostart_disabled_toast">Автозапуск выключен</string>
+    <string name="autostart_set_toast">Автозапуск: %1$s</string>
+    <string name="quick_sleep_min_fmt">🌙 %1$dм</string>
+</resources>

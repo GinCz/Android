@@ -4,12 +4,12 @@
 
 ![Platform](https://img.shields.io/badge/Platform-Android%206.0+%20%7C%20Smart%20TV%20%7C%20Google%20TV-3DDC84?logo=android&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-Leanback%20D--Pad%20Optimized%2060%20FPS-00E5FF)
-![Release](https://img.shields.io/badge/Release-v057-brightgreen)
+![Release](https://img.shields.io/badge/Release-v058-brightgreen)
 ![Architecture](https://img.shields.io/badge/Architecture-Kotlin%20%7C%20Coroutines%20%7C%20OkHttp%20%7C%20Shaders-orange)
 
 **Ultra-fast, ad-free, and resource-efficient open-source launcher engineered specifically for Android TV boxes, Google TV, FireTV, and Smart TVs (MediaTek, Vestel, Xiaomi, TCL, Sony, Nvidia Shield). Sub-25MB RAM footprint, instant 60 FPS D-pad navigation, Wallhaven 4K dynamic wallpapers, infinite procedural ambient themes, OLED living screensaver, IPv4-first updater, adaptive seconds clock layout, and native hardware TV inputs.**
 
-[⬇️ **Download Latest Release (v057)**](https://github.com/GinCz/Android/releases/download/gin-launcher-v057/GIN-TV-Launcher_v057.apk) • [🖼️ Screenshots](#-screenshots--ui-showcase) • [✨ Key Features](#-key-features) • [📜 Changelog](docs/CHANGELOG.md) • [🪵 Worklog](docs/WORKLOG.md) • [🛠️ Build Instructions](#️-building-from-source)
+[⬇️ **Download Latest Release (v058)**](https://github.com/GinCz/Android/releases/download/gin-launcher-v058/GIN-TV-Launcher_v058.apk) • [🖼️ Screenshots](#-screenshots--ui-showcase) • [✨ Key Features](#-key-features) • [📜 Changelog](docs/CHANGELOG.md) • [🪵 Worklog](docs/WORKLOG.md) • [🛠️ Build Instructions](#️-building-from-source)
 
 </div>
 
@@ -49,16 +49,16 @@
 
 ---
 
-## 🚀 Quick Download & Latest Release (v057)
+## 🚀 Quick Download & Latest Release (v058)
 
 <div align="center">
 
-### 📺 [⬇️ Download GIN-TV-Launcher_v057.apk](https://github.com/GinCz/Android/releases/download/gin-launcher-v057/GIN-TV-Launcher_v057.apk)
-*Production Signed APK • Standalone Release • Android 6.0+ (API 23–35) • Published via GitHub Actions*
+### 📺 [⬇️ Download GIN-TV-Launcher_v058.apk](https://github.com/GinCz/Android/releases/download/gin-launcher-v058/GIN-TV-Launcher_v058.apk)
+*Production Signed APK • Standalone Release • Android 6.0+ (API 23–35) • Multi-language (EN default / RU / CS) • Published via GitHub Actions*
 
 | Release File | Version | Code | Target Platform |
 | :--- | :---: | :---: | :---: |
-| **[GIN-TV-Launcher_v057.apk](https://github.com/GinCz/Android/releases/download/gin-launcher-v057/GIN-TV-Launcher_v057.apk)** | `v057` | `57` | Android TV / Google TV (API 23–35) |
+| **[GIN-TV-Launcher_v058.apk](https://github.com/GinCz/Android/releases/download/gin-launcher-v058/GIN-TV-Launcher_v058.apk)** | `v058` | `58` | Android TV / Google TV (API 23–35) |
 
 </div>
 

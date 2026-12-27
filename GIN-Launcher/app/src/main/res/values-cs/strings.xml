@@ -1,0 +1,52 @@
+<resources>
+    <string name="app_name">GIN-TV-Launcher</string>
+    <string name="apps_title">Aplikace</string>
+    <string name="settings_title">Nastavení</string>
+    <string name="accessibility_desc">Služba okamžitého zachycení tlačítka Home a programování 4 tlačítek ovladače pro GIN-TV-Launcher</string>
+
+    <!-- Settings Dialog -->
+    <string name="setting_title">⚙️  Ovládací centrum GIN-TV Launcher</string>
+    <string name="setting_android">⚙️  Nastavení Android</string>
+    <string name="setting_open">Otevřít ➔</string>
+    <string name="setting_remote_buttons">🎮  Tlačítka ovladače</string>
+    <string name="setting_configure">Nastavit ➔</string>
+    <string name="setting_configured_fmt">Nastaveno: %1$d ze 4 ➔</string>
+    <string name="setting_wallpaper">🖼️  Zdroj tapet</string>
+    <string name="setting_namedays">📅  Svátky / День ангела</string>
+    <string name="setting_show">Zobrazit</string>
+    <string name="setting_hidden">Skryto</string>
+    <string name="setting_clock_format">⏰  Formát hodin</string>
+    <string name="setting_network_speed">🌐  Diagnostika sítě</string>
+    <string name="setting_speed">Rychlost ➔</string>
+    <string name="setting_power_menu">Restart / Vypnutí</string>
+    <string name="setting_power_menu_val">Menu napájení ➔</string>
+    <string name="setting_autostart">🚀  Automatické spuštění</string>
+    <string name="setting_off">Vypnuto</string>
+    <string name="setting_on">Zapnuto</string>
+    <string name="setting_dim_timeout">⏱️  Spořič (hodiny) za</string>
+    <string name="setting_dim_percent">🔅  Jas ztlumení</string>
+    <string name="setting_sleep_timeout">💤  Časovač spánku TV</string>
+    <string name="setting_clear_cache">🧹  Vyčistit paměť</string>
+    <string name="setting_clear">Vyčistit ➔</string>
+    <string name="setting_language">🌍  Jazyk</string>
+    <string name="setting_ad_filter">🛡️  Filtr AdGuard DNS</string>
+    <string name="setting_reset_all">🔄  Obnovit nastavení</string>
+    <string name="setting_reset">Obnovit ➔</string>
+    <string name="setting_check_update">Zkontrolovat aktualizaci ⟳</string>
+
+    <!-- Dialogs & Toasts -->
+    <string name="dialog_cancel">Zrušit</string>
+    <string name="language_dialog_title">🌍 Vyberte jazyk</string>
+    <string name="language_switched">Jazyk: %1$s</string>
+    <string name="dialog_reset_title">🔄 Obnovení nastavení</string>
+    <string name="dialog_reset_message">Obnovit rozložení aplikací a zobrazit skryté aplikace? (Vybraný jazyk zůstane zachován.)</string>
+    <string name="dialog_reset_done">Nastavení obnoveno, aplikace zobrazeny</string>
+    <string name="ad_filter_on_toast">🛡️ Filtr reklam AdGuard zapnut</string>
+    <string name="ad_filter_off_toast">⚪ Filtr reklam AdGuard vypnut</string>
+    <string name="autostart_title">🚀 Automatické spuštění po zapnutí</string>
+    <string name="autostart_off_desktop">Vypnuto (Plocha)</string>
+    <string name="autostart_other_app">Vybrat jinou aplikaci...</string>
+    <string name="autostart_disabled_toast">Automatické spuštění vypnuto</string>
+    <string name="autostart_set_toast">Automatické spuštění: %1$s</string>
+    <string name="quick_sleep_min_fmt">🌙 %1$dm</string>
+</resources>

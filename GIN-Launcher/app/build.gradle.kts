@@ -11,8 +11,8 @@ android {
         applicationId = "com.gincz.ginlauncher"
         minSdk = 23
         targetSdk = 35
-        versionCode = 55
-        versionName = "v055"
+        versionCode = 58
+        versionName = "v058"
     }
 
     signingConfigs {

@@ -17,7 +17,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="14dp"
-            android:text="⚙️  Центр управления GIN-TV Launcher"
+            android:text="@string/setting_title"
             android:textColor="@color/accent_cyan"
             android:textSize="19sp"
             android:textStyle="bold" />
@@ -53,7 +53,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="⚙️  Настройки Android"
+                        android:text="@string/setting_android"
                         android:textColor="@color/text_primary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -61,7 +61,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Открыть ➔"
+                        android:text="@string/setting_open"
                         android:textColor="@color/accent_cyan"
                         android:textSize="12.5sp"
                         android:textStyle="bold" />
@@ -84,7 +84,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="🎮  Кнопки пульта"
+                        android:text="@string/setting_remote_buttons"
                         android:textColor="@color/text_primary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -93,7 +93,7 @@
                         android:id="@+id/tvSettingRemoteButtonsVal"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Настроить ➔"
+                        android:text="@string/setting_configure"
                         android:textColor="@color/accent_cyan"
                         android:textSize="12.5sp"
                         android:textStyle="bold" />
@@ -116,7 +116,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="🖼️  Источник обоев"
+                        android:text="@string/setting_wallpaper"
                         android:textColor="@color/text_primary"
                         android:textSize="13.5sp" />
 
@@ -147,7 +147,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="📅  День ангела / Svátek"
+                        android:text="@string/setting_namedays"
                         android:textColor="@color/text_primary"
                         android:textSize="13.5sp" />
 
@@ -155,7 +155,7 @@
                         android:id="@+id/tvSettingNameDaysVal"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Отображать"
+                        android:text="@string/setting_show"
                         android:textColor="@color/accent_cyan"
                         android:textSize="12.5sp"
                         android:textStyle="bold" />
@@ -178,7 +178,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="⏰  Формат часов"
+                        android:text="@string/setting_clock_format"
                         android:textColor="@color/text_primary"
                         android:textSize="13.5sp" />
 
@@ -209,7 +209,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="🌐  Диагностика сети"
+                        android:text="@string/setting_network_speed"
                         android:textColor="@color/text_primary"
                         android:textSize="13.5sp" />
 
@@ -217,7 +217,7 @@
                         android:id="@+id/tvSettingNetworkSpeedVal"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Скорость ➔"
+                        android:text="@string/setting_speed"
                         android:textColor="@color/accent_cyan"
                         android:textSize="12.5sp"
                         android:textStyle="bold" />
@@ -256,7 +256,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Перезагрузка / Выключение"
+                        android:text="@string/setting_power_menu"
                         android:textColor="@color/text_primary"
                         android:textSize="13.5sp"
                         android:textStyle="bold" />
@@ -265,7 +265,7 @@
                         android:id="@+id/tvSettingPowerMenuVal"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Меню питания ➔"
+                        android:text="@string/setting_power_menu_val"
                         android:textColor="@color/accent_cyan"
                         android:textSize="12sp"
                         android:textStyle="bold" />
@@ -288,7 +288,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="🚀  Автозапуск при старте"
+                        android:text="@string/setting_autostart"
                         android:textColor="@color/text_primary"
                         android:textSize="13.5sp" />
 
@@ -296,7 +296,7 @@
                         android:id="@+id/tvSettingAutostartVal"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Выключен"
+                        android:text="@string/setting_off"
                         android:textColor="@color/accent_cyan"
                         android:textSize="12.5sp"
                         android:textStyle="bold" />
@@ -319,7 +319,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="⏱️  Заставка (часы) через"
+                        android:text="@string/setting_dim_timeout"
                         android:textColor="@color/text_primary"
                         android:textSize="13.5sp" />
 
@@ -350,7 +350,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="🔅  Яркость затемнения"
+                        android:text="@string/setting_dim_percent"
                         android:textColor="@color/text_primary"
                         android:textSize="13.5sp" />
 
@@ -381,7 +381,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="💤  Спящий режим ТВ"
+                        android:text="@string/setting_sleep_timeout"
                         android:textColor="@color/text_primary"
                         android:textSize="13.5sp" />
 
@@ -412,7 +412,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="🧹  Очистить память"
+                        android:text="@string/setting_clear_cache"
                         android:textColor="@color/text_primary"
                         android:textSize="13.5sp" />
 
@@ -420,7 +420,7 @@
                         android:id="@+id/tvSettingClearCacheVal"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Очистить ➔"
+                        android:text="@string/setting_clear"
                         android:textColor="@color/accent_cyan"
                         android:textSize="12.5sp"
                         android:textStyle="bold" />
@@ -430,7 +430,40 @@
 
         </LinearLayout>
 
-        <!-- Row: Фильтр рекламы (AdGuard DNS) + Сброс настроек -->
+        <!-- Full-Width Row: Language Switcher (EN / RU / CS) -->
+        <LinearLayout
+            android:id="@+id/btnSettingLanguage"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp"
+            android:background="@drawable/bg_app_item"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/setting_language"
+                android:textColor="@color/text_primary"
+                android:textSize="13.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvSettingLanguageVal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="English"
+                android:textColor="@color/accent_cyan"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Row: AdGuard DNS + Reset Settings -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -454,7 +487,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="🛡️  Фильтр AdGuard DNS"
+                    android:text="@string/setting_ad_filter"
                     android:textColor="@color/text_primary"
                     android:textSize="13.5sp"
                     android:textStyle="bold" />
@@ -463,7 +496,7 @@
                     android:id="@+id/tvSettingAdFilterVal"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Выключен"
+                    android:text="@string/setting_off"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -486,7 +519,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="🔄  Сбросить настройки"
+                    android:text="@string/setting_reset_all"
                     android:textColor="#FF5252"
                     android:textSize="13.5sp"
                     android:textStyle="bold" />
@@ -494,7 +527,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Сброс ➔"
+                    android:text="@string/setting_reset"
                     android:textColor="#FF5252"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -527,7 +560,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Проверить обновление ⟳"
+                android:text="@string/setting_check_update"
                 android:textColor="@color/accent_cyan"
                 android:textSize="13sp"
                 android:textStyle="bold" />

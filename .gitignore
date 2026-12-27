@@ -1,0 +1,12 @@
+# Never commit compiled binaries, signing keys, or scripts with secrets
+*.apk
+*.aab
+*.keystore
+*.jks
+*.pem
+*.key
+*.p12
+*.cmd
+local.properties
+.gradle/
+build/

@@ -1,6 +1,52 @@
 <resources>
     <string name="app_name">GIN-TV-Launcher</string>
-    <string name="apps_title">Приложения</string>
-    <string name="settings_title">Настройки</string>
-    <string name="accessibility_desc">Служба мгновенного перехвата кнопки Home и программирования 4 кнопок пульта для GIN-TV-Launcher</string>
+    <string name="apps_title">Apps</string>
+    <string name="settings_title">Settings</string>
+    <string name="accessibility_desc">Instant Home button interception and 4 programmable remote buttons service for GIN-TV-Launcher</string>
+
+    <!-- Settings Dialog -->
+    <string name="setting_title">⚙️  GIN-TV Launcher Control Center</string>
+    <string name="setting_android">⚙️  Android Settings</string>
+    <string name="setting_open">Open ➔</string>
+    <string name="setting_remote_buttons">🎮  Remote Buttons</string>
+    <string name="setting_configure">Configure ➔</string>
+    <string name="setting_configured_fmt">Configured: %1$d of 4 ➔</string>
+    <string name="setting_wallpaper">🖼️  Wallpaper Source</string>
+    <string name="setting_namedays">📅  Name Days / Svátek</string>
+    <string name="setting_show">Show</string>
+    <string name="setting_hidden">Hidden</string>
+    <string name="setting_clock_format">⏰  Clock Format</string>
+    <string name="setting_network_speed">🌐  Network Diagnostics</string>
+    <string name="setting_speed">Speed ➔</string>
+    <string name="setting_power_menu">Reboot / Power Off</string>
+    <string name="setting_power_menu_val">Power Menu ➔</string>
+    <string name="setting_autostart">🚀  Autostart on Boot</string>
+    <string name="setting_off">Off</string>
+    <string name="setting_on">On</string>
+    <string name="setting_dim_timeout">⏱️  Screensaver (Clock) After</string>
+    <string name="setting_dim_percent">🔅  Dim Brightness</string>
+    <string name="setting_sleep_timeout">💤  TV Sleep Timer</string>
+    <string name="setting_clear_cache">🧹  Clear Memory</string>
+    <string name="setting_clear">Clear ➔</string>
+    <string name="setting_language">🌍  Language</string>
+    <string name="setting_ad_filter">🛡️  AdGuard DNS Filter</string>
+    <string name="setting_reset_all">🔄  Reset Settings</string>
+    <string name="setting_reset">Reset ➔</string>
+    <string name="setting_check_update">Check for Update ⟳</string>
+
+    <!-- Dialogs & Toasts -->
+    <string name="dialog_cancel">Cancel</string>
+    <string name="language_dialog_title">🌍 Select Language</string>
+    <string name="language_switched">Language: %1$s</string>
+    <string name="dialog_reset_title">🔄 Reset Settings</string>
+    <string name="dialog_reset_message">Reset launcher layout and restore hidden apps? (Your language setting will be preserved.)</string>
+    <string name="dialog_reset_done">Settings reset, apps restored</string>
+    <string name="ad_filter_on_toast">🛡️ AdGuard ad filter enabled</string>
+    <string name="ad_filter_off_toast">⚪ AdGuard ad filter disabled</string>
+    <string name="autostart_title">🚀 Autostart on Boot</string>
+    <string name="autostart_off_desktop">Off (Home Screen)</string>
+    <string name="autostart_other_app">Choose another app...</string>
+    <string name="autostart_disabled_toast">Autostart disabled</string>
+    <string name="autostart_set_toast">Autostart: %1$s</string>
+    <string name="quick_sleep_min_fmt">🌙 %1$dm</string>
 </resources>
