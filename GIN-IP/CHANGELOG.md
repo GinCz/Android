@@ -12,7 +12,19 @@
 *(Click on any release header below to expand details)*
 
 <details open>
-<summary><b>🔥 Release v020 (2026-12-29) — VPN-Resilient Parallel IP/Geo Resolution & Server Fix [Current Release]</b></summary>
+<summary><b>🔥 Release v021 (2026-12-29) — HttpURLConnection VPN Fix & On-Screen Diagnostics [Current Release]</b></summary>
+<br>
+
+* **Key Fixes:**
+  - **Nginx Log Diagnosis:** Confirmed `GIN-IP v020` worked on direct Czech IP (`185.100.197.0`), and behind `46.29.166.79` Russian VPN `UpdateManager` (`HttpURLConnection`) succeeded (`HTTP 200`), while `SpeedTestEngine`'s 7-way `OkHttp` burst with `callTimeout=5s` never reached `DE-222` or `RU-109`.
+  - **`HttpURLConnection` Primary + `OkHttp` HTTP/1.1 Fallback:** Eliminates `HTTP/2` / `ConnectionPool` / premature `callTimeout` issues on EMUI/Huawei + Russian VPNs (`6.5s` connect/read, `Connection: close`, `7s` HTTP/1.1 fallback with `retryOnConnectionFailure=true`).
+  - **Single-Request Fast Path:** Queries `http://ip-api.com/json/...` first (matching `GIN-VPN`), falling back to parallel race including `checkip.amazonaws.com` only on failure.
+  - **Live Error Diagnostics:** If all providers fail, displays compact per-source error tags (e.g. `ipapi:Timeout | de:SSL | ru:DNS`) instead of generic `Unavailable`.
+
+</details>
+
+<details>
+<summary><b>🚀 Release v020 (2026-12-29) — VPN-Resilient Parallel IP/Geo Resolution & Server Fix</b></summary>
 <br>
 
 * **Key Capabilities & Fixes:**

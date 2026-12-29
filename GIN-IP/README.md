@@ -1,24 +1,24 @@
-# 🌐 GIN-IP: Fast Network, Speedtest & Public IP Diagnostics for Android (`v020`)
+# 🌐 GIN-IP: Fast Network, Speedtest & Public IP Diagnostics for Android (`v021`)
 
 <div align="center">
 
 ![Platform](https://img.shields.io/badge/Platform-Android%207.0+-3DDC84?logo=android&logoColor=white)
-![Release](https://img.shields.io/badge/Release-v020-brightgreen)
+![Release](https://img.shields.io/badge/Release-v021-brightgreen)
 ![License](https://img.shields.io/badge/License-Freeware%20%7C%20Free%20to%20Use-blue)
 
 **Ultra-lightweight Android network diagnostic utility. Instantly inspects external IP, ISP details, ASN, geographic routing, and DNS latency with 1-tap copy.**
 
-[⬇️ Download v020](https://github.com/GinCz/Android/releases/download/gin-ip-v020/GIN-IP_v020.apk) • [Key Features](#-key-features) • [Changelog](CHANGELOG.md)
+[⬇️ Download v021](https://github.com/GinCz/Android/releases/download/gin-ip-v021/GIN-IP_v021.apk) • [Key Features](#-key-features) • [Changelog](CHANGELOG.md)
 
 </div>
 
 ---
 
-## 🚀 Quick Download & Latest Release (v020)
+## 🚀 Quick Download & Latest Release (v021)
 
 <div align="center">
 
-### 🌐 [⬇️ Download GIN-IP_v020.apk](https://github.com/GinCz/Android/releases/download/gin-ip-v020/GIN-IP_v020.apk)
+### 🌐 [⬇️ Download GIN-IP_v021.apk](https://github.com/GinCz/Android/releases/download/gin-ip-v021/GIN-IP_v021.apk)
 *Standalone signed release APK • Android 5.0+ (API 21–35) • Published automatically via GitHub Actions*
 
 </div>
